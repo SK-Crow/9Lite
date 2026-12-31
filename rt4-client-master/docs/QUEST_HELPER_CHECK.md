@@ -79,7 +79,7 @@ Each one names the check that keeps it true.
 
 | Line | What it proves |
 |---|---|
-| `phrases=343 land on their own step` | Every guide step that names a journal phrase moves the guide to that step, and a struck phrase moves to the next. Step 582 |
+| `phrases=353 land on their own step` | Every guide step that names a journal phrase moves the guide to that step, and a struck phrase moves to the next. Step 582 |
 | `marks step1=...,... end=...,...` | A step's own tile marks it, and a step with none falls back to the quest's start. Step 568 |
 | `journal start=0 beads=1 all=3` | Imp Catcher's real journal words name steps 1, 2 and 4. Step 570 |
 | `journal mixed=2 reset=3` | A mixed sheet still picks the furthest step, and a reopened older sheet does not. Step 571 |
@@ -94,17 +94,45 @@ Each one names the check that keeps it true.
 | `foreign sheet=1 own=3` | A guide reads only its own quest's sheet. Step 589 |
 | `block lines=4 step2=true` | The panel shows the step it saved, not another one. Step 592 |
 | `items listed=true missing=true` | A step's items are listed and marked. Step 593 |
-| `guides=65 tracked=65 steps=437 marked=223 staged=64 lined=64 auto=varp907` | The guides load, every step is shaped, and the one quest value the tests drive moves the guide. Steps 568 to 571, 707 and 708 |
+| `guides=65 tracked=65 steps=462 marked=271 staged=65 lined=64 auto=varp197` | The guides load, every step is shaped, and the one quest value the tests drive moves the guide. Steps 568 to 571, 707, 708, 949 to 955, 958, 960 and 961 |
 | `press-text-test words=2 first=log in (existing user)` | The words a test run presses are split and folded the way the press tool reads them. Step 600 |
 | `across-break step=5 of=7` | A journal phrase the server splits across two of its breaks still names its step. Step 608 |
 | `complete-sheet step=7 of=7` | A sheet whose to-do list says `QUEST COMPLETE!` ends the guide, even when the quest value still says in progress. Step 609 |
 | `journal-note words=true` | The guide block says "Your quest journal set this step" when the words moved it, and does not claim the quest stage did. Step 613 |
 | `quest-arrow-test north=0 east=90 turned=180 edge=382,18 arrow=3 label=12 tiles` | The world arrow and line geometry: north is up, east is right, a quarter-turn camera turns east down, the edge tip sits on the view ellipse, the edge arrow points outward from its tip, and the distance label uses tiles. Step 700 |
 | `stage-note step=1 value=0 stage=true words=false` | With no journal read at all, the block credits the quest stage instead, so the line is not stuck on the journal. Step 617 |
+| `review=65 meta=true icon=true counts=210 rules=true until=7 ui=true active=true` | The Quest Helper metadata for all sixty-five reviewed guides (requirements, items, recommendations, enemies, rewards), icon resources, count item states, count/until auto-advance and the saved active quest all work. Steps 944, 947, 948 and 949 |
 
 ## What is expected to stay manual
 
 Some steps have no journal line of their own, so the guide cannot name them: Black Knights' Fortress 3-5,
-Prince Ali Rescue 3-5, Merlin's Crystal 5, Shield of Arrav 7-8, Vampire Slayer 5, Demon Slayer 8, The
-Restless Ghost 3 and 6, Ernest the Chicken 3 and 6. Use **Done** for those. The reasons are in
-`docs/PROGRESS.md`, step 571.
+Prince Ali Rescue 3-5, Merlin's Crystal 5, Demon Slayer 8, The
+Restless Ghost 3 and 6, Ernest the Chicken 3 and 6, and Cook's Assistant 3, 4, 7, 9 and 10 (the field
+gates, the farmhouse door, the mill door and using the grain on the hopper). Use **Done** for those.
+The reasons are in `docs/PROGRESS.md`, step 571. The rotation audits also found that Dragon Slayer 5-7
+and Vampire Slayer 1-3 need **Done** because the journal lists parallel tasks; Witch's House 4 and 5
+(the diary and mouse puzzle) and Garden of Tranquility 9-11 (Brother Althric, the statues and planting)
+need **Done** as well. All Fired Up step 5 to 6 now advances on the stage-70 journal line (step 954).
+Shield of Arrav now advances through the half-certificate count into its last step (step 955).
+The focused flow pass (step 957) found more steps that only have **Done**: A Soul's Bane 3-7 (the quest
+class is commented out in this server build), Clock Tower steps 3-5 now advance on the struck cog lines,
+Sheep Herder 3-5 (parallel sheep lines), Rag and Bone Man 3-6 (parallel bone checklist), Murder
+Mystery 3-8 (evidence lines are inventory-based and parallel), Plague City 6, While Guthix Sleeps 3-4,
+Fremennik Trials 3-7, and Observatory step 8 was merged into step 7. Vampire Slayer 4-5, Big Chompy 7-8,
+Witch's Potion 2-3, Desert Treasure 8-9, Horror from the Deep 2-3 and Nature Spirit 8-9 were merged into
+single steps so their signals reach the end. Doric's Quest now has three counted mining steps, and
+Heroes' Quest uses counts for the firebird feather and cooked lava eel instead of parallel journal lines.
+The six remaining flow notes from step 957 (The Golem, Zogre Flesh Eaters, Fishing Contest,
+Observatory Quest, Roving Elves and The Hand in the Sand) were fixed in step 958; see
+`docs/QUEST_HELPER_REVIEW.md`.
+The sixth rotation audit (step 959) corrected 6 guides (Fishing Contest tile, Heroes' Quest
+armband count, Plague City steps 4/6/7, Merlin's Crystal beehive wording, Black Knights'
+Fortress step 6 route and Ernest the Chicken part locations) and found 59 clean.
+The seventh rotation audit (step 960) corrected 4 guides (The Hand in the Sand items,
+Nature Spirit steps 7-8, Sheep Herder steps 2-3 merged, Temple of Ikov step 3 line), found 60 clean,
+and wrongly removed Jungle Potion's stage 3/5/7/9 values.
+The eighth rotation audit (step 961) restored the Jungle Potion stages and corrected 10 more guides
+(Gertrude's Cat 100 coins, Merlin's Crystal beehive Take-from route, Sea Slug Holgart tile, The Dig
+Site two ropes and shaft route, The Fremennik Trials votes and Poison Salesman, The Tourist Trap gate
+and barrel items, Zogre Flesh Eaters item name, Death Plateau Tenzing direction, Clock Tower rat gate,
+Goblin Diplomacy header comment) and found 54 clean.

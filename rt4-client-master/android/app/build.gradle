@@ -21,8 +21,8 @@ android {
         applicationId 'net.ninelite.android'
         minSdk 28
         targetSdk 34
-        versionCode 5
-        versionName '1.4.0'
+        versionCode 6
+        versionName '1.5.0'
     }
 
     // One APK per ABI: each carries only its own native libraries and its own

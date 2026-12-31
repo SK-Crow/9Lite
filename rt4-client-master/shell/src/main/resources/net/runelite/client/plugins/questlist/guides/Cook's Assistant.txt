@@ -1,8 +1,20 @@
 # Cook's Assistant
 start: 3209,3215,0
 requirements: none
+requirement: None
+required-item: Bucket of milk
+required-item: Pot of flour
+required-item: Egg
+recommended-item: Empty pot
+recommended-item: Empty bucket
+reward: 1 Quest Point
+reward: 300 Cooking XP
+reward: Use of the Lumbridge Castle range
 # Varp 29 is the quest's own config (CooksAssistant.kt: super(..., 29, 0, 1, 2)):
 # 0 not started, 1 in progress, 2 done. Done unlocks the Lumbridge Castle range.
+# The two field gates, the farmhouse door, the mill door and using the grain on the
+# hopper have no item or journal signal; use Done for those steps. The three ingredient
+# journal hints are parallel, so they are not used as lines.
 watch: varp 29
 
 step: Talk to the Cook in the kitchen on the ground floor of Lumbridge Castle. Ask what is wrong, agree to help, and say you know where to find the ingredients.
@@ -16,6 +28,7 @@ step: Take the empty pot from the table beside the Cook in the kitchen.
 at: 3209,3214,0
 take: Empty pot
 items: Empty pot
+count: 1 Empty pot
 line: bring him the following ingredients
 stage: 1
 ---
@@ -33,6 +46,7 @@ step: Take the empty bucket in the cattle field east of Lumbridge.
 at: 3225,3294,0
 take: Bucket
 items: Empty pot, Bucket
+count: 1 Bucket
 ---
 step: Milk a dairy cow in the cattle field with the empty bucket.
 at: 3252,3275,0
@@ -40,7 +54,6 @@ object: Dairy cow
 option: Milk
 items: Empty pot, Bucket
 count: 1 Bucket of milk
-line: cattle field east
 ---
 step: Open the gate of the wheat field west of Mill Lane Mill.
 at: 3107,3273,0
@@ -77,13 +90,12 @@ object: Flour bin
 use: Empty pot
 items: Empty pot, Pot of flour
 count: 1 Pot of flour
-line: i need to find a pot of flour
 ---
 step: Take an egg from Groats' farm west of the cattle field.
 at: 3229,3299,0
 take: Egg
 items: Bucket of milk, Pot of flour
-line: i need to find an egg
+count: 1 Egg
 ---
 step: Give the bucket of milk, pot of flour and egg to the Cook, then talk to him again.
 at: 3209,3215,0

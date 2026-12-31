@@ -2,31 +2,54 @@
 # The server sends three values for this quest - 0 not started, 1 in progress, and the complete value - never the step it is on. So the guide can move from step 1 to step 2 once the quest starts, and to the end when it is complete, and no further.
 start: 2974,3343,0
 requirements: 10 Mining
+requirement: Level 10 Mining
+required-item: Redberry pie
+required-item: 2 Iron bar
+required-item: Blurite ore
+recommended: A combat method for the level 57 Ice warriors in the blurite cave.
+enemy: Ice warrior (level 57)
+reward: 1 Quest Point
+reward: 12,725 Smithing XP
+watch: varp 122
 
 step: Talk to the Squire in Falador Castle.
 at: 2974,3343,0
+npc: Squire
 line: I can start this quest by speaking to the
 stage: 0
 ---
 step: Talk to Reldo in the Varrock Palace library.
+at: 3208,3496,0
+npc: Reldo
 line: The Squire suggests I speak to
 stage: 1
 ---
-step: Bring a redberry pie to Thurgo in his hut south of Falador.
+step: Bring a redberry pie to Thurgo in his hut south of Falador, then talk to him again.
+at: 3001,3144,0
+npc: Thurgo
 items: Redberry pie
 line: Reldo couldn't give me much information about the
 ---
-step: Take the portrait of the sword from Sir Vyvin's room in Falador Castle.
+step: Talk to the Squire again, then take the portrait of the sword from Sir Vyvin's room in Falador Castle.
+at: 2974,3343,0
+npc: Squire
 items: Portrait
-line: which has a picture of the sword
+line: I should probably ask the
 ---
 step: Show the portrait to Thurgo.
+at: 3001,3144,0
+npc: Thurgo
 items: Portrait
 line: I now have a picture of the
 ---
 step: Bring Thurgo 2 iron bars and a blurite ore from the cave below his hut.
-items: Iron bar, Blurite ore
+at: 3001,3144,0
+npc: Thurgo
+items: 2 Iron bar, Blurite ore
 line: deep in the caves below Thurgo's house
 ---
 step: Return the sword to the Squire.
+at: 2974,3343,0
+npc: Squire
 line: I should return it to the
+stage: 7

@@ -1,6 +1,10 @@
 # Rune Mysteries
 start: 3212,3220,1
 requirements: none
+requirement: None
+reward: 1 Quest Point
+reward: Access to the Runecrafting skill
+reward: Air talisman
 # Varp 63 is the quest's own config (RuneMysteries.java: super(..., 63, 0, 1, 6)):
 # 0 not started, 1 in progress, 6 done. The server keeps the finer stages to itself.
 watch: varp 63

@@ -1,6 +1,9 @@
 # Romeo & Juliet
 start: 3212,3424,0
 requirements: none
+requirement: None
+required-item: Cadava berries
+reward: 5 Quest Points
 # Varp 144 is the quest's own config (RomeoJuliet.java: super(..., 144, 0, 1, 100)):
 # 0 not started, 1 in progress, 100 done. The server keeps the finer stages to itself.
 watch: varp 144
@@ -35,18 +38,21 @@ step: Talk to the Apothecary in south-west Varrock and ask for a Cadava potion. 
 at: 3195,3404,0
 npc: Apothecary
 pick: 4
+line: I need to find the
 ---
 step: Pick a bunch of Cadava berries from a cadava bush near the south-east Varrock mine.
 at: 3270,3370,0
 object: Cadava bush
 option: Pick-from
 count: 1 Cadava berries
+line: I will have to find some
 ---
 step: Give the Cadava berries to the Apothecary for the Cadava potion.
 at: 3195,3404,0
 npc: Apothecary
 items: Cadava berries
 gives: Cadava potion
+line: I should take these
 ---
 step: Take the Cadava potion to Juliet in the house on the west edge of Varrock.
 at: 3158,3425,1

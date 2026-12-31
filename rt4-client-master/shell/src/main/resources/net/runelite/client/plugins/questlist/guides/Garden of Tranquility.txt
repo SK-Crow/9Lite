@@ -1,38 +1,106 @@
 # Garden of Tranquility
-# The server only writes the plain quest state to the client (0 not started,
-# 1 in progress, 60 complete), so the later steps move by Done or by the
-# journal's plant checklist.
+# The server only writes the plain quest state to varbit 961 (inside varp 553):
+# 0 not started, 1 in progress, 60 complete. Its internal stages 10, 40, 50 and
+# 60 are not sent to the client. The gardener steps advance on their own varbits
+# (967, 968, 971, 972, 976, 988); Brother Althric, the statues and the planting
+# steps still need Done.
 start: 3228,3477,0
 requirements: 25 Farming and Creature of Fenkenstrain.
+requirement: Level 25 Farming
+requirement: Completed Creature of Fenkenstrain
+required-item: Ring of Charos
+required-item: Secateurs
+required-item: Plant cure
+required-item: Rune essence
+required-item: Hammer
+required-item: Chisel
+required-item: Pestle and mortar
+required-item: Fishing rod
+required-item: Marigold seed
+required-item: 3 Onion seed
+required-item: 3 Cabbage seed
+required-item: 2 Compost
+required-item: Rake
+required-item: Seed dibber
+required-item: Spade
+required-item: Plant pot
+required-item: Gardening trowel
+required-item: Watering can
+recommended: Wear the Ring of Charos (a) when you need to charm the gardeners and King Roald.
+reward: 2 Quest Points
+reward: 5,000 Farming XP
+reward: 1 Apple tree seed
+reward: 1 Acorn
+reward: 5 Guam seeds
+reward: Supercompost potion
+watch: varbit 961
 
-step: Talk to Queen Ellamaria in the eastern garden of Varrock Palace; she gives you the list and the trolley.
+step: Talk to Queen Ellamaria in the eastern garden of Varrock Palace and agree to help. She gives you the list of plants she wants.
 at: 3228,3477,0
-items: List, Trolley
+npc: Ellamaria
+items: List
 line: To start this quest I need to speak to Queen Ellamaria
 stage: 0
 ---
-step: Talk to the Wise Old Man in Draynor Village while wearing the Ring of Charos to get the Ring of Charos (a).
+step: Talk to the Wise Old Man in Draynor Village with the Ring of Charos from Creature of Fenkenstrain in your backpack (take it off if you are wearing it). Answer his quiz to get the Ring of Charos (a) and wear it for the persuasion options below.
 at: 3088,3255,0
-items: Ring of Charos
+npc: Wise Old Man
+items: Ring of charos, Ring of charos(a)
+count: 1 Ring of charos(a)
 line: I need to speak to the wise old man
 stage: 1
 ---
-step: Talk to Elstan near Falador and grow and harvest marigolds in his patch for delphinium seeds.
+step: While wearing the Ring of Charos (a), talk to Elstan near Falador, grow and harvest marigolds in his flower patch, and give them to him for delphinium seeds.
 at: 3056,3306,0
-items: Marigolds
+npc: Elstan
+items: Marigolds, Delphinium seed
+until: varbit 967=4
 ---
-step: Get orchid seeds from Lyra near Port Phasmatys by growing onions, and snowdrop seeds from Kragen near Ardougne by growing cabbages.
+step: While wearing the Ring of Charos (a), talk to Lyra near Port Phasmatys, grow onions in one of her patches, and talk to her when they are fully grown for orchid seeds.
+at: 3600,3527,0
+npc: Lyra
+items: 3 Onion seed, Orchid seed
+until: varbit 968=3
 ---
-step: Ask Alain in Burthorpe about a stronger plant cure, make it from rune essence and a normal plant cure, and cure Bernald's diseased grapevines in Burthorpe for Burthorpe vine seeds.
+step: While wearing the Ring of Charos (a), talk to Kragen near Ardougne, grow cabbages in one of his allotments, and talk to him when they are fully grown for snowdrop seeds.
+at: 2664,3374,0
+npc: Kragen
+items: 3 Cabbage seed, Snowdrop seed
+until: varbit 971=3
+---
+step: While wearing the Ring of Charos (a), talk to Bernald in Burthorpe and agree to cure his diseased grapevines. Use a normal plant cure on the vines, then talk to Bernald again.
 at: 2918,3535,0
-items: Plant cure, Rune essence, Hammer, Chisel
+npc: Bernald
+items: Plant cure
+until: varbit 988=3
 ---
-step: Get a white tree shoot from Dantaera near Catherby with secateurs, and get rose seeds from Brother Althric at the Monastery (throw the Ring of Charos down the Edgeville well first, then fish it back out).
+step: Talk to Alain near Taverley about a stronger plant cure. Break rune essence into shards with a hammer and chisel, grind the shards into rune dust with a pestle and mortar, mix the dust into a normal plant cure, use the strong plant cure on the diseased grapevines, and talk to Bernald for Burthorpe vine seeds.
+at: 2934,3438,0
+npc: Alain
+items: Plant cure, Rune essence, Hammer, Chisel, Pestle and mortar, Rune shards, Rune dust, Vine seed
+until: varbit 972=1
+---
+step: While wearing the Ring of Charos (a), talk to Dantaera near Catherby about the last White Tree on Ice Mountain. Take secateurs to the top of Ice Mountain and cut a shoot from the White Tree.
 at: 2807,3464,0
-items: Secateurs
+npc: Dantaera
+items: Secateurs, White tree shoot
+until: varbit 976=2
 ---
-step: Push the statue of Saradomin from Falador and the statue of a Misthalin King from outside Lumbridge Castle to the garden with the trolley.
+step: While wearing the Ring of Charos (a), talk to Brother Althric at the Edgeville Monastery. Throw the Ring of Charos (a) down the Edgeville well, talk to him again, take red, pink and white rose seeds from the rosebushes, then fish the ring back out of the well with a fishing rod.
+at: 3049,3505,0
+npc: Brother Althric
+items: Ring of charos(a), Fishing rod, Red rose seed, Pink rose seed, White rose seed
+---
+step: Ask Queen Ellamaria how to move the statues to get the trolley. Use the trolley on the statue of Saradomin in Falador and the statue of a king outside Lumbridge Castle, push each statue to the garden with the trolley, and place it on its plinth.
 items: Trolley
 ---
-step: Plant all the seeds and shoots in the garden patches; when everything has grown, talk to Queen Ellamaria, then bring King Roald to see the garden.
+step: Rake each garden patch, fill the two orchid plantpots with compost and plant the orchid seeds in them, then plant the other seeds with a seed dibber. Use a gardening trowel on an empty patch while carrying an empty plant pot to fill it, sow the white tree shoot in the filled plant pot with the trowel, water it with a watering can until it becomes a white tree sapling, and plant the sapling in the tree patch with a spade. Wait until everything has grown, then talk to Queen Ellamaria.
 at: 3228,3477,0
+npc: Ellamaria
+items: Rake, 2 Compost, Seed dibber, Spade, Plant pot, Gardening trowel, Watering can, Delphinium seed, Orchid seed, Snowdrop seed, Vine seed, Red rose seed, Pink rose seed, White rose seed, White tree shoot
+---
+step: Wear the Ring of Charos (a) and talk to King Roald in Varrock Castle to bring him to see the garden (choose the charm option "The Queen asked me to bring you."). After the cutscene, talk to Queen Ellamaria for the reward.
+at: 3228,3477,0
+npc: Ellamaria
+items: Ring of charos(a)
+stage: 60

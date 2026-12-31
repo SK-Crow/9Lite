@@ -1,7 +1,19 @@
 # Nature Spirit
-# The server sends three values for this quest - 0 not started, 1 in progress, and the complete value 110 - never the step it is on. The journal words name the later steps.
+# Varp 307 is the quest's own config (NatureSpiritQuest.kt: super(..., 307, 0, 1, 110)):
+# 0 not started, 1 in progress, 110 done. The server keeps finer stages (5 to 75) to itself.
 start: 3415,3489,2
 requirements: The Restless Ghost and Priest in Peril completed. Level 18 Crafting is helpful.
+requirement: The Restless Ghost and Priest in Peril completed
+requirement: Level 18 Crafting helps, but is not required
+required-item: Ghostspeak amulet
+required-item: Silver sickle
+recommended: Some food (ghasts rot food) and armour
+enemy: Ghast
+reward: 2 Quest Points
+reward: 3,000 Crafting XP
+reward: 2,000 Hitpoints XP
+reward: 2,000 Defence XP
+watch: varp 307
 
 step: Talk to Drezel in the temple of Saradomin by the river Salve, at the east end of the Paterdomus temple.
 at: 3415,3489,2
@@ -28,18 +40,20 @@ npc: Drezel
 items: Druidic spell
 line: filliman gave me a 'bloom' spell but i need to be blessed
 ---
-step: Cast bloom in the swamp, collect Mort Myre fungus and place it on the nature stone. Place the used spell on the spirit stone and stand on the south stone.
+step: Cast bloom in the swamp and collect Mort Myre fungus. Show the fungus to Filliman, then place it on the nature stone, use the used spell on the spirit stone, stand on the south faith stone, and tell Filliman you have solved the puzzle.
 at: 3440,3335,0
 items: Mort Myre fungus
 line: i need to collect 'something of nature'
 ---
-step: Enter the grotto and talk to the Nature Spirit. Bring a silver sickle to be blessed.
+step: Search the altar in the grotto to finish Filliman's transformation, then talk to the Nature Spirit and bring a silver sickle to be blessed. After the blessing, talk to the Nature Spirit again to get a druid pouch.
 at: 3442,9734,0
 items: Silver sickle
 line: filliman has asked me to enter his grotto
+count: 1 Druid pouch
 ---
-step: Cast bloom in the swamp, fill a druid pouch, then use the pouch on a ghast and kill it. Repeat until three ghasts are dead, then return to the Nature Spirit.
+step: Cast bloom in the swamp, collect three of the same kind of bloomed item (for example three Mort Myre fungi) and fill the pouch, then use the pouch on a ghast and kill it. Repeat until three ghasts are dead, then return to the Nature Spirit in the grotto to finish.
 at: 3440,9738,1
 npc: Nature Spirit
-items: Silver sickle, Druid pouch
+items: Silver sickle(b), Druid pouch
 line: filliman asked me to kill three ghasts
+stage: 110

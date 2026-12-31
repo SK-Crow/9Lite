@@ -1,42 +1,66 @@
 # The Grand Tree
-# Varp 150 is the quest's progress config: 0 not started, 1 in progress, 160 complete.
+# Varp 150 is the quest's own config: 0 not started, 1 in progress, 160 done
+# (TheGrandTree.kt: super(..., 150, 0, 1, 160)). The server keeps the finer
+# stages 10 to 100 to itself, so only the journal lines name the middle steps.
 start: 2465,3496,0
-requirements: 25 Agility and enough combat for a level 172 demon.
+requirements: 25 Agility, and enough combat for a level 172 Black Demon.
+requirement: Level 25 Agility and enough combat to defeat a level 172 demon.
+recommended: Food and combat gear for the level 172 Black Demon.
+enemy: Black Demon (level 172)
+reward: 5 Quest Points
+reward: 7900 Agility XP
+reward: 18,400 Attack XP
+reward: 2150 Magic XP
+watch: varp 150
 
-step: Talk to King Narnode Shareen at the Grand Tree in the Gnome Stronghold.
+step: Talk to King Narnode Shareen at the Grand Tree in the Gnome Stronghold. He gives you a bark sample and a translation book.
 at: 2465,3496,0
 npc: King Narnode Shareen
+items: Bark sample, Translation book
 line: I can start this quest at the Grand Tree
 stage: 0
 ---
-step: Travel to Hazelmere's dwelling on the island east of Yanille and talk to Hazelmere.
+step: Travel to Hazelmere's dwelling on the island east of Yanille, talk to Hazelmere, and show him the bark sample for his scroll.
 at: 2678,3086,1
 npc: Hazelmere
+items: Bark sample, Translation book
 line: Hazelmere's dwelling is located on a towering hill
 stage: 1
 ---
-step: Return to King Narnode Shareen and report what Hazelmere said.
+step: Return to King Narnode Shareen and answer his questions to translate Hazelmere's scroll.
 at: 2465,3496,0
 npc: King Narnode Shareen
 line: Report back to King Narnode Shareen
 ---
-step: Talk to Glough in the Grand Tree, report back to the king, then speak to the prisoner Charlie at the top of the tree.
+step: Talk to Glough at his tree house in front of the Grand Tree.
 at: 2479,3463,1
 npc: Glough
 line: Find Glough and notify him about the situation
 ---
-step: Search Glough's home for clues and read his journal.
+step: Report back to King Narnode Shareen and tell him what Glough said.
+at: 2465,3496,0
+npc: King Narnode Shareen
+line: Glough says the humans are going to invade
+---
+step: Speak to the prisoner Charlie at the top of the tree.
+line: Talk to the prisoner at the top of the tree
+---
+step: Search Glough's home for clues, take and read his journal, then confront Glough.
 line: Search Glough's home for clues
 ---
-step: Use King Narnode's glider to fly to Karamja and give the lumber order to Charlie at the shipyard.
+step: After Glough has you locked up, talk to Charlie in the cell, then use King Narnode's glider pilot to fly to Karamja. Say the password Ka-Lu-Min at the shipyard, answer the foreman's questions (or defeat him) for the lumber order, and bring it back to Charlie.
 items: Lumber order
 line: Bring the lumber order to Charlie
 ---
-step: Search Glough's girlfriend Anita's house for his chest key, open Glough's chest for the invasion plans, and show them to King Narnode.
+step: Talk to Glough's girlfriend Anita at her house west of the toad swamp; she gives you Glough's key. Use the key on Glough's chest for the invasion plans, and show them to King Narnode for the four twigs.
 at: 2390,3515,1
-items: Glough's key
+items: Glough's key, Invasion plans, Twigs
 line: Search Glough's girlfriend's house for his chest keys
 ---
-step: Use the four twigs from King Narnode on the tree pillars to open the trapdoor, defeat the Black Demon, and return to the king.
+step: Use the four twigs on the four tree pillars to open the trapdoor, go down, and defeat the Black Demon.
 items: Twigs
 line: Find a use for the strange twigs from King Narnode Shareen
+---
+step: Talk to King Narnode, push through the roots north of him, search the tree roots in the tunnel for a Daconia rock, and give it to the King to finish.
+items: Daconia rock
+stage: 160

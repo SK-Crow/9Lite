@@ -28,6 +28,8 @@ public final class SkillSprites {
 	private static final Map<Skill, Sprite> OVERLAY = new EnumMap<>(Skill.class);
 	/** 9Lite: step 864. The renderer epoch the wrapped overlay sprites were built for. */
 	private static int overlayEpoch = -1;
+	/** 9Lite: step 946. The sprite provider the cached sprites came from. */
+	private static Object softwareProvider;
 
 	private SkillSprites() {
 	}
@@ -36,6 +38,12 @@ public final class SkillSprites {
 	public static SoftwareSprite software(Skill skill) {
 		if (skill == null) {
 			return null;
+		}
+		// 9Lite: step 946. A new sprite provider invalidates every cached sprite.
+		if (softwareProvider != InterfaceList.spriteProvider) {
+			SOFTWARE.clear();
+			OVERLAY.clear();
+			softwareProvider = InterfaceList.spriteProvider;
 		}
 		if (SOFTWARE.containsKey(skill)) {
 			return SOFTWARE.get(skill);
@@ -49,7 +57,11 @@ public final class SkillSprites {
 				loaded = null;
 			}
 		}
-		SOFTWARE.put(skill, loaded);
+		// 9Lite: step 946. A failed load is not cached: the sprite cache may not
+		// be ready yet, and the XP tracker retries each box until it has an icon.
+		if (loaded != null) {
+			SOFTWARE.put(skill, loaded);
+		}
 		return loaded;
 	}
 

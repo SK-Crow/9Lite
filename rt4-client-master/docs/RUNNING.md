@@ -932,7 +932,7 @@ so tuning does not cost an hour each time.
 
 A run keeps out of the owner's client and saves:
 
-* it copies `shell.jar`, `client-1.4.0.jar` and the AppImage runtime jars into a
+* it copies `shell.jar`, `client-1.5.0.jar` and the AppImage runtime jars into a
   temporary work folder (`~/9lite-f-<scenario>`), so a rebuild does not touch a
   running client;
 * it starts the local server from `2009scape-master/Server` with

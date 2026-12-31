@@ -1,6 +1,15 @@
 # Tree Gnome Village
 start: 2542,3169,0
-requirements: none.
+requirements: none
+requirement: None
+required-item: 6 Logs
+recommended: Food and armour for the Khazard commander and warlord.
+enemy: Khazard commander
+enemy: Khazard warlord
+reward: 2 Quest Points
+reward: 11,450 Attack XP
+reward: Gnome Amulet of Protection
+watch: varp 111
 
 step: Talk to King Bolren beside the Spirit Tree in the Tree Gnome Village, inside the hedge maze.
 at: 2542,3169,0
@@ -23,18 +32,29 @@ at: 2519,3212,0
 npc: Commander Montai
 line: You should ask Commander Montai for further instruction
 ---
-step: Find the three tracker gnomes on the battlefield and get the coordinates of the Khazard stronghold.
+step: Find the three tracker gnomes on the battlefield and get the coordinates of the Khazard stronghold. Return to the ballista near Commander Montai and fire it, choosing the x-coordinate that matches Tracker Gnome 3's riddle, to breach the Khazard stronghold.
 line: needs help locating his tracker gnomes
 ---
-step: Return to the ballista near Commander Montai and fire it with the coordinates to breach the Khazard stronghold.
----
-step: Enter the Khazard stronghold through the hole in the wall, take the Orb of Protection from the chest, and return it to King Bolren.
+step: Climb over the crumbled wall into the Khazard stronghold; a Khazard commander attacks, so defeat him. Opening the chest alerts a second Khazard commander; defeat him and take the Orb of Protection from the chest.
 at: 2509,3253,0
-npc: King Bolren
 items: Orb of protection
 line: The ballista opened a hole in the Khazard stronghold
 ---
-step: Defeat the Khazard warlord north of the stronghold and take the other orbs of protection back to King Bolren for the reward.
+step: Return the Orb of Protection to King Bolren at the Spirit Tree.
+at: 2542,3169,0
+npc: King Bolren
+items: Orb of protection
+line: You've retrieved the orb! You should return it to
+---
+step: Defeat the Khazard warlord north of the stronghold and take the Orbs of Protection.
 at: 2455,3301,0
 npc: Khazard warlord
+items: Orbs of protection
 line: Khazard troops took the other Orbs of Protection
+---
+step: Return the Orbs of Protection to King Bolren, then talk to him again to receive the Gnome Amulet and finish the quest.
+at: 2542,3169,0
+npc: King Bolren
+items: Orbs of protection
+line: You've retrieved the orbs!
+stage: 9

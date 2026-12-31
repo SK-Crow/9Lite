@@ -1,0 +1,148 @@
+<!--meta
+title: Dorgesh-Kaan - 9Lite Wiki
+description: Dorgesh-Kaan in 2009Scape: the cave goblin city, its bank, shops and trade, NPCs, quests and travel, from the server source.
+category: Location
+tab:
+modified: 2026-12-31
+-->
+<nav class="breadcrumb" aria-label="Breadcrumb">
+  <a href="index.html">Main Page</a>
+  <span class="sep" aria-hidden="true">/</span>
+  <a href="locations.html">Locations</a>
+  <span class="sep" aria-hidden="true">/</span>
+  <span aria-current="page">Dorgesh-Kaan</span>
+</nav>
+
+<article class="wiki-article">
+  <header class="article-header">
+    <p class="article-kicker">9Lite Wiki location guide</p>
+    <h1>Dorgesh-Kaan</h1>
+    <p class="article-meta">Last modified <time datetime="2026-12-31">31 December 2026</time> &bull; Based on the 2009Scape server and 9Lite client source code</p>
+  </header>
+
+  <aside class="article-side" aria-label="Dorgesh-Kaan quick facts">
+    <section class="quick-facts" aria-labelledby="facts-heading">
+      <h2 id="facts-heading">Quick facts</h2>
+      <dl>
+        <div><dt>Region</dt><dd>Misthalin (server folder <code>dorgeshuun</code>)</dd></div>
+        <div><dt>Reference tile</dt><dd>2704, 5349 (staff teleport destination); the bank is at 2699, 5348</dd></div>
+        <div><dt>Server folder</dt><dd><code>region/misthalin/dorgeshuun</code></dd></div>
+        <div><dt>Shops in the source</dt><dd>2 shop entries: Dorgesh-Kaan General Supplies and Nardok&rsquo;s Bone Weapons. Barlak and Durgok trade through dialogue.</dd></div>
+        <div><dt>Quests linked to the city</dt><dd>The Lost Tribe opens the route to the Dorgeshuun mines. Death to the Dorgeshuun and Another Slice of H.A.M. are not built yet.</dd></div>
+        <div><dt>Nearby</dt><dd>Lumbridge Castle cellar, the Dorgeshuun mines, and the dark cave south of the city reached by fairy ring AJQ</dd></div>
+      </dl>
+      <p><a href="locations.html#misthalin">All locations</a> &bull; <a href="regions.html#misthalin">Misthalin</a></p>
+    </section>
+  </aside>
+
+  <div class="article-intro">
+    <p class="article-lead">Dorgesh-Kaan is the underground city of the cave goblin Dorgeshuun tribe in Misthalin. The server folder <code>region/misthalin/dorgeshuun</code> holds cave goblin dialogue files and The Lost Tribe quest. The city itself has a bank, a general store, a frogburger seller, Barlak&rsquo;s bone and shell trade and many cave goblin residents.</p>
+    <p class="article-note">Everything here comes from the Dorgeshuun files under <code>content/region/misthalin/dorgeshuun/</code>, the Lumbridge Castle cellar handlers, the fairy ring and quest files, and the data under <code>Server/data/configs/</code>. Coordinates are tiles from the spawn data or handler files.</p>
+  </div>
+
+  <nav class="toc" aria-labelledby="toc-heading">
+    <h2 id="toc-heading">Contents</h2>
+    <ul>
+      <li><a href="#overview">Overview</a></li>
+      <li><a href="#getting-there">Getting there</a></li>
+      <li><a href="#places">Key places</a></li>
+      <li><a href="#shops">Shops and trade</a></li>
+      <li><a href="#quests">Quests linked to Dorgesh-Kaan</a></li>
+      <li><a href="#source-notes">Source notes</a></li>
+    </ul>
+  </nav>
+
+  <section class="article-section" id="overview" aria-labelledby="overview-heading">
+    <h2 id="overview-heading">Overview</h2>
+    <p>Dorgesh-Kaan sits on its own underground map area. Named city NPCs in <code>npc_spawns.json</code> lie between x 2693 and x 2747 and between y 5313 and y 5372, with several residents and children on plane 1. The bank stands near the middle at 2699, 5348, and the general supplies shop is at 2717, 5315.</p>
+    <p>The cave goblins call themselves the Dorgeshuun. The quest <a href="#quests">The Lost Tribe</a> introduces them in the tunnels under Lumbridge Castle, and the city is populated in the server data around 2700, 5350. The two later quests set in the city, Death to the Dorgeshuun and Another Slice of H.A.M., are listed in the quest enum but are not built yet. The server source has no quest or travel handler that connects the Dorgeshuun mines map to the city map.</p>
+  </section>
+
+  <section class="article-section" id="getting-there" aria-labelledby="getting-there-heading">
+    <h2 id="getting-there-heading">Getting there</h2>
+    <ul>
+      <li><strong>Lumbridge Castle cellar and the tunnel:</strong> during The Lost Tribe, after Duke Horacio gives permission to investigate (stage 30 or later), use a pickaxe on the rubble objects 6898, 6903, 6904 or 6905 in the castle cellar. The script checks Mining 13, while the quest journal and <code>Requirement.kt</code> list Mining 17. It sets the tunnel-cleared flag and varbit 532 to 4 and moves you to 3219, 9618 in the cave. Squeeze through the hole (objects 6899, 6898, 6905 and 6912) to cross between 3219 and 3222 at y 9618; rock object 6912 crosses between 3224, 9601 and 3224, 9603. See <a href="the-lost-tribe.html">The Lost Tribe</a>.</li>
+      <li><strong>Cave traps on the way to the mines:</strong> the cave zone between 3222 and 3306, 9600 and 9661 has eleven trap trigger tiles. When you step from a trigger tile, the zone checks <code>RandomFunction.random(1, 6) &lt;= 2</code>. If it passes, you are locked for 5 ticks and teleported to 3159, 9546; otherwise you take 1 to 6 damage. The trap tiles are 3241, 9614; 3257, 9616; 3258, 9633; 3244, 9635; 3233, 9626; 3249, 9646; 3260, 9638; 3273, 9641; 3275, 9631; 3287, 9631 and 3302, 9618.</li>
+      <li><strong>Goblins who show the way:</strong> Mistag (NPC 2084) stands at 3314, 9612 in the mines. Ask him, &ldquo;Can you show me the way out?&rdquo; and he teleports you to 3232, 9610 near the Lumbridge end of the cave. The follow option on Mistag (2084) does the same. Kazgar (NPC 2085) has a dialogue option, &ldquo;Can you show me to the mine?&rdquo;, which sends you to 3319, 9616; the follow option on NPC 2085 also sends you to 3319, 9616. Both routes fade to black and move you with <code>GoblinFollower.kt</code>.</li>
+      <li><strong>Dartog:</strong> Dartog (NPC 4314) has a dialogue file in the Dorgeshuun folder with options to ask the way to the mine or to Lumbridge Castle cellar. The teleport code is only a TODO comment in <code>DartogDialogue.kt</code> (&ldquo;todo add teleporting when areas are complete&rdquo;), so those two answers do not move the player in this source.</li>
+      <li><strong>City map access:</strong> the city map around 2704, 5349 is separate from the mines map around 3323, 9606. No quest or transport plugin in the server source connects the two maps. <code>ServerConstants.kt</code> has a staff teleport alias <code>dorg</code> or <code>dorgeshuun</code> that goes to 2704, 5349. A fairy ring code AJQ lands at 2735, 5221 in the dark cave south of Dorgesh-Kaan; see <a href="zanaris.html#fairy-rings">Fairy rings</a> for how to use fairy rings.</li>
+      <li><strong>Unused travel entries:</strong> <code>npc_configs.json</code> has an NPC called Ticket dwarf (ID 5886) with the examine &ldquo;He sells tickets to Dorgesh-Kaan.&rdquo; No spawn entry or dialogue file for him exists in this source. Item 10972, the Dorgesh-kaan sphere, describes Oldak&rsquo;s Marvellous Moving-Over-Distance Sphere in <code>item_configs.json</code>, but no source file handles its teleport.</li>
+    </ul>
+  </section>
+
+  <section class="article-section" id="places" aria-labelledby="places-heading">
+    <h2 id="places-heading">Key places</h2>
+    <ul>
+      <li><strong>City bank:</strong> two Banker spawns (NPC 5776 and NPC 5777) stand at 2699, 5349 and 2699, 5348. Their examine text is &ldquo;Looks after cave goblin money.&rdquo; See <a href="banks.html">Banks</a>.</li>
+      <li><strong>Dorgesh-Kaan General Supplies:</strong> Lurgon (NPC 5798) stands at 2717, 5315 and opens shop 15, a general store.</li>
+      <li><strong>Frogburger seller:</strong> Durgok (NPC 5794) stands at 2712, 5321. Ask for a frogburger and he sells one for 10 coins; with fewer than 10 coins he says, &ldquo;I&rsquo;m sorry, but you need 10gp for that.&rdquo; The item is the Frogburger (item 10962), with a shop price of 10 coins. This trade uses dialogue, not a shop entry.</li>
+      <li><strong>Barlak&rsquo;s bone and shell trade:</strong> Barlak (NPC 5828) stands at 2697, 5316 in the city and at 3323, 9606 in the mines. He buys long and curved bones from your inventory and bank, and also buys snail and tortoise shells. See <a href="#barlak">Barlak&rsquo;s trade</a> below.</li>
+      <li><strong>Upper-floor area and headman:</strong> Ur-tag, the headman of the Dorgeshuun, has spawn entry NPC 5799 at 2730, 5365 on plane 1. Ur-vass (NPC 5771) stands at 2722, 5333; Ur-zek (NPC 5770) and Ur-taal (NPC 5772) stand at 2717, 5359 and 2716, 5359; a Goblin scribe (NPC 5786) stands at 2712, 5369 on plane 1.</li>
+      <li><strong>Residents and children:</strong> Cave goblin citizens use NPC IDs 5752, 5753, 5755, 5756, 5757, 5758, 5761, 5764, 5765, 5766, 5767, 5783 and 5785, with spawns around 2693 to 2747, 5329 to 5372. Cave goblin children (odd NPC IDs 5807 to 5821) stand on plane 1 between 2740 and 2744, 5334 and 5342. Tyke (NPC 5804), Young &rsquo;uns (NPCs 5802 and 5803) and Nippers (NPCs 5805 and 5806) also spawn on plane 1. Cave goblin guards include NPCs 5800 and 5801 at 2719, 5335; 2747, 5373 and 2730, 5333. Zanik has spawn entries at 2744, 5344 (NPC 5869) and 2703, 5366 (NPC 6394).</li>
+      <li><strong>Other named spawns without dialogue or shops in this source:</strong> Miltog (NPC 5781) at 2723, 5321; Reldak (NPC 5780) at 2722, 5313; Gundik (NPC 5796) at 2711, 5314; Gourmet NPCs 5789 and 5790 at 2718 and 2715, 5313, and a Gourmet at 2704, 5366; and Mernik (NPC 5782) at 2742, 5339 on plane 1. Bartak and other dialogue-only names are noted under source notes.</li>
+      <li><strong>Dark cave south of the city:</strong> fairy ring AJQ lands at 2735, 5221, which the fairy ring table labels &ldquo;Dungeons: Dark cave south of Dorgesh-Kaan&rdquo;.</li>
+    </ul>
+  </section>
+
+  <section class="article-section" id="shops" aria-labelledby="shops-heading">
+    <h2 id="shops-heading">Shops and trade</h2>
+    <div class="table-scroll">
+      <table class="wiki-table compact-table">
+        <caption>Shops for Dorgesh-Kaan in <code>shops.json</code>. Stock amounts are followed by the restock time in ticks from the same file.</caption>
+        <thead><tr><th scope="col">Shop</th><th scope="col">Shopkeeper and place</th><th scope="col">Stock</th></tr></thead>
+        <tbody>
+          <tr><td>Dorgesh-Kaan General Supplies (shop 15, general store)</td><td>Lurgon (NPC 5798) at 2717, 5315</td><td>Empty pot &times; 30, Jug &times; 30, Shears &times; 10, Bucket &times; 10, Bowl &times; 10, Cake tin &times; 10, Tinderbox &times; 10, Chisel &times; 10, Hammer &times; 10, Newcomer map &times; 10, Security book &times; 10. Each restocks in 100 ticks.</td></tr>
+          <tr><td>Nardok&rsquo;s Bone Weapons (shop 154)</td><td>Nardok (NPC 4312) at 3323, 9609 in the Dorgeshuun mines</td><td>Bone club &times; 10, Bone spear &times; 10, Bone dagger &times; 10, Dorgeshuun c&rsquo;bow &times; 10, Bone bolts &times; 25,000. Each restocks in 100 ticks.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>The Dorgeshuun c&rsquo;bow (item 8880) and bone bolts (item 8882) both list Ranged 28 in their item requirements. Nardok is in the mines at 3323, 9609, not in the city. See <a href="fletching.html">Fletching</a>, <a href="ammo-slot.html">Ammo slot</a> and <a href="shops.html">Shops</a>.</p>
+
+    <h3 id="barlak">Barlak&rsquo;s trade</h3>
+    <p>Barlak (NPC 5828) buys the following items from your inventory and bank. For each one he removes every matching item from your inventory and bank and pays coins per item. The bone trades require Construction 30 and a house; without both, he sends &ldquo;You require at least level 30 construction and a house to speak to Barlak about bones.&rdquo; The shell trades work without that check. Barlak teaches Construction XP for bones and Crafting XP for perfect shells.</p>
+    <div class="table-scroll">
+      <table class="wiki-table compact-table">
+        <thead><tr><th scope="col">Item</th><th scope="col">Coins per item</th><th scope="col">XP per item</th><th scope="col">Requirement</th></tr></thead>
+        <tbody>
+          <tr><td>Long bone (10976)</td><td>1,000</td><td>1,500 Construction</td><td>Construction 30 and a house</td></tr>
+          <tr><td>Curved bone (10977)</td><td>2,000</td><td>2,250 Construction</td><td>Construction 30 and a house</td></tr>
+          <tr><td>Snail shell (7800)</td><td>600</td><td>None</td><td>None</td></tr>
+          <tr><td>Perfect snail shell (10996)</td><td>600</td><td>500 Crafting</td><td>None</td></tr>
+          <tr><td>Tortoise shell (7939)</td><td>600</td><td>None</td><td>None</td></tr>
+          <tr><td>Perfect shell (10995)</td><td>600</td><td>500 Crafting</td><td>None</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>See <a href="construction.html">Construction</a> and <a href="crafting.html">Crafting</a> for these skills.</p>
+  </section>
+
+  <section class="article-section" id="quests" aria-labelledby="quests-heading">
+    <h2 id="quests-heading">Quests linked to Dorgesh-Kaan</h2>
+    <div class="table-scroll">
+      <table class="wiki-table compact-table">
+        <thead><tr><th scope="col">Quest</th><th scope="col">Link to Dorgesh-Kaan</th><th scope="col">Source status</th></tr></thead>
+        <tbody>
+          <tr><td><a href="the-lost-tribe.html">The Lost Tribe</a></td><td>Starts in Lumbridge Castle and leads through the cellar tunnel into the Dorgeshuun mines. Mistag asks for peace, and the quest ends with a cutscene between Duke Horacio and Ur-tag. Rewards: 1 Quest Point, 3,000 Mining XP, a Ring of Life (item 2570) and freedom of the Dorgeshuun mines. Requirements in <code>Requirement.kt</code>: Goblin Diplomacy, Rune Mysteries, Agility 13, Thieving 13 and Mining 17; the rubble script itself checks Mining 13.</td><td>Complete in the source (<code>LostTribe.kt</code>).</td></tr>
+          <tr><td><a href="death-to-the-dorgeshuun.html">Death to the Dorgeshuun</a></td><td>The requirement entry lists The Lost Tribe, Agility 23 and Thieving 23. Juna&rsquo;s story dialogue in Tears of Guthix also refers to Zanik and Dorgesh-Kaan for this quest.</td><td>Not built yet. It has a <code>Quests.kt</code> enum entry and a <code>Requirement.kt</code> entry, but no quest class, dialogue path or journal stages.</td></tr>
+          <tr><td><a href="another-slice-of-h-a-m.html">Another Slice of H.A.M.</a></td><td>The requirement entry lists Attack 15, Prayer 25, Death to the Dorgeshuun, The Dig Site and The Giant Dwarf.</td><td>Not built yet. It has a <code>Quests.kt</code> enum entry and a <code>Requirement.kt</code> entry, but no quest class.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>The Lost Tribe has no full walkthrough section based inside the city; its cave and mine steps are covered on <a href="the-lost-tribe.html">The Lost Tribe</a>. Death to the Dorgeshuun and Another Slice of H.A.M. cannot be started or completed in this source. See <a href="quests.html">Quests</a> for the full list.</p>
+  </section>
+
+  <section class="article-section" id="source-notes" aria-labelledby="source-notes-heading">
+    <h2 id="source-notes-heading">Source notes</h2>
+    <ul>
+      <li><code>2009scape-master/Server/src/main/content/region/misthalin/dorgeshuun/dialogue/</code>: <code>BarlakDialogue.kt</code> (bone and shell trades), <code>DurgokDialogue.kt</code> (frogburger), <code>BartakDialogue.kt</code>, <code>CrateGoblinDialogue.kt</code>, <code>DartogDialogue.kt</code>, <code>MistagDialogue.kt</code> and <code>randomChildrenDialogue.kt</code>.</li>
+      <li><code>region/misthalin/dorgeshuun/quest/thelosttribe/</code>: <code>LostTribe.kt</code> (quest journal, requirements and rewards), <code>PickaxeOnRubble.kt</code>, <code>PickpocketSigmund.kt</code>, <code>SigmundChestHandler.kt</code>, <code>CaveZone.kt</code>, <code>CaveRockHandler.kt</code>, <code>GoblinFollower.kt</code>, <code>MistagLTDialogue.kt</code>, <code>DukeHoracioTLTDialogue.kt</code>, <code>KazgarDialogue.kt</code>, <code>LostTribeCutscene.kt</code>, <code>HistoryOfTheGoblinRace.kt</code> and <code>LostTribeOptionHandler.kt</code>.</li>
+      <li><code>region/misthalin/lumbridge/handlers/LumbridgeBasementPlugin.java</code>: squeeze-through and tunnel crossings at the Lumbridge end of the Dorgeshuun cave.</li>
+      <li><code>content/data/Quests.kt</code> and <code>core/game/requirement/Requirement.kt</code>: enum entries and requirement lists for The Lost Tribe, Death to the Dorgeshuun and Another Slice of H.A.M.</li>
+      <li><code>core/ServerConstants.kt</code>: staff teleport alias <code>dorg</code> or <code>dorgeshuun</code> at 2704, 5349.</li>
+      <li><code>content/global/handlers/iface/FairyRingInterface.kt</code>: fairy ring AJQ destination at 2735, 5221.</li>
+      <li><code>2009scape-master/Server/data/configs/shops.json</code>, <code>item_configs.json</code>, <code>npc_spawns.json</code> and <code>npc_configs.json</code>: shop stock and IDs, item names and requirements, NPC names, coordinates and shop assignments.</li>
+      <li>Source gaps: Dartog (NPC 4314) and Bartak (NPC 5778) have dialogue files but no spawn entries in <code>npc_spawns.json</code>. The Ticket dwarf (NPC 5886) and Dorgesh-kaan sphere (item 10972) have data entries but no spawn or teleport handler. No file in the server source connects the mines map to the city map.</li>
+      <li>Related wiki pages: <a href="the-lost-tribe.html">The Lost Tribe</a>, <a href="death-to-the-dorgeshuun.html">Death to the Dorgeshuun</a>, <a href="another-slice-of-h-a-m.html">Another Slice of H.A.M.</a>, <a href="zanaris.html#fairy-rings">Fairy rings</a>, <a href="construction.html">Construction</a>, <a href="crafting.html">Crafting</a>, <a href="fletching.html">Fletching</a>, <a href="ammo-slot.html">Ammo slot</a>, <a href="banks.html">Banks</a> and <a href="shops.html">Shops</a>.</li>
+    </ul>
+  </section>
+</article>

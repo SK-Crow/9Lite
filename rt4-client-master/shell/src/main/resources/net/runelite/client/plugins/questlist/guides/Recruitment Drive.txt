@@ -1,6 +1,17 @@
 # Recruitment Drive
 start: 2962,3337,2
 requirements: Druidic Ritual and Black Knights' Fortress completed.
+requirement: Druidic Ritual and Black Knights' Fortress completed
+recommended: An empty backpack, no equipment and no familiar to start the test
+reward: 1 Quest Point
+reward: 1,000 Prayer XP
+reward: 1,000 Herblore XP
+reward: 1,000 Agility XP
+reward: Gaze of Saradomin
+reward: Temple Knight's Initiate Helm
+# Varp 496 is the quest's own config (RecruitmentDrive.kt: super(..., 496, 0, 1, 2)):
+# 0 not started, 1 in progress, 2 done. The room progress is saved as attributes.
+watch: varp 496
 
 step: Talk to Sir Amik Varze upstairs in Falador Castle and ask to join the Temple Knights.
 at: 2962,3337,2
@@ -8,16 +19,17 @@ npc: Sir Amik Varze
 line: i can start this quest by speaking to sir amik varze
 stage: 0
 ---
-step: Meet Sir Tiffy Cashien in Falador Park to begin the test.
+step: Meet Sir Tiffy Cashien in Falador Park to begin the test. Empty your backpack, take off all equipment and dismiss any familiar first.
 at: 2997,3373,0
 npc: Sir Tiffy Cashien
 line: i should head to falador park to meet my contact
 stage: 1
 ---
-step: Pass the five test rooms in the secret training ground. The rooms are puzzles chosen from: fox, chicken and grain; statue patterns; Sir Leye; Sir Tinley's patience; a door lock; Miss Cheevers' vials and key; and Ms Hynn Terprett's riddles.
+step: Pass the five test rooms in the secret training ground. The rooms are puzzles chosen from: fox, chicken and grain; statues (find the missing statue); Sir Leye; Sir Tinley's patience; a door lock; Miss Cheevers' vials and key; and Ms Hynn Terprett's riddles.
 line: i should work out what i am supposed to do to complete
 ---
-step: After passing all five rooms, talk to Sir Tiffy to become a Temple Knight.
+step: After passing all five rooms, talk to Sir Tiffy to become a Temple Knight for the reward.
 at: 2997,3373,0
 npc: Sir Tiffy Cashien
 line: i should talk to tiffy to become a temple knight
+stage: 2

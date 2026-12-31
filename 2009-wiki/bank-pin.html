@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Bank PIN - 9Lite Wiki</title>
+  <meta name="description" content="Bank PIN in 2009Scape: how to set, change and delete a PIN, the recovery delay, wrong-entry locks, protected interfaces and source gaps.">
+  <meta name="wiki-category" content="Guide">
+  <meta name="wiki-modified" content="2026-12-31">
+  <meta name="wiki-verified" content="2026-12-31">
+  <link rel="canonical" href="https://sk-crow.github.io/9Lite/bank-pin.html">
+  <meta name="theme-color" content="#c0a886">
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+  <link rel="stylesheet" href="styles.css?v=20261220a">
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to content</a>
+
+  <div data-shell="sprite"></div>
+  <div data-shell="mobile-bar"></div>
+  <div class="sidebar-scrim" id="sidebar-scrim" data-close-sidebar></div>
+
+  <div class="site-frame">
+    <div data-shell="sidebar"></div>
+    <div class="wiki-column">
+      <div data-shell="topbar"></div>
+
+      <main class="page-card article-page" id="main-content">
+<nav class="breadcrumb" aria-label="Breadcrumb">
+  <a href="index.html">Main Page</a>
+  <span class="sep" aria-hidden="true">/</span>
+  <a href="banks.html">Banks</a>
+  <span class="sep" aria-hidden="true">/</span>
+  <span aria-current="page">Bank PIN</span>
+</nav>
+<article class="wiki-article">
+<header class="article-header">
+  <p class="article-kicker">9Lite Wiki guide</p>
+  <h1>Bank PIN</h1>
+  <p class="article-meta">Last modified <time datetime="2026-12-31">31 December 2026</time> &bull; Based on the 2009Scape server and 9Lite client source code</p>
+</header>
+
+<aside class="article-side" aria-label="Bank PIN quick facts">
+  <section class="quick-facts" aria-labelledby="facts-heading">
+    <h2 id="facts-heading">Quick facts</h2>
+    <dl>
+      <div><dt>PIN length</dt><dd>4 digits</dd></div>
+      <div><dt>Settings interface</dt><dd>14</dd></div>
+      <div><dt>PIN entry interface</dt><dd>13</dd></div>
+      <div><dt>Recovery delay</dt><dd>3 days by default, 7 days with the long option</dd></div>
+      <div><dt>Pending delay</dt><dd>3 or 7 days; 30 seconds in dev mode</dd></div>
+      <div><dt>Protected interfaces</dt><dd>Bank, Grand Exchange collection box and Stock Market</dd></div>
+      <div><dt>Wrong PIN locks</dt><dd>10 seconds, 15 seconds, then 1,000 seconds</dd></div>
+      <div><dt>Saved fields</dt><dd><code>pin</code>, <code>status</code>, <code>pendingDelay</code>, <code>tryDelay</code>, <code>longRecovery</code></dd></div>
+    </dl>
+    <p><a href="banks.html">Banks</a> &bull; <a href="grand-exchange.html">Grand Exchange</a> &bull; <a href="ironman-mode.html">Ironman mode</a></p>
+  </section>
+</aside>
+
+<div class="article-intro">
+  <p class="article-lead">A Bank PIN is an optional four-digit code in 2009Scape. When a PIN is active, the bank, the Grand Exchange collection box and the Stock Market ask for the PIN before they open. You set, change or delete the PIN from interface 14. The server stores the PIN in the player save file.</p>
+  <p class="article-note">Every rule on this page comes from the 2009Scape server source in <code>core/game/node/entity/player/link/BankPinManager.java</code>, <code>content/global/handlers/iface/bank/BankPinInterface.java</code>, <code>core/game/container/impl/BankContainer.java</code>, <code>core/game/node/entity/player/info/login/PlayerSaver.kt</code> and the files named in the source notes. 9Lite is the game client; 2009Scape is the server project.</p>
+</div>
+
+<nav class="toc" aria-labelledby="toc-heading">
+  <h2 id="toc-heading">Contents</h2>
+  <ul>
+    <li><a href="#overview">Overview</a></li>
+    <li><a href="#setting">Setting a PIN</a></li>
+    <li><a href="#entering">Entering a PIN</a></li>
+    <li><a href="#changing">Changing and deleting a PIN</a></li>
+    <li><a href="#recovery">Recovery delay and pending status</a></li>
+    <li><a href="#locks">Wrong PIN entries and locks</a></li>
+    <li><a href="#source-status">What the source enforces and source gaps</a></li>
+    <li><a href="#source-notes">Source notes</a></li>
+  </ul>
+</nav>
+
+<section class="article-section" id="overview" aria-labelledby="overview-heading">
+  <h2 id="overview-heading">Overview</h2>
+  <p>Each player has one <code>BankPinManager</code>. It holds three possible states in <code>PinStatus</code>: <code>NO_PIN</code>, <code>PENDING</code> and <code>ACTIVE</code>. A new player starts with no PIN. When <code>hasPin()</code> is false, <code>isUnlocked()</code> is true and protected interfaces open without a PIN.</p>
+  <p>You open the PIN settings through <code>openBankPinSettings</code> in <code>core/api/ContentAPI.kt</code>. That function blocks Ultimate Ironmen, then calls <code>openSettings()</code>, which opens interface 14. In this source the callers are the banker dialogue (<code>BankerNPC.kt</code>), Emerald Benedict in Burthorpe, Eniola in Kandarin and Arnold Lydspor at Piscatoris.</p>
+  <p>The PIN pad is interface 13. The settings interface is interface 14. <code>BankPinInterface.java</code> registers both interfaces and handles their buttons.</p>
+</section>
+
+<section class="article-section" id="setting" aria-labelledby="setting-heading">
+  <h2 id="setting-heading">Setting a PIN</h2>
+  <p>With no PIN set, button 60 on the settings interface opens a confirmation screen. The screen asks &ldquo;Do you really wish to set a PIN on your bank account?&rdquo; Button 89 confirms and button 91 returns &ldquo;No changes made.&rdquo;</p>
+  <p>After you confirm, the PIN pad opens. You choose four digits, then you enter the same four digits again when the pad asks &ldquo;Now please enter that number again!&rdquo;. The digit buttons are shuffled after each press and the buttons are moved to new positions, so the on-screen order is not fixed.</p>
+  <p>Before the PIN is accepted, <code>isEasyGuess()</code> rejects two patterns:</p>
+  <ul>
+    <li>All four digits are the same, such as 1111.</li>
+    <li>Every digit is one more or one less than the digit before it, such as 1234 or 4321.</li>
+  </ul>
+  <p>If the two entries do not match, the server says &ldquo;Those numbers did not match.&rdquo; and the PIN is not set. If they match, <code>setPin()</code> stores the first four digits, sets the status to <code>PENDING</code> and sets <code>pendingDelay</code> to the current time plus the recovery delay. The settings screen then says that the PIN will take effect in another 3 or 7 days.</p>
+  <p>In dev mode the pending delay is 30 seconds instead of 3 or 7 days. A pending PIN is not deleted by logging out. The saved <code>status</code> and <code>pendingDelay</code> keep it pending until the delay ends or you cancel it.</p>
+</section>
+
+<section class="article-section" id="entering" aria-labelledby="entering-heading">
+  <h2 id="entering-heading">Entering a PIN</h2>
+  <p>Three protected actions call <code>openType()</code> when the PIN is not unlocked:</p>
+  <ul>
+    <li><strong>Bank (type 1):</strong> <code>BankContainer.open()</code> checks <code>!isUnlocked()</code> and also skips the PIN check in dev mode. If the PIN is locked, it calls <code>openType(1)</code>. On success, <code>openForId(1)</code> opens the bank.</li>
+    <li><strong>Grand Exchange collection box (type 3):</strong> <code>GrandExchangeRecords.openCollectionBox()</code> calls <code>openType(3)</code> when the PIN is locked. On success, <code>openForId(3)</code> opens the collection box interface. This check has no dev mode bypass.</li>
+    <li><strong>Stock Market (type 4):</strong> <code>StockMarket.openFor()</code> calls <code>openType(4)</code> when the PIN is locked. On success, <code>openForId(4)</code> opens the Stock Market interface. This check has no dev mode bypass.</li>
+  </ul>
+  <p><code>openType(2)</code> opens the PIN settings. The <code>unlocked</code> flag is not saved, so every new login starts locked when a PIN exists.</p>
+  <p>For an active PIN, <code>openPin()</code> opens interface 13 and asks &ldquo;Please enter your PIN using the buttons below.&rdquo; A correct entry calls <code>unlock()</code>, plays the success sound and opens the requested interface. A wrong entry closes the pad, shows &ldquo;The PIN you entered is incorrect.&rdquo; and adds one to <code>tries</code>.</p>
+  <p>When a PIN is pending and has at least one whole day left, <code>openType()</code> opens the settings confirmation instead of the PIN pad. The screen offers &ldquo;Yes, I asked for this. I want this PIN.&rdquo; (button 89) and &ldquo;No, I didn't ask for this. Cancel it.&rdquo; (button 91). Yes unlocks the player and opens the requested interface without asking for the PIN. No cancels the pending PIN.</p>
+  <p><code>hasPendingPin()</code> checks <code>getPendingDays() &gt; 0</code>. <code>getPendingDays()</code> uses whole days. When less than one whole day remains, it returns 0, so <code>hasPendingPin()</code> is false and the source asks for the PIN instead of showing the pending confirmation.</p>
+</section>
+
+<section class="article-section" id="changing" aria-labelledby="changing-heading">
+  <h2 id="changing-heading">Changing and deleting a PIN</h2>
+  <p><strong>Change (button 62).</strong> This button is shown when a PIN exists. It sets <code>changeState = 1</code> and opens the PIN pad. After you enter the current PIN correctly, the pad clears and asks for a new four-digit PIN. You enter the new PIN twice. The same easy-guess rule applies. If the new PIN matches the old one, the server says &ldquo;Your current PIN matches your new one.&rdquo; Otherwise it stores the new PIN and says &ldquo;You have changed your PIN.&rdquo; The change takes effect at once and has no pending delay or recovery wait.</p>
+  <p><strong>Delete (button 63).</strong> This button is shown when a PIN exists. It opens the confirmation screen: &ldquo;Do you really wish to delete your Bank PIN?&rdquo; Button 89 confirms and button 91 returns &ldquo;No changes made.&rdquo; If the PIN is already unlocked in this session, the PIN is deleted at once. If it is locked, <code>deleting</code> is set and the PIN pad asks for the current PIN. A correct entry deletes the PIN.</p>
+  <p><code>cancelPin()</code> calls <code>doCancelPin()</code>, which sets the status to <code>NO_PIN</code>, sets <code>pendingDelay</code> to -1, clears <code>pin</code> and sets <code>unlocked</code> to false. Button 65 cancels a pending PIN from the settings screen.</p>
+  <p>The source does not make you wait the recovery delay before deleting or changing a PIN. The recovery delay value is used for the pending activation delay of a new PIN and for the settings text, but the delete and change paths only ask for the current PIN or a confirmation.</p>
+</section>
+
+<section class="article-section" id="recovery" aria-labelledby="recovery-heading">
+  <h2 id="recovery-heading">Recovery delay and pending status</h2>
+  <p><code>longRecovery</code> is a saved boolean. When it is false, <code>getRecoveryDelay()</code> returns 3 days. When it is true, it returns 7 days. Buttons 61 and 64 call <code>switchRecovery()</code>, which flips the flag and redraws the delay text on interface 14. The default is false, so the default delay is 3 days.</p>
+  <p>The delay is used when <code>setPin()</code> creates a pending PIN: <code>pendingDelay = now + recoveryDelay days</code>, or 30 seconds in dev mode. <code>checkPendingActivity()</code> is called when you open the settings or call <code>openType()</code>. If the status is <code>PENDING</code> and <code>pendingDelay</code> is in the past, the status becomes <code>ACTIVE</code>.</p>
+  <p><code>PinStatus</code> has its own login messages. <code>PENDING</code> shows &ldquo;Your Bank PIN will become active in another N day(s).&rdquo;</p>
+  <p><code>BankPinManager.drawLoginMessage()</code> is written to send the status message to interface 378, but no file in this source calls it. As a result, no login message is sent by this method in the local source.</p>
+</section>
+
+<section class="article-section" id="locks" aria-labelledby="locks-heading">
+  <h2 id="locks-heading">Wrong PIN entries and locks</h2>
+  <p>Each wrong entry adds one to <code>tries</code>. If <code>tries</code> reaches 2 or more, <code>setTryLock()</code> sets <code>tryDelay</code> to the current time plus <code>getPinSeconds()</code> seconds and shows a dialogue instead of the pad while the lock is active.</p>
+  <div class="table-scroll">
+    <table class="wiki-table compact-table">
+      <thead><tr><th scope="col">Wrong entry count</th><th scope="col">Lock set by <code>getPinSeconds()</code></th><th scope="col">What the dialogue shows</th></tr></thead>
+      <tbody>
+        <tr><td>1</td><td>No lock</td><td>No lock dialogue</td></tr>
+        <tr><td>2</td><td>10 seconds</td><td>About 9 or 10 seconds</td></tr>
+        <tr><td>3</td><td>15 seconds</td><td>About 14 or 15 seconds</td></tr>
+        <tr><td>4 or more</td><td>1,000 seconds</td><td>&ldquo;10 minutes&rdquo;</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>The dialogue display divides by 100 when <code>original &gt; 15</code>, so the 1,000-second lock is shown as about &ldquo;10 minutes&rdquo; even though <code>tryDelay</code> is 1,000 seconds. The dialogue also rounds seconds down, so a 10-second lock can show 9 seconds.</p>
+  <p>The source never resets <code>tries</code> after a correct entry. It is also not saved in the player file. <code>tryDelay</code> is saved when it is still in the future, so an active lock remains after logout, but <code>tries</code> starts again at 0 when you log in.</p>
+</section>
+
+<section class="article-section" id="source-status" aria-labelledby="source-status-heading">
+  <h2 id="source-status-heading">What the source enforces and source gaps</h2>
+  <ul>
+    <li><strong>Saved fields:</strong> <code>PlayerSaver.kt</code> saves <code>pin</code> as a plain string, <code>longRecovery</code>, <code>status</code> when it is not <code>NO_PIN</code>, <code>pendingDelay</code> when it is in the future and <code>tryDelay</code> when it is in the future. The PIN is not hashed in this source.</li>
+    <li><strong>Not saved:</strong> <code>unlocked</code>, <code>tries</code>, <code>changeState</code>, <code>deleting</code> and <code>tempPin</code> are not saved. A new login always starts with the PIN locked and with <code>tries = 0</code>.</li>
+    <li><strong>Dev mode:</strong> the bank skips the PIN check in dev mode. The Grand Exchange collection box and Stock Market do not skip it. The pending delay is 30 seconds in dev mode, and <code>getPendingDays()</code> divides by 1,000 in dev mode, so its day text is not meaningful there.</li>
+    <li><strong>Pending access:</strong> a pending PIN can be confirmed with button 89 (&ldquo;Yes, I asked for this&rdquo;) and the requested interface opens without a PIN entry. Button 91 or button 65 cancels the pending PIN.</li>
+    <li><strong>Deletion:</strong> the recovery delay does not make you wait before deleting a PIN. If the PIN is already unlocked, the delete confirmation removes it at once. If it is locked, the old PIN is required.</li>
+    <li><strong>Wrong entries:</strong> <code>tries</code> is never reset in the source, and the 1,000-second lock is displayed as &ldquo;10 minutes&rdquo;.</li>
+    <li><strong>Login message:</strong> <code>drawLoginMessage()</code> has no callers in this source.</li>
+    <li><strong>Ultimate Ironmen:</strong> <code>openBankPinSettings</code> blocks Ultimate Ironmen from opening the PIN settings interface.</li>
+  </ul>
+  <p>See <a href="banks.html">Banks</a> for the bank interface, <a href="grand-exchange.html">Grand Exchange</a> for the collection box and <a href="ironman-mode.html#restrictions">Ironman mode</a> for the ironman restrictions.</p>
+</section>
+
+<section class="article-section" id="source-notes" aria-labelledby="source-notes-heading">
+  <h2 id="source-notes-heading">Source notes</h2>
+  <ul>
+    <li><code>2009scape-master/Server/src/main/core/game/node/entity/player/link/BankPinManager.java</code> &mdash; PIN state, interfaces, setting, checking, changing, deleting, recovery delay, easy-guess check, wrong-entry locks and saved fields.</li>
+    <li><code>2009scape-master/Server/src/main/content/global/handlers/iface/bank/BankPinInterface.java</code> &mdash; component 13 and 14 button handling and the confirmation buttons.</li>
+    <li><code>2009scape-master/Server/src/main/core/game/container/impl/BankContainer.java</code> &mdash; bank PIN check and dev mode bypass.</li>
+    <li><code>2009scape-master/Server/src/main/core/game/node/entity/player/info/login/PlayerSaver.kt</code> &mdash; saved <code>bankPinManager</code> fields.</li>
+    <li><code>2009scape-master/Server/src/main/core/game/ge/GrandExchangeRecords.kt</code> and <code>content/global/handlers/iface/ge/StockMarket.kt</code> &mdash; collection box and Stock Market PIN checks and <code>openType(3)</code> and <code>openType(4)</code>.</li>
+    <li><code>2009scape-master/Server/src/main/core/api/ContentAPI.kt</code> &mdash; <code>openBankPinSettings</code> and the Ultimate Ironman block.</li>
+    <li><code>2009scape-master/Server/src/main/content/global/handlers/npc/BankerNPC.kt</code>, <code>content/region/asgarnia/burthorpe/dialogue/EmeraldBenedictDialogue.kt</code>, <code>content/region/kandarin/dialogue/EniolaDialogue.kt</code> and <code>content/region/kandarin/pisc/dialogue/ArnoldLydsporDialogue.kt</code> &mdash; dialogue callers of <code>openBankPinSettings</code>.</li>
+  </ul>
+  <p>9Lite is the game client. 2009Scape is the server project.</p>
+</section>
+</article>
+        <div data-shell="footer"></div>
+      </main>
+    </div>
+  </div>
+
+  <div data-shell="dialogs"></div>
+
+  <script src="assets/shell.js?v=20261220a"></script>
+  <script src="assets/articles.js?v=20261220a"></script>
+  <script src="assets/search-index.js?v=20261220a"></script>
+  <script src="assets/page-meta.js?v=20261220a"></script>
+  <script src="script.js?v=20261220a"></script>
+</body>
+</html>

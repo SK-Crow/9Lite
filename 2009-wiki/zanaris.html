@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Zanaris - 9Lite Wiki</title>
+  <meta name="description" content="Zanaris in 2009Scape: the Lost City entrance, the marketplace, shops, NPCs, fairy rings, cosmic altar and the evil chicken lair, from the server source.">
+  <meta name="wiki-category" content="Location">
+  <meta name="wiki-modified" content="2026-12-31">
+  <meta name="wiki-verified" content="2026-12-31">
+  <link rel="canonical" href="https://sk-crow.github.io/9Lite/zanaris.html">
+  <meta name="theme-color" content="#c0a886">
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+  <link rel="stylesheet" href="styles.css?v=20261220a">
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to content</a>
+
+  <div data-shell="sprite"></div>
+  <div data-shell="mobile-bar"></div>
+  <div class="sidebar-scrim" id="sidebar-scrim" data-close-sidebar></div>
+
+  <div class="site-frame">
+    <div data-shell="sidebar"></div>
+    <div class="wiki-column">
+      <div data-shell="topbar"></div>
+
+      <main class="page-card article-page" id="main-content">
+<nav class="breadcrumb" aria-label="Breadcrumb">
+  <a href="index.html">Main Page</a>
+  <span class="sep" aria-hidden="true">/</span>
+  <a href="locations.html">Locations</a>
+  <span class="sep" aria-hidden="true">/</span>
+  <span aria-current="page">Zanaris</span>
+</nav>
+
+<article class="wiki-article">
+  <header class="article-header">
+    <p class="article-kicker">9Lite Wiki location guide</p>
+    <h1>Zanaris</h1>
+    <p class="article-meta">Last modified <time datetime="2026-12-31">31 December 2026</time> &bull; Based on the 2009Scape server and 9Lite client source code</p>
+  </header>
+
+  <aside class="article-side" aria-label="Zanaris quick facts">
+    <section class="quick-facts" aria-labelledby="facts-heading">
+      <h2 id="facts-heading">Quick facts</h2>
+      <dl>
+        <div><dt>Region</dt><dd>Other lands (<code>misc</code>)</dd></div>
+        <div><dt>Reference tile</dt><dd>2408, 4449 (staff teleport destination); the main fairy ring is at 2412, 4434</dd></div>
+        <div><dt>Server folder</dt><dd><code>region/misc/zanaris</code></dd></div>
+        <div><dt>Shop entries in the source</dt><dd>4 in <code>shops.json</code> for Zanaris: Zanaris General Store, Jukat&rsquo;s Dragon Sword Shop, Irksol and one unassigned entry. Chaeldar also sells from the shared Slayer Equipment shop.</dd></div>
+        <div><dt>Quests linked to Zanaris</dt><dd>Lost City unlocks the shed entrance. Fairytale I - Growing Pains and Fairytale II - Cure a Queen are not built yet.</dd></div>
+        <div><dt>Main access</dt><dd>The shed in Lumbridge Swamp with a Dramen staff after starting Lost City, or a fairy ring</dd></div>
+      </dl>
+      <p><a href="locations.html#misc">All locations</a> &bull; <a href="regions.html">Regions</a></p>
+    </section>
+  </aside>
+
+  <div class="article-intro">
+    <p class="article-lead">Zanaris is the hidden fairy city reached through the shed in Lumbridge Swamp. It has a bank, a general store, two specialist shops, a Slayer master, the Fairy Queen, the main fairy ring and the cosmic altar area. The city sits in the server folder <code>region/misc/zanaris</code>, while the shed entrance is handled by the Lost City quest code in Lumbridge.</p>
+    <p class="article-note">Everything here comes from the Zanaris files under <code>content/region/misc/zanaris/</code>, the fairy ring interface and quest files, the agility and Runecrafting files used in southern Zanaris, and the data under <code>Server/data/configs/</code>. Coordinates are tiles from the spawn data or handler files.</p>
+  </div>
+
+  <nav class="toc" aria-labelledby="toc-heading">
+    <h2 id="toc-heading">Contents</h2>
+    <ul>
+      <li><a href="#overview">Overview</a></li>
+      <li><a href="#getting-there">Getting there</a></li>
+      <li><a href="#places">Key places</a></li>
+      <li><a href="#shops">Shops</a></li>
+      <li><a href="#fairy-rings">Fairy rings</a></li>
+      <li><a href="#southern-caves">Cosmic altar and southern caves</a></li>
+      <li><a href="#quests">Quests linked to Zanaris</a></li>
+      <li><a href="#source-notes">Source notes</a></li>
+    </ul>
+  </nav>
+
+  <section class="article-section" id="overview" aria-labelledby="overview-heading">
+    <h2 id="overview-heading">Overview</h2>
+    <p>Zanaris is a small city on its own map area around x 2375 to 2489 and y 4419 to 4476. The spawn data places a bank, a general store, Jukat&rsquo;s Dragon Sword Shop, Irksol&rsquo;s shop, the Fairy Queen, Chaeldar, a crowd of fairies and other NPCs in that area. The main fairy ring stands at 2412, 4434 and the player arrives from the Lost City shed at 2452, 4473.</p>
+    <p>When asked about the city, the Fairy Queen says, &ldquo;Zanaris is a meeting point of cultures. Those from many worlds converge here to exchange knowledge and goods.&rdquo; She also says the plants grow in the aura of faerie rather than sunlight. The city&rsquo;s source folder holds eight dialogue files and three handler files: the magic doors, fairy rings and the evil chicken lair.</p>
+  </section>
+
+  <section class="article-section" id="getting-there" aria-labelledby="getting-there-heading">
+    <h2 id="getting-there-heading">Getting there</h2>
+    <ul>
+      <li><strong>The Lost City shed:</strong> the shed door (object 2406) is in Lumbridge Swamp. When you stand outside the shed, wear a Dramen staff (item 772), have started Lost City and reached its stage after Shamus explains the staff (stage above 20), the door shows &ldquo;The world starts to shimmer...&rdquo; and teleports you to 2452, 4473 inside Zanaris. If you are teleblocked, it says &ldquo;A magical force has stopped you from teleporting.&rdquo; If the other checks fail, it is an ordinary door. On your first arrival with the staff, this also completes Lost City. See <a href="lost-city.html">Lost City</a>.</li>
+      <li><strong>Fairy ring inside Zanaris:</strong> using the entry ring object 12094 sends you back to the Lumbridge Swamp shed area (3203, 3168; the Zanaris magic door code also sends you to 3201, 3169). Using the marketplace ring object 12003 sends you to the Al Kharid bank at 3260, 3156.</li>
+      <li><strong>Fairy ring network:</strong> the main ring object 12128 at 2412, 4434 opens the three-column code interface. Any of the 41 ordinary ring objects sends you to the main ring at 2412, 4434. See <a href="#fairy-rings">Fairy rings</a> below and <a href="transportation.html">Transportation</a>.</li>
+      <li><strong>Staff teleport entry in the source:</strong> <code>ServerConstants.kt</code> lists a teleport command alias <code>zanaris</code> with the destination 2408, 4449. This is a staff command, not a normal in-game travel route.</li>
+    </ul>
+  </section>
+
+  <section class="article-section" id="places" aria-labelledby="places-heading">
+    <h2 id="places-heading">Key places</h2>
+    <ul>
+      <li><strong>Zanaris bank:</strong> two Banker spawns (NPC 498) stand at 2384, 4457 and 2385, 4461. See <a href="banks.html">Banks</a>.</li>
+      <li><strong>Zanaris General Store:</strong> the Fairy shopkeeper (NPC 534) stands at 2375, 4449 and the Fairy shop assistant (NPC 535) stands at 2376, 4447. Talking to either opens shop 42. The assistant asks, &ldquo;Can I help you at all?&rdquo; and opens the shop when you ask what she is selling.</li>
+      <li><strong>Jukat&rsquo;s Dragon Sword Shop:</strong> Jukat (NPC 564) stands at 2485, 4450 and sells dragon weapons from shop 153.</li>
+      <li><strong>Irksol:</strong> Irksol (NPC 566) stands at 2480, 4471 and sells ruby rings from shop 175.</li>
+      <li><strong>Chaeldar and the Slayer shop:</strong> Chaeldar (NPC 1598) stands at 2447, 4429. She is one of the Slayer masters who share the Slayer Equipment shop (shop 159). See <a href="slayer.html">Slayer</a> and <a href="shops.html">Shops</a>.</li>
+      <li><strong>Fairy Queen:</strong> the Fairy Queen (NPC 4437) has a spawn entry at 2447, 4429, the same tile as Chaeldar in <code>npc_spawns.json</code>. Before Fairytale II she offers two questions about how crops survive and what is good about Zanaris. After Fairytale II she says she has no plan yet, but that quest is not built yet, so normal play takes the first branch.</li>
+      <li><strong>Co-ordinator:</strong> the Co-ordinator (NPC 3302) stands at 2453, 4449 and gives one of five short lines about sending fairies to Trollheim, Burthorpe, Etceteria or tooth-fairy visits.</li>
+      <li><strong>Fairy Fixit:</strong> Fairy Fixit (NPC 4455) stands at 2410, 4434 next to the main fairy ring. He explains that the fizgog is picking up cable and that fairy ring use can have strange results. His dialogue file has a second branch that would give enchantment scrolls after the Queen is cured, but it sets <code>completedFairyQueen = false</code> in the code with a comment that the post-quest dialogue is missing, so that branch does not open in this source.</li>
+      <li><strong>Fairy chef and other residents:</strong> the Fairy chef (NPC 3322) stands at 2384, 4439 and says she has a cake in the oven. Blaec (NPC 3115) stands at 2439, 4444 and talks about trapping pygmy shrews. Other residents include 16 Fairy spawns (NPC 4443), otherworldly beings at 2381, 4422 to 2385, 4419, cows at 2436, 4443 and 2441, 4449, sheep, fungi, butterflies and a wandering impling at 2424, 4436.</li>
+      <li><strong>Gate and trading tax:</strong> the Gatekeeper NPCs (NPC 3307) stand at 2464, 4432; 2465, 4436; 2467, 4438 and 2471, 4439. The magic doors are objects 12045 and 12047. From some sides <code>ZanarisPlugin.java</code> opens the door normally; otherwise the door says, &ldquo;You may not pass through this door without paying the trading tax.&rdquo; The tax is one diamond (item 1601). If you have one, the door removes it and lets you through; if not, the doorman says, &ldquo;No tax, no entry.&rdquo; He says the diamonds are used to make fairy lights.</li>
+      <li><strong>Fairy circle:</strong> the main ring at 2412, 4434, the entry ring 12094 that returns to Lumbridge Swamp, and the marketplace ring 12003 that returns to Al Kharid bank are all inside or next to the city.</li>
+    </ul>
+  </section>
+
+  <section class="article-section" id="shops" aria-labelledby="shops-heading">
+    <h2 id="shops-heading">Shops</h2>
+    <div class="table-scroll">
+      <table class="wiki-table compact-table">
+        <caption>Shops for Zanaris NPCs in <code>shops.json</code>. Stock amounts are followed by the restock time in ticks from the same file.</caption>
+        <thead><tr><th scope="col">Shop</th><th scope="col">Shopkeeper</th><th scope="col">Stock</th></tr></thead>
+        <tbody>
+          <tr><td>Zanaris General Store (shop 42, general store)</td><td>Fairy shopkeeper (534) and Fairy shop assistant (535)</td><td>Empty pot &times; 30, Jug &times; 30, Shears &times; 10, Bucket &times; 10, Bowl &times; 10, Cake tin &times; 10, Tinderbox &times; 10, Chisel &times; 10, Hammer &times; 10, Newcomer map &times; 10, Security book &times; 10. Each restocks in 100 ticks.</td></tr>
+          <tr><td>Jukat&rsquo;s Dragon Sword Shop (shop 153)</td><td>Jukat (564) at 2485, 4450</td><td>Dragon longsword &times; 2, Dragon dagger &times; 2. Each restocks in 100 ticks.</td></tr>
+          <tr><td>Irksol (shop 175)</td><td>Irksol (566) at 2480, 4471</td><td>Ruby ring &times; 5. Restocks in 100 ticks.</td></tr>
+          <tr><td>Slayer Equipment (shop 159)</td><td>Chaeldar (1598), shared with other Slayer masters</td><td>22 stock entries shared with the other Slayer masters; the full stock is listed on <a href="shops.html">Shops</a>. Each restocks in 100 ticks.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>Jukat offers the dragon longsword and dragon dagger; both need Attack 60 according to their item requirements. Chaeldar is a Slayer master, so her stock is the Slayer Equipment shop rather than a Zanaris-only shop.</p>
+    <p><code>shops.json</code> also contains <strong>The Fairy&rsquo;s Culinary Goods</strong> (shop 201), with salmon, potato with cheese, lobster, summer pie, plain pizza, pineapple pizza, cake and vial, each at a stock of 10,000,000. No NPC is assigned to that shop entry, and no file in the Zanaris folder or the rest of the server source opens shop 201, so it cannot be bought from in this source. Fairy Fixit&rsquo;s post-quest branch also calls <code>npc.openShop(player)</code>, but that branch is unreachable and no shop in <code>shops.json</code> lists NPC 4455.</p>
+  </section>
+
+  <section class="article-section" id="fairy-rings" aria-labelledby="fairy-rings-heading">
+    <h2 id="fairy-rings-heading">Fairy rings</h2>
+    <p>Use the main ring object 12128 at 2412, 4434 to open the fairy ring interface (interface 734) and its travel log (interface 735). The three columns cycle through the letters <code>a/d/c/b</code>, <code>i/l/k/j</code> and <code>p/s/r/q</code>. Press confirm to dial the code. A ring code you have used before is recorded in the travel log.</p>
+    <p><code>FairyRingPlugin.kt</code> checks two things before it opens the interface. First it calls <code>hasRequirement(player, Quests.FAIRYTALE_I_GROWING_PAINS)</code>. If that fails, it sends &ldquo;The fairy ring is inert.&rdquo; Second, you must have a Dramen staff (item 772) or Lunar staff (item 9084) equipped; otherwise it sends &ldquo;The fairy ring only works for those who wield fairy magic.&rdquo;</p>
+    <p><strong>Fairytale I is not built yet</strong>, so <code>Requirement.kt</code> has no registered quest class for it. When a quest has no class, the requirement check evaluates the entries listed for it instead: for Fairytale I these are <a href="lost-city.html">Lost City</a> and <a href="nature-spirit.html">Nature Spirit</a>, plus a 5 quest point check. In this source a player who has completed Lost City and Nature Spirit and has at least 5 quest points therefore passes the fairy ring requirement even though Fairytale I itself is not built yet. If the check fails, the ring stays inert.</p>
+    <p>If you dial a code with no destination tile, or an invalid combination, you are sent back to a random tile within 2 to 6 spaces of the main ring at 2412, 4434 and your character says, &ldquo;Wow, fairy magic sure is useful, I hardly moved at all!&rdquo; If a code has an extra quest check and you fail it, the ring says &ldquo;The ring seems to reject you.&rdquo; and leaves you near the main ring. The extra checks are listed in the table.</p>
+    <div class="table-scroll">
+      <table class="wiki-table compact-table">
+        <caption>All 35 fairy ring codes with destination tiles, from the <code>FairyRing</code> enum in <code>FairyRingInterface.kt</code>.</caption>
+        <thead><tr><th scope="col">Code</th><th scope="col">Destination</th><th scope="col">Tile</th><th scope="col">Extra access check</th></tr></thead>
+        <tbody>
+          <tr><td>AIQ</td><td>Asgarnia: Mudskipper Point</td><td>2996, 3114</td><td>&mdash;</td></tr>
+          <tr><td>AIR</td><td>Islands: South of Witchaven</td><td>2700, 3247</td><td>&mdash;</td></tr>
+          <tr><td>AJQ</td><td>Dungeons: Dark cave south of Dorgesh-Kaan</td><td>2735, 5221</td><td>&mdash;</td></tr>
+          <tr><td>ALR</td><td>Other realms: Abyssal Area</td><td>3059, 4875</td><td>&mdash;</td></tr>
+          <tr><td>AJR</td><td>Kandarin: Slayer cave south-east of Rellekka</td><td>2780, 3613</td><td>&mdash;</td></tr>
+          <tr><td>AJS</td><td>Islands: Penguins near Miscellania</td><td>2500, 3896</td><td>&mdash;</td></tr>
+          <tr><td>AKQ</td><td>Kandarin: Piscatoris Hunter area</td><td>2319, 3619</td><td>&mdash;</td></tr>
+          <tr><td>AKS</td><td>Feldip Hills: Jungle Hunter area</td><td>2571, 2956</td><td>&mdash;</td></tr>
+          <tr><td>ALQ</td><td>Morytania: Haunted Woods east of Canifis</td><td>3597, 3495</td><td>Priest in Peril</td></tr>
+          <tr><td>ALS</td><td>Kandarin: McGrubor&rsquo;s Wood</td><td>2644, 3495</td><td>&mdash;</td></tr>
+          <tr><td>BIP</td><td>Islands: River Salve</td><td>3410, 3324</td><td>&mdash;</td></tr>
+          <tr><td>BIQ</td><td>Kharidian Desert: Near Kalphite hive</td><td>3251, 3095</td><td>&mdash;</td></tr>
+          <tr><td>BIS</td><td>Kandarin: Ardougne Zoo unicorns</td><td>2635, 3266</td><td>&mdash;</td></tr>
+          <tr><td>BKP</td><td>Feldip Hills: South of Castle Wars</td><td>2385, 3035</td><td>&mdash;</td></tr>
+          <tr><td>BKQ</td><td>Other realms: Enchanted Valley</td><td>3041, 4532</td><td>&mdash;</td></tr>
+          <tr><td>BKR</td><td>Morytania: Mort Myre, south of Canifis</td><td>3469, 3431</td><td>Priest in Peril</td></tr>
+          <tr><td>BLP</td><td>Dungeons: TzHaar area</td><td>2437, 5126</td><td>&mdash;</td></tr>
+          <tr><td>BLR</td><td>Kandarin: Legends&rsquo; Guild</td><td>2740, 3351</td><td>&mdash;</td></tr>
+          <tr><td>CIP</td><td>Islands: Miscellania</td><td>2513, 3884</td><td>The Fremennik Trials</td></tr>
+          <tr><td>CIQ</td><td>Kandarin: North-west of Yanille</td><td>2528, 3127</td><td>&mdash;</td></tr>
+          <tr><td>CJR</td><td>Kandarin: Sinclair Mansion</td><td>2705, 3576</td><td>&mdash;</td></tr>
+          <tr><td>CKP</td><td>Other realms: Cosmic Entity&rsquo;s plane</td><td>2075, 4848</td><td>&mdash;</td></tr>
+          <tr><td>CKR</td><td>Karamja: South of Tai Bwo Wannai Village</td><td>2801, 3003</td><td>&mdash;</td></tr>
+          <tr><td>CKS</td><td>Morytania: Canifis</td><td>3447, 3470</td><td>Priest in Peril</td></tr>
+          <tr><td>CLP</td><td>Islands: South of Draynor Village</td><td>3082, 3206</td><td>&mdash;</td></tr>
+          <tr><td>CLS</td><td>Islands: Jungle spiders near Yanille</td><td>2682, 3081</td><td>&mdash;</td></tr>
+          <tr><td>DIR</td><td>Other realms: Goraks&rsquo; Plane</td><td>3038, 5348</td><td>&mdash;</td></tr>
+          <tr><td>DIS</td><td>Misthalin: Wizards&rsquo; Tower</td><td>3108, 3149</td><td>&mdash;</td></tr>
+          <tr><td>DJP</td><td>Kandarin: Tower of Life</td><td>2658, 3230</td><td>&mdash;</td></tr>
+          <tr><td>DJR</td><td>Kandarin: Sinclair Mansion (west)</td><td>2676, 3587</td><td>&mdash;</td></tr>
+          <tr><td>DKP</td><td>Karamja: South of Musa Point</td><td>2900, 3111</td><td>&mdash;</td></tr>
+          <tr><td>DKR</td><td>Misthalin: Edgeville</td><td>3129, 3496</td><td>&mdash;</td></tr>
+          <tr><td>DKS</td><td>Kandarin: Snowy Hunter area</td><td>2744, 3719</td><td>&mdash;</td></tr>
+          <tr><td>DLQ</td><td>Kharidian Desert: North of Nardah</td><td>3423, 3016</td><td>&mdash;</td></tr>
+          <tr><td>DLR</td><td>Islands: Poison Waste south of Isafdar</td><td>2213, 3099</td><td>&mdash;</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>The enum also lists <code>BJR</code> (&ldquo;Other Realms: Realm of the Fisher King&rdquo;) and <code>BLQ</code> (&ldquo;Yu&rsquo;biusk&rdquo;) with no destination tile, and <code>AIS</code>, <code>AIP</code> and <code>AKP</code> with no destination or tooltip. Dialing any of those leaves you near the main ring. <code>FAIRY_HOME</code> is the home ring at 2412, 4434.</p>
+  </section>
+
+  <section class="article-section" id="southern-caves" aria-labelledby="southern-caves-heading">
+    <h2 id="southern-caves-heading">Cosmic altar and southern caves</h2>
+    <p><strong>Cosmic altar.</strong> The cosmic mysterious ruin is at 2406, 4375 (objects 7115 and 7116) in southern Zanaris. Entering it requires completion of <a href="lost-city.html">Lost City</a>; without the quest the server says, &ldquo;You need to have completed the Lost City quest in order to do that.&rdquo; The ruin leads to the cosmic altar at 2162, 4833. The cosmic altar teleport tab lands at 2411, 4380 and uses the same Lost City check. On the route, the Zanaris wall squeeze (object 12127) needs Agility 46; two specific wall positions at 2408, 4395 and 2415, 4402 need Agility 66. The squeeze gives no Agility experience. See <a href="runecraft.html">Runecrafting</a> and <a href="agility.html">Agility</a>.</p>
+    <p><strong>Evil chicken lair.</strong> The southern cave is handled by <code>EvilChickenLairListener.kt</code>. Use a raw chicken (item 2138) on the chicken shrine (object 12093) to teleport to 2461, 4356; this requires completion of <a href="legends-quest.html">Legends&rsquo; Quest</a> and removes the chicken. Using an egg (item 1944) on the shrine gives &ldquo;Nice idea, but nothing interesting happens.&rdquo; Use a rope (item 954) on the tunnel entrance (object 12253) to replace it with object 12254 for 100 ticks. The portal (object 12260) sends you to 2453, 4476. The lair contains black dragons (NPCs 4673 to 4676) around 2451 to 2464, 4362 to 4374, and a baby black dragon (NPC 3376) at 2438, 4393.</p>
+  </section>
+
+  <section class="article-section" id="quests" aria-labelledby="quests-heading">
+    <h2 id="quests-heading">Quests linked to Zanaris</h2>
+    <div class="table-scroll">
+      <table class="wiki-table compact-table">
+        <thead><tr><th scope="col">Quest</th><th scope="col">Link to Zanaris</th><th scope="col">Source status</th></tr></thead>
+        <tbody>
+          <tr><td><a href="lost-city.html">Lost City</a></td><td>Starts with the adventurers in Lumbridge Swamp. Finding Shamus the leprechaun explains the shed portal and the Dramen staff. Entering Zanaris through the shed completes the quest and awards 3 quest points and access to Zanaris. The journal lists Crafting 31 and Woodcutting 36; the code checks Woodcutting 35.</td><td>Complete in the source (<code>LostCity.kt</code>).</td></tr>
+          <tr><td><a href="fairytale-i-growing-pains.html">Fairytale I - Growing Pains</a></td><td><code>FairyRingPlugin.kt</code> checks this quest before it opens a fairy ring. The requirement entry lists Lost City and Nature Spirit. No quest class is registered for it, so in this source the requirement check evaluates those prerequisites and 5 quest points instead.</td><td>Not built yet. It has a <code>Quests.kt</code> enum entry and a <code>Requirement.kt</code> entry, but no quest class.</td></tr>
+          <tr><td><a href="fairytale-ii-cure-a-queen.html">Fairytale II - Cure a Queen</a></td><td><code>FairyQueenDialogue.kt</code> checks this quest for her post-quest dialogue. The requirement entry lists Fairytale I, Thieving 40, Farming 49 and Herblore 57.</td><td>Not built yet. It has a <code>Quests.kt</code> enum entry and a <code>Requirement.kt</code> entry, but no quest class.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>Zanaris has no quest that starts inside the city in this source. Lost City is the only quest that changes how you enter the city; the two Fairytale quests only appear in the fairy ring and Fairy Queen checks. See <a href="quests.html">Quests</a> for the full list.</p>
+  </section>
+
+  <section class="article-section" id="source-notes" aria-labelledby="source-notes-heading">
+    <h2 id="source-notes-heading">Source notes</h2>
+    <ul>
+      <li><code>2009scape-master/Server/src/main/content/region/misc/zanaris/handlers/</code>: <code>ZanarisPlugin.java</code> (magic doors 12045 and 12047, trading tax, entry object 12094), <code>FairyRingPlugin.kt</code> (ring objects, main ring and staff checks) and <code>EvilChickenLairListener.kt</code> (chicken shrine, rope tunnel and portal).</li>
+      <li><code>region/misc/zanaris/dialogue/</code>: <code>FairyQueenDialogue.kt</code>, <code>CoOrdinatorDialogue.kt</code>, <code>FairyFixit.kt</code>, <code>FairyShopAssistantDialogue.kt</code>, <code>FairyChefDialogue.kt</code>, <code>FairyDialogue.kt</code> and <code>BlaecDialogue.kt</code>.</li>
+      <li><code>region/misthalin/lumbridge/quest/lostcity/LostCityListeners.kt</code>, <code>LostCity.kt</code>, <code>ShamusDialogue.kt</code> and <code>ShamusTreeListener.kt</code>: the Lumbridge Swamp shed door, Dramen staff check, tree, leprechaun and quest reward.</li>
+      <li><code>content/global/handlers/iface/FairyRingInterface.kt</code>: ring interface 734, travel log 735, all 41 <code>FairyRing</code> enum entries, tile destinations, special quest checks and invalid-code handling.</li>
+      <li><code>content/data/Quests.kt</code> and <code>core/game/requirement/Requirement.kt</code>: Fairytale I and II enum entries and the fallback prerequisite list for Fairytale I.</li>
+      <li><code>content/global/skill/runecrafting/MysteriousRuinListener.kt</code>, <code>RunecraftingData.kt</code> and <code>content/global/handlers/item/TeleTabsListener.kt</code>: cosmic ruin objects and tiles, Lost City check and cosmic altar teleport tab landing tile.</li>
+      <li><code>content/global/skill/agility/shortcuts/ZanarisSqueezeShortcut.java</code>: wall squeeze object 12127, Agility 46 base check and two Agility 66 tiles.</li>
+      <li><code>core/ServerConstants.kt</code>: staff teleport alias <code>zanaris</code> at 2408, 4449.</li>
+      <li><code>2009scape-master/Server/data/configs/shops.json</code>, <code>item_configs.json</code>, <code>npc_spawns.json</code> and <code>npc_configs.json</code>: shop stock and IDs, item requirements, NPC names, coordinates and shop assignments.</li>
+      <li><a href="lost-city.html">Lost City</a>, <a href="fairytale-i-growing-pains.html">Fairytale I - Growing Pains</a>, <a href="fairytale-ii-cure-a-queen.html">Fairytale II - Cure a Queen</a>, <a href="nature-spirit.html">Nature Spirit</a>, <a href="runecraft.html">Runecrafting</a>, <a href="agility.html">Agility</a>, <a href="slayer.html">Slayer</a>, <a href="shops.html">Shops</a>, <a href="banks.html">Banks</a> and <a href="transportation.html">Transportation</a>.</li>
+    </ul>
+  </section>
+</article>
+        <div data-shell="footer"></div>
+      </main>
+    </div>
+  </div>
+
+  <div data-shell="dialogs"></div>
+
+  <script src="assets/shell.js?v=20261220a"></script>
+  <script src="assets/articles.js?v=20261220a"></script>
+  <script src="assets/search-index.js?v=20261220a"></script>
+  <script src="assets/page-meta.js?v=20261220a"></script>
+  <script src="script.js?v=20261220a"></script>
+</body>
+</html>

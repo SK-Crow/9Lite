@@ -3,38 +3,59 @@
 # varbit 2639 is the server's own quest stage: 0 not started, 1 book found,
 # 2 book read, 3 scroll read, 4 key found, 5 hatch opened, 6 building the primed
 # bar, 7 primed bar taken, 9 bar placed, 10 mind bar made, 11 complete.
+start: 3364,3342,0
 requirements: 20 Magic, 30 Smithing, Elemental Workshop I.
+requirement: Level 20 Magic and level 30 Smithing
+requirement: Completed Elemental Workshop I
+required-item: Hammer
+required-item: 2 Elemental metal
+recommended: Bring two elemental metal bars from Elemental Workshop I: one to smith the crane claw and one to prime for the mind bar.
+reward: 1 Quest Point
+reward: 7500 Smithing XP
+reward: 7500 Crafting XP
+reward: Ability to make and equip elemental mind equipment
 watch: varbit 2639
 
 step: Search the bookcase in the Dig Site library for the beaten book.
 line: I can start this quest by reading a
 stage: 0
 ---
-step: Read the beaten book and the scroll that comes with it to learn the pipe code.
-line: I should read the scroll
+step: Read the beaten book. A scroll falls out with it.
 stage: 1
 ---
-step: Use the code to search the machinery for the key hidden in the third pipe, then use the key on the locked hatch.
+step: Read the scroll to learn the pipe code.
+line: I should read the scroll
+stage: 2
+---
+step: Follow the code to search the machinery for the key hidden in the third pipe.
 items: Key
 line: I wonder what it means
 stage: 3
 ---
-step: Climb through the hatch into the workshop and fix the four machines: fit the crane claw on the old crane, fit the pipes on the press and the tank, and fit the small, medium and big cogs on the wind tunnel.
-items: Crane claw, Pipe, Small cog, Medium cog, Large cog
-line: Climbing down through the hatch I found a new area in the
+step: Use the key on the locked hatch in the Dig Site and climb down into the workshop.
+stage: 4
+---
+step: Fix the four machines in the workshop. Take the crane schematic from the crate and smith an elemental claw at a workbench with a hammer and an elemental metal bar, then fit it on the old crane. Search the crate for a pipe and fit it on the tank. Solve the junction box pipe puzzle to fix the press. Search the three crates for the small, medium and large cogs and fit them on the wind tunnel pins: the small cog on the first pin, the medium cog on the second pin and the large cog on the third pin. When all four machines work, clamp an elemental bar on the jig cart.
+items: Crane schematic, Crane claw, Pipe, Small cog, Medium cog, Large cog
 stage: 5
 ---
-step: Clamp an elemental bar on the jig cart, dip it in the lava with the crane, flatten it on the press, cool it in the tank, dry it in the wind tunnel, and take the primed bar.
+step: Use the cart lever to move the jig cart between the stations. Dip the elemental bar in the lava with the crane and return it to the cart, pull the press lever to flatten it, cool it in the water tank, dry it in the wind tunnel, then move the cart back to the south and take the primed bar.
 items: Elemental metal, Primed bar
 line: I have found a track-mounted jig
 stage: 6
 ---
-step: Go through the mind door with the primed bar, place it under the extractor, and sit in the extractor to charge it.
+step: Go through the mind door with the primed bar, place it under the extractor, and operate the extractor to charge it.
 items: Primed bar
 line: I placed the primed bar on the device
 stage: 7
 ---
-step: Take the elemental mind bar and smith an elemental mind helmet at an anvil to complete the quest.
+step: Take the elemental mind bar from the extractor.
 items: Elemental mind bar
+count: 1 Elemental mind bar
 line: I have made an elemental mind bar
 stage: 10
+---
+step: Use the elemental mind bar on the workbench with a hammer and the beaten book to smith an elemental mind helmet and complete the quest.
+items: Elemental mind bar, Hammer, Beaten book
+line: Creating the elemental mind helm
+stage: 11

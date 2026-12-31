@@ -54,12 +54,18 @@ This build adds, in one phase:
   `shell/src/main/resources/net/runelite/client/plugins/questlist/guides/`,
   listed by `index.txt`. The parser is strict and the self test reads every
   file.
-* A guide block at the top of the panel: the quest, step number, step text, the
-  items for the step with have/missing, Back and Done links, a link to mark the
-  step on the minimap, and a link to hide the guide.
+* Step 944 updates the panel to the Quest Helper layout: the plugin icon and
+  start arrow, single-line quest rows with an arrow button, a search box that
+  hides while a guide is open, an active-quest highlight, the Requirements,
+  Required items, Recommended, Enemies and Rewards sections, a full All steps
+  list with the current step in orange, and a back arrow that closes the guide.
 * Progress saved per quest in the plugin's config (`QuestListConfig.progress`),
-  so Done and Back survive a restart. A finished quest is shown as complete
+  and the open quest saved in `QuestListConfig.activeQuest`, so the guide and
+  the step both survive a restart. A finished quest is shown as complete
   from its varp, whatever the saved step says.
+* Step 944 adds automatic advancement from a step's `count:` line (the bag
+  holds that many of the item) and `until:` line (the varp or varbit reaches
+  that value), in addition to the quest stage and journal rules.
 * Item checks from the backpack. Item names are resolved through the cache
   table the same way the Item Stats plugin does it.
 * The Open Journal event selects that quest's guide, like RuneLite's helper.
@@ -120,6 +126,27 @@ stage: 16
   writes bit masks and counters (Demon Slayer's varp 222, The Tourist Trap's
   varp 907), so the values are the composites the server itself writes.
 * 4 to 8 steps per quest, one action per step, plain ASCII text.
+* Step 944 optional keys, backward compatible with old guide files:
+  * `requirement: <line>` - one quest or skill requirement, shown under
+    Requirements. `requirements: none` stays valid.
+  * `required-item: <item>` - one quest item, optionally with a count
+    (`required-item: 6 Clay`). The panel checks the count in the bag and bank.
+  * `recommended: <line>` - one recommendation.
+  * `recommended-item: <item>` - a useful item, with the same count check.
+  * `enemy: <name>` - an enemy to defeat.
+  * `reward: <line>` - one reward.
+  * `notes: <line>` - extra notes; may repeat.
+  * Step keys: `count: N Item` (auto-advance when the bag holds N of Item),
+    `until: varp N=V` or `until: varbit N=V` (auto-advance when the value
+    reaches V), and `section: <title>` (a heading in the step list).
+
+## Quest review
+
+The review of the guides against the 2009scape server source is tracked in
+`docs/QUEST_HELPER_REVIEW.md`. It covers all 149 server quests: the 65 tracked
+quests with guides and the 84 with no progress config. The first five easy
+quests were reviewed in step 944; the rest stay Pending until each is checked
+against its server quest class and dialogue.
 
 The step content comes from the 2009scape server's own quest class (its
 journal lines and dialogue), not from the OSRS wiki or the RuneLite helper's

@@ -23,6 +23,7 @@ public class LocTypeList {
 	public static Js5 locsArchive;
 	@OriginalMember(owner = "client!jg", name = "j", descriptor = "Lclient!ve;")
 	public static Js5 modelsArchive;
+	private static boolean emptyLocSeen;
 
 	@OriginalMember(owner = "client!wc", name = "a", descriptor = "(II)Lclient!pb;")
 	public static LocType get(@OriginalArg(1) int id) {
@@ -33,8 +34,27 @@ public class LocTypeList {
 		@Pc(30) byte[] data = locsArchive.fetchFile(getGroupId(id), getFileId(id));
 		loc = new LocType();
 		loc.id = id;
+		// 9Lite: an empty loc file is not a definition. The same archive shape hit
+		// the object definitions in step 502; a ground-decoration loc with an empty
+		// file made MiniMap.renderMap call LocType.decode on zero bytes, and Buffer.g1
+		// threw ArrayIndexOutOfBoundsException out of SceneGraph.checkPlaneChange
+		// (error_game_crash at 12:46, 29 December 2026). Take it as an empty loc.
+		if (data != null && data.length == 0) {
+			if (!emptyLocSeen) {
+				emptyLocSeen = true;
+				System.out.println("LocType: loc " + id + " is an empty file, taken as empty");
+			}
+			data = null;
+		}
 		if (data != null) {
-			loc.decode(new Buffer(data));
+			try {
+				loc.decode(new Buffer(data));
+			} catch (RuntimeException ex) {
+				System.out.println("LocType: loc " + id + " has " + data.length
+					+ " bytes and its definition ends early (" + ex + "), taken as empty");
+				loc = new LocType();
+				loc.id = id;
+			}
 		}
 		loc.postDecode();
 		if (!allowMembers && loc.members) {

@@ -1,6 +1,17 @@
 # Monk's Friend
+# Varp 30 is the quest's progress config: 0 not started, 1 in progress, 80 complete
+# (MonksFriend.kt: super(..., 30, 0, 1, 80)). The server keeps stages 10 to 50 and
+# 100 to itself, so the journal lines name the middle steps.
 start: 2604,3209,0
 requirements: none
+requirement: None
+required-item: Child's blanket
+required-item: Jug of water
+required-item: Logs
+reward: 1 Quest Point
+reward: 8 Law runes
+reward: 2000 Woodcutting XP
+watch: varp 30
 
 step: Talk to Brother Omad at the Monastery south of Ardougne.
 at: 2604,3209,0
@@ -8,18 +19,18 @@ npc: Brother Omad
 line: I can start this quest by speaking to Brother Omad in the
 stage: 0
 ---
-step: Find the secret cave under a ring of stones in the forest south of the Monastery, defeat the thieves and take the child's blanket.
+step: Find the secret cave under a ring of stones in the forest south of the Monastery and take the child's blanket.
 items: Child's blanket
 line: Brother Omad asked me to recover a child's blanket
 stage: 1
 ---
-step: Return the blanket to Brother Omad, then find Brother Cedric in the forest south of Ardougne, give him a jug of water and help him fix his cart with logs.
+step: Return the blanket to Brother Omad, agree to find Brother Cedric, give Cedric a jug of water, then give him logs to fix his cart.
 at: 2615,3258,0
 npc: Brother Cedric
 items: Jug of water, Logs
-line: I found Brother Cedric in the forest south of Ardougne
+line: I sobered him up and I helped him fix his cart
 ---
 step: Return to Brother Omad, start the party and claim the reward.
 at: 2604,3209,0
 npc: Brother Omad
-line: I sobered him up and I helped him fix his cart
+stage: 80

@@ -64,7 +64,7 @@ prepare() { # scenario name
 	mkdir -p "$WORK/client" "$WORK/bot" "$WORK/talkclient" "$WORK/talkbot" "$WORK/lib"
 	cp "$ROOT/shell/build/appimage/lib/"*.jar "$WORK/lib/"
 	cp "$ROOT/shell/build/libs/shell.jar" "$WORK/lib/shell.jar"
-	cp "$ROOT/client/build/libs/client-1.4.0.jar" "$WORK/lib/client-1.4.0.jar"
+	cp "$ROOT/client/build/libs/client-1.5.0.jar" "$WORK/lib/client-1.5.0.jar"
 	if [ -f "$ROOT/config.json" ]; then
 		cp "$ROOT/config.json" "$WORK/config.json.owner"
 	fi
@@ -102,7 +102,7 @@ launch_bot() { # logfile bot_home client_home extra flags...
 		"-D9lite.llmModel=/nonexistent.gguf" \
 		"-D9lite.testRun=${TAG}bot" "-D9lite.botHome=$home" "-DclientHomeOverride=$client" \
 		"$@" \
-		-cp "$WORK/lib/shell.jar:$WORK/lib/client-1.4.0.jar:$WORK/lib/*" \
+		-cp "$WORK/lib/shell.jar:$WORK/lib/client-1.5.0.jar:$WORK/lib/*" \
 		net.runelite.client.LiteUI &
 	LAST_PID=$!
 }
@@ -117,7 +117,7 @@ launch_talker() { # logfile talker_home talker_client extra flags...
 		"-D9lite.llmModel=/nonexistent.gguf" \
 		"-D9lite.testRun=${TAG}talk" "-D9lite.botHome=$home" "-DclientHomeOverride=$client" \
 		"$@" \
-		-cp "$WORK/lib/shell.jar:$WORK/lib/client-1.4.0.jar:$WORK/lib/*" \
+		-cp "$WORK/lib/shell.jar:$WORK/lib/client-1.5.0.jar:$WORK/lib/*" \
 		net.runelite.client.LiteUI &
 	LAST_PID=$!
 }

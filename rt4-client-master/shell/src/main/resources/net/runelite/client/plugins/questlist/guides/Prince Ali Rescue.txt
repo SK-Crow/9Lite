@@ -1,9 +1,23 @@
 # Prince Ali Rescue
-# The server sends three values for this quest - 0 not started, 1 in progress, and the complete value - never the step it is on. So the guide can move from step 1 to step 2 once the quest starts, and to the end when it is complete, and no further.
+# varp 273 values 0/1/110 (PrinceAliRescue.java: super(..., 273, 0, 1, 110)).
+# Step 3 has no journal phrase: the journal lists the disguise items and key print
+# across stages 20 and 30, so step 3 stays current from stage 20 until the
+# duplicated-key line names step 4.
 start: 3302,3163,0
 requirements: none
-# Steps 3 to 5 have no journal phrase: stage 30 lists the Leela talk, the key and the
-# disguise items together, so any phrase there would pick the last of them and skip a step.
+requirement: None
+required-item: Soft clay
+required-item: Bronze bar
+required-item: Rope
+required-item: 3 Beer
+required-item: Pink skirt
+required-item: Wig
+required-item: Paste
+recommended: Bring 3 balls of wool and yellow dye for the wig, and ashes, a pot of flour, water and redberries for the skin paste, or buy the skirt in Varrock.
+reward: 3 Quest Points
+reward: 700 Coins
+reward: Free passage through the Al Kharid toll gate
+watch: varp 273
 
 step: Talk to Hassan in the Al Kharid palace.
 at: 3302,3163,0
@@ -14,22 +28,22 @@ step: Talk to Osman, the spymaster, in the palace.
 line: I should go and speak to Osman for details
 stage: 1
 ---
-step: Talk to Leela at her house near Draynor Village.
+step: Talk to Leela near Draynor Village for advice. Get the disguise ready: a pink skirt, a wig (Ned in Draynor makes it from 3 balls of wool; use yellow dye on it), skin paste (Paste) (Aggie in Draynor makes it from ashes, flour, water and redberries) and a rope. Ask Lady Keli about her latest plan and ask to see her key while carrying soft clay to take a key print, then take the print and a bronze bar to Osman in the Al Kharid palace to have the key made.
+items: Pink skirt, Wig, Paste, Rope, Soft clay, Key print, Bronze bar
 ---
-step: Get a pink skirt, a blonde wig and skin paste. Aggie in Draynor makes the paste.
-items: Pink skirt, Blonde wig, Skin paste
----
-step: Use soft clay on Lady Keli to copy her key, then take the print and a bronze bar to Osman.
-items: Soft clay, Bronze bar
+step: Get the bronze key from Leela near Draynor Village.
+items: Bronze key
+line: I have duplicated a key, I need to get it from Leela
 ---
 step: Get 3 beers and give them to Joe the guard so he gets drunk.
 items: Beer
 line: Do something to prevent Joe the Guard
 ---
-step: Use the rope on Lady Keli, unlock the cell and give Prince Ali the disguise.
-items: Rope, Bronze key, Pink skirt, Blonde wig, Skin paste
+step: Use the rope on Lady Keli, unlock the cell with the bronze key and give Prince Ali the disguise.
+items: Rope, Bronze key, Pink skirt, Wig, Paste
 line: With the guard out of the way
 ---
 step: Talk to Hassan for the reward.
 at: 3302,3163,0
 line: I should return to Hassan
+stage: 110

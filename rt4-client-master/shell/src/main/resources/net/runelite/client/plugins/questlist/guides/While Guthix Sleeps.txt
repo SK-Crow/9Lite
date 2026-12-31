@@ -1,10 +1,20 @@
 # While Guthix Sleeps
 # The server's WhileGuthixSleeps class is not initialised in this build
 # (the @Initializable is commented out), so its journal has only the not-started
-# page. This guide lists the requirements that page gives, the start, and no
-# step phrases beyond step 1.
+# page. The varp and stage values below are from QuestData (varp 5491:
+# 0 not started, 1 in progress, 900 done). This guide lists the requirements
+# that page gives and the start.
 start: 2728,3377,0
-requirements: 65 Defence, 75 Magic, 65 Herblore, 60 Thieving, 55 Hunter, 65 Farming, 23 Summoning; Recipe for Disaster, Mourning's End Part II, Swan Song, Zogre Flesh Eaters, The Path of Glouphrie, Summer's End, Legends' Quest, Dream Mentor, The Hand in the Sand, Tears of Guthix, King's Ransom, Defender of Varrock; Warriors' Guild access, Bork defeated, 270 Quest Points.
+requirements: 65 Defence, 75 Magic, 65 Herblore, 60 Thieving, 55 Hunter, 65 Farming, 23 Summoning; Recipe for Disaster, Mourning's End Part II, Swan Song, Zogre Flesh Eaters, The Path of Glouphrie, Summer's End, Legends' Quest, Dream Mentor, The Hand in the Sand, Tears of Guthix, King's Ransom, Defender of Varrock; Warriors' Guild access, Bork defeated, 270 Quest Points
+requirement: Level 65 Defence, 75 Magic, 65 Herblore, 60 Thieving, 55 Hunter, 65 Farming and 23 Summoning
+requirement: Recipe for Disaster, Mourning's End Part II, Swan Song, Zogre Flesh Eaters, The Path of Glouphrie, Summer's End, Legends' Quest, Dream Mentor, The Hand in the Sand, Tears of Guthix, King's Ransom and Defender of Varrock
+requirement: 270 Quest Points, Warriors' Guild eligibility and Bork defeated
+reward: 5 Quest Points
+reward: Lump of dragon metal
+reward: 5,000 Coins
+reward: 4 x 100,000 XP from Idria
+reward: Opportunity to loot Movario's base
+watch: varp 5491
 
 step: Talk to Radimus Erkle at the Legends' Guild, north-east of Ardougne.
 at: 2728,3377,0
@@ -13,9 +23,11 @@ line: I can start this quest by speaking to Radimus Erkle
 stage: 0
 ---
 step: Meet the skill requirements: 65 Defence, 75 Magic, 65 Herblore, 60 Thieving, 55 Hunter, 65 Farming and 23 Summoning.
+stage: 1
 ---
 step: Complete the required quests: Recipe for Disaster, Mourning's End Part II, Swan Song, Zogre Flesh Eaters, The Path of Glouphrie, Summer's End, Legends' Quest, Dream Mentor, The Hand in the Sand, Tears of Guthix, King's Ransom and Defender of Varrock.
 ---
 step: Reach 270 quest points, become eligible for the Warriors' Guild and defeat Bork in the Chaos Tunnels.
 ---
-step: Follow Radimus Erkle's instructions to finish the quest, then talk to Idria for the experience lamps.
+step: Follow Radimus Erkle's instructions to finish the quest, then talk to Idria for 4 x 100,000 XP.
+stage: 900

@@ -1,31 +1,46 @@
 # Fishing Contest
-# The server sends three values for this quest - 0 not started, 1 in progress, and the complete value - never the step it is on. So the guide can move from step 1 to step 2 once the quest starts, and to the end when it is complete, and no further.
+# The server sends three values for this quest - 0 not started, 1 in progress, and the complete value - never the step it is on. The guide moves on the garlic, the first red vine worm and the journal lines for the trophy.
 start: 2875,3482,0
-requirements: Level 10 Fishing. Bring a fishing rod.
+requirements: Level 10 Fishing
+requirement: Level 10 Fishing
+required-item: Fishing rod
+required-item: Spade
+required-item: Garlic
+required-item: Red vine worm
+required-item: 5 Coins
+reward: 1 Quest Point
+reward: 2437 Fishing XP
+reward: Access to the White Wolf Mountain tunnel shortcut
+watch: varp 11
 
 step: Talk to a dwarf at one of the tunnel entrances on either side of White Wolf Mountain. He gives you a fishing contest pass.
 at: 2875,3482,0
+npc: Dwarf
 line: I can start this quest by speaking to the Dwarves
 stage: 0
 ---
-step: Show the pass to Morris at the gate to the Hemenster fishing area. He lets you through.
-items: Fishing pass
+step: Show the pass to Morris at the gate to the Hemenster fishing area. He lets you through. Get a clove of garlic from the table in the house south-west of the Seers' Village bank.
+at: 2714,3478,0
+items: Fishing pass, Garlic
+count: 1 Garlic
 line: They gave me a Fishing Contest Pass to enter the contest
 stage: 1
 ---
-step: Get a clove of garlic from a kitchen nearby and use it on the pipe by the fishing spots. This scares off the Sinister Stranger.
+step: Use the garlic on the pipe beside the fishing spots. This makes the Sinister Stranger swap spots with you. Bring a spade, squeeze through the loose railing at the north edge of McGrubor's Wood, and dig at the red vines inside the wood for red vine worms.
 at: 2638,3446,0
-items: Garlic
+object: Pipe
+use: Garlic
+items: Spade, Red vine worm
+count: 1 Red vine worm
 ---
-step: Talk to Bonzo and pay him 5 coins to enter the contest. Then fish at the willow spot with a fishing rod and red vine worms.
+step: Talk to Bonzo with a fishing rod and pay him 5 coins to enter the contest. Fish with red vine worms; with the garlic in the pipe, you catch a giant carp. After the contest, talk to Bonzo again to claim the fishing trophy.
 at: 2641,3437,0
-items: 5 coins, Fishing rod, Red vine worm
----
-step: After the contest, talk to Bonzo to collect the fishing trophy.
-at: 2641,3437,0
-line: I easily won the contest by catching some Giant Carp
+npc: Bonzo
+items: Coins, Fishing rod, Red vine worm, Fishing trophy
 ---
 step: Take the trophy back to the dwarf at the tunnel to finish the quest.
 at: 2875,3482,0
+npc: Dwarf
 items: Fishing trophy
 line: I should take back the
+stage: 5

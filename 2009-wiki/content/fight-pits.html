@@ -1,0 +1,140 @@
+<!--meta
+title: TzHaar Fight Pits - 9Lite Wiki
+description: TzHaar Fight Pits in 2009Scape: lobby, timers, waves, champion, TokKul reward, Fire cape bonus, Karamja diary tasks and source notes.
+category: Minigame
+tab:
+modified: 2026-12-30
+-->
+<nav class="breadcrumb" aria-label="Breadcrumb">
+  <a href="index.html">Main Page</a>
+  <span class="sep" aria-hidden="true">/</span>
+  <a href="minigames.html">Minigames</a>
+  <span class="sep" aria-hidden="true">/</span>
+  <span aria-current="page">TzHaar Fight Pits</span>
+</nav>
+<article class="wiki-article">
+<header class="article-header">
+  <p class="article-kicker">9Lite Wiki minigame guide</p>
+  <h1>TzHaar Fight Pits</h1>
+  <p class="article-meta">Last modified <time datetime="2026-12-30">30 December 2026</time> &bull; Based on the 2009Scape server and 9Lite client source code</p>
+</header>
+
+<aside class="article-side" aria-label="Fight Pits quick facts">
+  <section class="quick-facts" aria-labelledby="facts-heading">
+    <h2 id="facts-heading">Quick facts</h2>
+    <dl>
+      <div><dt>Location</dt><dd>TzHaar city, Karamja volcano</dd></div>
+      <div><dt>Server handler</dt><dd><code>TzhaarFightPitsPlugin.java</code></dd></div>
+      <div><dt>Minimum players</dt><dd>2</dd></div>
+      <div><dt>Game start</dt><dd>3 minutes after the timer starts waiting</dd></div>
+      <div><dt>Fight signal</dt><dd>"FIGHT!" at 4 minutes</dd></div>
+      <div><dt>Reward</dt><dd>TokKul, doubled with a Fire cape equipped</dd></div>
+      <div><dt>Zone restrictions</dt><dd>Cannons blocked</dd></div>
+    </dl>
+    <p><a href="tzhaar.html">TzHaar and Fight Caves</a> &bull; <a href="karamja.html">Karamja</a></p>
+  </section>
+</aside>
+
+<div class="article-intro">
+  <p class="article-lead">The TzHaar Fight Pits is a player-versus-player activity in the TzHaar city. Players wait in the lobby, enter the arena together, and fight until one player is left. The last player standing becomes the champion, gets a skull icon and receives a TokKul reward pooled from the combat levels of everyone in the match.</p>
+  <p class="article-note">Every rule on this page comes from <code>TzhaarFightPitsPlugin.java</code> and the TzHaar listener and dialogue files. 9Lite is the game client; 2009Scape is the server project.</p>
+</div>
+
+<nav class="toc" aria-labelledby="toc-heading">
+  <h2 id="toc-heading">Contents</h2>
+  <ul>
+    <li><a href="#location">Location and entry</a></li>
+    <li><a href="#lobby">Lobby and match start</a></li>
+    <li><a href="#fight">The arena fight</a></li>
+    <li><a href="#champion">Champion and TokKul reward</a></li>
+    <li><a href="#diary">Karamja Achievement Diary</a></li>
+    <li><a href="#related">Related pages</a></li>
+    <li><a href="#source-notes">Source notes</a></li>
+  </ul>
+</nav>
+
+<section class="article-section" id="location" aria-labelledby="location-heading">
+  <h2 id="location-heading">Location and entry</h2>
+  <p>The Fight Pits are in the TzHaar city under the Karamja volcano. The activity zone is the rectangle 2368, 5120 to 2420, 5176. The battle area inside it is 2368, 5120 to 2420, 5168. The plugin registers the wider zone and uses a 100-tick pulse to count minutes.</p>
+  <p>You enter the lobby through scenery 9369. The entry action moves you from 2399, 5175 to 2399, 5177. You leave the battle through the vent scenery 9368, but only while you are in the battle list; otherwise the server says "This vent is too hot for you to pass!". Scenery 9369 returns you from the lobby to 2399, 5175.</p>
+  <p>The activity blocks cannons. Player attacks are allowed only against players in the battle list, and only after the fight has started. The lobby spawn area is around x 2395 to 2402 and y 5170 to 5174.</p>
+</section>
+
+<section class="article-section" id="lobby" aria-labelledby="lobby-heading">
+  <h2 id="lobby-heading">Lobby and match start</h2>
+  <p>Every 100 ticks (one minute at normal speed), the plugin's pulse runs. The minute counter starts at 0:</p>
+  <ol>
+    <li><strong>Minute 3.</strong> <code>startGameSession</code> runs. If the lobby and battle lists together have fewer than 2 players, the timer resets to 2 and a waiting player sees "There's not enough players to start the game.". With 2 or more players, every lobby player moves into the battle list, gets overlay interface 373, has the Wilderness skull check enabled, is teleported to a random arena tile, and sees "Wait for my signal before fighting.".</li>
+    <li><strong>Minute 4.</strong> The server sends "FIGHT!" to all players in battle.</li>
+    <li><strong>After minute 4.</strong> The server runs <code>spawnWave</code> every minute.</li>
+  </ol>
+  <p>The overlay interface 373 shows the number of players remaining in varp 560. The plugin sets the varp when the match starts and updates it each time a player is removed.</p>
+</section>
+
+<section class="article-section" id="fight" aria-labelledby="fight-heading">
+  <h2 id="fight-heading">The arena fight</h2>
+  <p>While fighting, players can attack each other with normal player-versus-player rules. A player who dies is removed from the battle list, and the remaining players see the new player count. Leaving or logging out also removes a player from the battle.</p>
+  <p><strong>Monster waves.</strong> <code>spawnWave</code> uses the stage <code>(minutes - 4) / 5</code>:</p>
+  <div class="table-scroll">
+    <table class="wiki-table">
+      <caption>Fight Pits wave stages from <code>spawnWave</code>.</caption>
+      <thead>
+        <tr>
+          <th scope="col">Minutes</th>
+          <th scope="col">Stage</th>
+          <th scope="col">What spawns</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td>5 to 9</td><td class="num">0</td><td>No monsters. Players fight each other.</td></tr>
+        <tr><td>10 to 14</td><td class="num">1</td><td>For each player in battle, 2 + ((minutes - 4) &gt;&gt; 2) Tz-Kih (NPC 2734) spawn. They are aggressive and attack that player.</td></tr>
+        <tr><td>15 to 19</td><td class="num">2</td><td>For each player in battle, the same number of Tok-Xil (NPC 2739) spawn and attack that player.</td></tr>
+        <tr><td>20 and later</td><td class="num">3</td><td>Each player in battle takes a recurring pulse that hits for 1 damage twice per tick, for up to 100 ticks. The pulse stops if the player dies.</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>The stage number is based on the minutes counter, so the stages do not reset until the match ends and the counter returns to 0.</p>
+</section>
+
+<section class="article-section" id="champion" aria-labelledby="champion-heading">
+  <h2 id="champion-heading">Champion and TokKul reward</h2>
+  <p>When a player is removed and fewer than 2 players remain, the last player still in <code>WAR_PLAYERS</code> becomes the champion. The server:</p>
+  <ul>
+    <li>resets the previous champion's marker and records the new champion;</li>
+    <li>completes the Karamja diary task to become the Champion of the Fight Pits;</li>
+    <li>gives the champion skull icon 1 and updates their appearance;</li>
+    <li>sends the champion's name to the arena NPCs and interface 373;</li>
+    <li>adds the TokKul reward.</li>
+  </ul>
+  <p><strong>TokKul amount.</strong> When the match starts, <code>tokkulAmount</code> is reset to 0 and adds the current combat level of every player moved into the battle. When the match ends, the champion receives that total. If the champion wears a Fire cape (item 6570) in the cape slot, the total is doubled. If the backpack is full, the TokKul goes to the bank and the player sees "Your TokKul reward was added to your bank."</p>
+  <p><strong>Champion name.</strong> <code>getChampionName</code> builds a TzHaar-style name from the champion's highest combat stats. If five or more skills are higher than both Strength and Defence, the name is <code>JalYt-Hur-[username]</code>. Otherwise the name uses the highest combat skill: Attack or Strength gives <code>JalYt-Ket</code>, Ranged gives <code>JalYt-Xil</code>, Magic gives <code>JalYt-Mej</code>, and the fallback is <code>JalYtHur</code>.</p>
+</section>
+
+<section class="article-section" id="diary" aria-labelledby="diary-heading">
+  <h2 id="diary-heading">Karamja Achievement Diary</h2>
+  <p>The Fight Pits has two Karamja diary ties. Entering the activity completes the task "Attempt the TzHaar Fight Pits or Fight Cave" (<code>DiaryType.KARAMJA</code>, tier 0, task 8). Becoming champion completes "Become the Champion of the Fight Pits" (<code>DiaryType.KARAMJA</code>, tier 2, task 0). See <a href="achievement-diaries.html#karamja-diary">Achievement Diaries</a> for the full lists.</p>
+</section>
+
+<section class="article-section" id="related" aria-labelledby="related-heading">
+  <h2 id="related-heading">Related pages</h2>
+  <ul>
+    <li><a href="tzhaar.html">TzHaar and Fight Caves</a></li>
+    <li><a href="karamja.html">Karamja</a></li>
+    <li><a href="minigames.html">Minigames</a></li>
+    <li><a href="activities.html">Activities</a></li>
+    <li><a href="achievement-diaries.html">Achievement Diaries</a></li>
+    <li><a href="the-wilderness.html">The Wilderness</a></li>
+  </ul>
+</section>
+
+<section class="article-section" id="source-notes" aria-labelledby="source-notes-heading">
+  <h2 id="source-notes-heading">Source notes</h2>
+  <ul>
+    <li><code>2009scape-master/Server/src/main/content/region/karamja/tzhaar/handlers/TzhaarFightPitsPlugin.java</code> &mdash; zone, pulse timings, match start, waves, champion selection, champion name, TokKul reward, Fire cape bonus, entry and exit scenery.</li>
+    <li><code>2009scape-master/Server/src/main/content/region/karamja/tzhaar/handlers/TzhaarListeners.kt</code> &mdash; entrance scenery 9369 and related TzHaar interactions.</li>
+    <li><code>2009scape-master/Server/src/main/content/global/skill/diary/impl/KaramjaAchievementDiary.kt</code> &mdash; Karamja diary task definitions.</li>
+    <li><code>2009scape-master/Server/src/main/data/configs/npc_configs.json</code> &mdash; Tz-Kih and Tok-Xil NPC data.</li>
+  </ul>
+  <p>9Lite is the game client. 2009Scape is the server project.</p>
+</section>
+</article>

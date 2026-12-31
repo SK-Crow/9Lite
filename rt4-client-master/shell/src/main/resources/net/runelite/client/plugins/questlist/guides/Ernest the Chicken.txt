@@ -1,27 +1,43 @@
 # Ernest the Chicken
-# The server sends three values for this quest - 0 not started, 1 in progress, and the complete value - never the step it is on. So the guide can move from step 1 to step 2 once the quest starts, and to the end when it is complete, and no further.
+# The server sends three values for this quest - 0 not started, 1 in progress, and the complete value 3 - never the step it is on. The parts steps advance on item counts; finishing the Ernest talk completes the quest.
 start: 3110,3330,0
 requirements: none
+requirement: None
+required-item: Oil can
+required-item: Pressure gauge
+required-item: Rubber tube
+recommended: A spade for the compost heap, and poisoned fish food for the fountain (fish food and poison are inside the manor).
+reward: 4 Quest Points
+reward: 300 Coins
+watch: varp 32
 
 step: Talk to Veronica outside Draynor Manor.
 at: 3110,3330,0
+npc: Veronica
 line: I can start this quest by speaking to Veronica
 stage: 0
 ---
-step: Talk to Dr Oddenstein inside the manor.
+step: Talk to Professor Oddenstein inside the manor.
+at: 3111,3367,2
+npc: Professor Oddenstein
 line: I need to find Ernest
 stage: 1
 ---
-step: Find the oil can in the fountain room on the ground floor.
+step: Find the oil can in the Draynor Manor basement. Search the bookcase in the west room on the ground floor, pull the lever, climb down the ladder and pull the levers to open the doors to the oil can.
 items: Oil can
+count: 1 Oil can
+line: I need to bring Dr Oddenstein parts for his machine
 ---
-step: Find the pressure gauge in the piranha room upstairs. Use fish food to distract the piranhas.
-items: Fish food, Pressure gauge
-line: 1 Pressure Gauge
+step: Make poisoned fish food: take the fish food upstairs and the poison on the ground floor of the manor, then use the poison on the fish food. Use the poisoned fish food on the fountain in the south-west corner of the manor grounds, then search the fountain for the pressure gauge.
+items: Fish food, Poison, Pressure gauge
+count: 1 Pressure gauge
 ---
-step: Find the rubber tube in the room with the killerwatt upstairs.
-items: Rubber tube
-line: 1 Rubber Tube
+step: Dig the compost heap on the west side of the manor grounds with a spade for a key, unlock the door to the room with the skeleton on the ground floor and take the rubber tube. The skeleton attacks when you take it.
+items: Spade, Key, Rubber tube
+count: 1 Rubber tube
 ---
-step: Give the oil can, pressure gauge and rubber tube to Dr Oddenstein.
+step: Give the parts to Professor Oddenstein. He starts the machine and turns Ernest back; talk to Ernest to finish the quest.
+at: 3111,3367,2
+npc: Professor Oddenstein
 items: Oil can, Pressure gauge, Rubber tube
+stage: 3

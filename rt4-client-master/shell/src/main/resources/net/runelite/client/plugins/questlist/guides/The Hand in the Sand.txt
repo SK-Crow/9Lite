@@ -1,47 +1,65 @@
 # The Hand in the Sand
-# Varbit 1527 is the quest's progress config: 0 not started, 1 in progress, 160 complete.
+# Varbit 1527 is the quest's progress config: 0 not started, 1 in progress, 160 complete
+# (TheHandintheSand.kt: super(..., 1527, 0, 1, 160)). The server keeps the finer
+# stages 5 to 100 to itself, so the journal lines name the middle steps.
 start: 2549,3100,0
 requirements: 17 Thieving and 49 Crafting.
+requirement: Level 17 Thieving and level 49 Crafting.
+required-item: Beer
+required-item: Vial
+required-item: Lantern lens
+required-item: Redberries
+required-item: White berries
+required-item: Bucket of sand
+required-item: 5 Earth rune
+reward: 1 Quest Point
+reward: 1,000 Thieving XP
+reward: 9,000 Crafting XP
+reward: Daily sand delivery from Bert after the quest
+watch: varbit 1527
 
-step: Talk to Bert by the sandpit in Yanille.
+step: Talk to Bert by the sandpit in Yanille. He gives you a sandy hand.
 at: 2549,3100,0
 npc: Bert
 line: I can start this quest by speaking to Bert
 stage: 0
 ---
-step: Show the sandy hand to the Guard Captain in the Dragon Inn, south of the sandpit.
+step: Bring a beer to the Guard Captain in the Dragon Inn south of the sandpit and show him the sandy hand. He hands it back beer-soaked.
 at: 2551,3079,0
 npc: Guard Captain
-items: Sandy hand
-line: I need to speak to the Guard Captain
+items: Beer, Sandy hand
+line: i have spoken to the guard captain
 stage: 1
 ---
-step: Ring the bell at the Wizards' Guild in Yanille, talk to Zavistic Rarve, then ask Bert why his hours have changed.
+step: Ring the bell at the Wizards' Guild in Yanille, show the beer-soaked hand to Zavistic Rarve, then ask Bert why his hours have changed.
 at: 2588,3088,0
 npc: Zavistic Rarve
-line: Find out why Bert's hours have changed
+line: i have bert's copy of the rota
 ---
-step: Get Bert's copy of the rota, go to the Sand Corp Offices in Brimhaven, ask Sandy about his rota, and pickpocket Sandy for his copy and a piece of sand.
+step: Go to the Sand Corp Offices in Brimhaven and search Sandy's desk for his original rota.
 at: 2788,3176,0
 npc: Sandy
-items: Bert's rota
-line: I should ask Sandy in the Sand Corp Offices in
----
-step: Show both rotas to Bert for his magic scroll, then ring the bell at the Wizards' Guild in Yanille and give the scroll to Zavistic Rarve.
 items: Bert's rota, Sandy's rota
-line: Ring the bell at the Wizard Guild in Yanille
+line: i have sandy's copy of the rota
 ---
-step: Take sand to Betty in Port Sarim and make the truth serum: add redberries to her bottled water, add white berries for pink dye, use the dye on a lantern lens, then stand in her doorway and use the rose tinted lens on the vial on her counter.
-npc: Betty
-items: Sand, Redberries, White berries, Lantern lens
-line: Betty in Port Sarim will guide you on how to make some Truth Serum
----
-step: In Brimhaven, distract Sandy, pour the truth serum into his coffee mug, activate the magical orb, and question Sandy until he confesses.
-items: Truth serum, Magical orb
-line: Find a way to get Sandy to drink the Truth Serum
----
-step: Return to Zavistic Rarve in Yanille with a bucket of sand and five earth runes, then search the sandpit on Entrana for the wizard's head and give it to Zavistic.
+step: Show both rotas to Bert for his magic scroll, then ring the bell at the Wizards' Guild in Yanille and give the scroll to Zavistic Rarve for a magical orb.
 at: 2588,3088,0
 npc: Zavistic Rarve
-items: Bucket of sand, Earth rune
+items: Bert's rota, Sandy's rota, Magical orb
+line: i have taken the scroll to zavistic rarve
+---
+step: Give Betty an empty vial in Port Sarim for bottled water, add redberries for redberry juice, add white berries for pink dye, and use the dye on a lantern lens for a rose-tinted lens. Talk to Betty with the lens so she puts a vial on her counter, stand in the open doorway, use the rose-tinted lens on the vial to get the truth serum, then pickpocket Sandy in Brimhaven for a piece of sand and give it to Betty. Then distract Sandy in Brimhaven.
+npc: Betty
+items: Vial, Redberries, White berries, Lantern lens, Rose-tinted lens, Sand, Truth serum
+line: I have distracted Sandy successfully
+---
+step: Pour the truth serum into Sandy's coffee mug, activate the magical orb, and question Sandy about the rota, Bert's memory and the wizard's death until he confesses. Then return to Zavistic Rarve in Yanille, give him the activated orb, a bucket of sand and 5 earth runes, and watch him enchant the Yanille sandpit.
+items: Truth serum, Magical orb, Bucket of sand, Earth rune
+line: the Sandpit has been enchanted
+---
+step: Visit the Entrana sandpit and talk to Mazion; he gives you the wizard's head. Give the wizard's head to Zavistic Rarve in Yanille to finish.
+at: 2815,3344,0
+npc: Mazion
+items: Wizard's head
 line: Visit the sandpit on the island of Entrana and return
+stage: 160

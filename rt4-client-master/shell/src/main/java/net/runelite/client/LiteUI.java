@@ -1675,6 +1675,39 @@ public final class LiteUI {
 			+ " arrow=3 label=12 tiles");
 	}
 
+	private static boolean guideMetaHas(String quest, String... needles) {
+		final net.runelite.client.plugins.questlist.QuestGuides.Guide guide =
+			net.runelite.client.plugins.questlist.QuestGuides.of(quest);
+		if (guide == null) {
+			return false;
+		}
+		for (String needle : needles) {
+			boolean found = false;
+			for (String line : guide.generalRequirements) {
+				found |= line.contains(needle);
+			}
+			for (String line : guide.requiredItems) {
+				found |= line.equals(needle);
+			}
+			for (String line : guide.recommendedItems) {
+				found |= line.equals(needle);
+			}
+			for (String line : guide.recommended) {
+				found |= line.contains(needle);
+			}
+			for (String line : guide.enemies) {
+				found |= line.contains(needle);
+			}
+			for (String line : guide.rewards) {
+				found |= line.contains(needle);
+			}
+			if (!found) {
+				return false;
+			}
+		}
+		return true;
+	}
+
 	private static void questHelperTest() {
 		final java.util.List<String> problems = net.runelite.client.plugins.questlist.QuestGuides.problems();
 		if (!problems.isEmpty()) {
@@ -1827,10 +1860,10 @@ public final class LiteUI {
 			&& atEnd.label.startsWith("start of "),
 			"quest-helper-test: a guide with no step left does not fall back to its start");
 		// Step 620: a step with no tile says so in the mark's label, so the fallback to the
-		// quest's start is not read as this step's own place. Imp Catcher's step 2 is a step
-		// with no tile.
+		// quest's start is not read as this step's own place. Witch's Potion step 2 is a
+		// step with no tile.
 		final net.runelite.client.plugins.questlist.QuestGuides.Guide impForMark =
-			net.runelite.client.plugins.questlist.QuestGuides.of("Imp Catcher");
+			net.runelite.client.plugins.questlist.QuestGuides.of("Witch's Potion");
 		final net.runelite.client.plugins.questlist.QuestPlaces.Place noTile =
 			net.runelite.client.plugins.questlist.QuestListPanel.stepPlace(impForMark, 1);
 		expect(noTile != null && noTile.label.endsWith(", this step has no tile")
@@ -1875,9 +1908,9 @@ public final class LiteUI {
 		final int allBeads = imp.stepForJournal(java.util.List.of(
 			"I have collected all the missing beads and need to return them to Wizard Mizgog."),
 			java.util.List.<String>of());
-		expect(startSheet == 0 && beadsSheet == 1 && allBeads == 3,
+		expect(startSheet == 0 && beadsSheet == 1 && allBeads == 2,
 			"quest-helper-test: the journal rule gives " + startSheet + ", " + beadsSheet
-				+ ", " + allBeads + " for Imp Catcher steps 1, 2 and 4");
+				+ ", " + allBeads + " for Imp Catcher steps 1, 2 and 3");
 		System.out.println("quest-helper-test journal start=" + startSheet + " beads=" + beadsSheet
 			+ " all=" + allBeads);
 		// A child that holds a crossed-out sentence and a to-do sentence is split, so the
@@ -1950,14 +1983,14 @@ public final class LiteUI {
 		if (panel.isGuideVisible()) {
 			throw new IllegalStateException("quest-helper-test: the guide block did not hide");
 		}
-		// The guide follows the game's own value. Varp 907 is the Tourist Trap's
-		// sub-progress and 6160 is what the server writes when the barrel goes on
-		// the cart; 16 is written again when the player is jailed, so it must not
-		// move the guide back.
+		// The guide follows the game's own value. Varp 197 is the Tourist Trap's
+		// quest config (TouristTrap.java: super(..., 197, 0, 1, 30)) and 30 is the
+		// complete value; 1 is the older in-progress value, so it must not move the
+		// guide back.
 		boolean autoChecked = false;
-		if (rt4.VarpDomain.activeVarps.length > 907) {
-			final int before = rt4.VarpDomain.activeVarps[907];
-			rt4.VarpDomain.activeVarps[907] = 6160;
+		if (rt4.VarpDomain.activeVarps.length > 197) {
+			final int before = rt4.VarpDomain.activeVarps[197];
+			rt4.VarpDomain.activeVarps[197] = 30;
 			panel.selectGuide("The Tourist Trap");
 			try {
 				javax.swing.SwingUtilities.invokeAndWait(() -> { });
@@ -1966,10 +1999,10 @@ public final class LiteUI {
 			}
 			String progress = configManager.getConfig(
 				net.runelite.client.plugins.questlist.QuestListConfig.class).progress();
-			if (net.runelite.client.plugins.questlist.QuestGuides.current(progress, "The Tourist Trap") != 7) {
-				throw new IllegalStateException("quest-helper-test: stage 6160 left the guide at " + progress);
+			if (net.runelite.client.plugins.questlist.QuestGuides.current(progress, "The Tourist Trap") != 13) {
+				throw new IllegalStateException("quest-helper-test: stage 30 left the guide at " + progress);
 			}
-			rt4.VarpDomain.activeVarps[907] = 16;
+			rt4.VarpDomain.activeVarps[197] = 1;
 			try {
 				javax.swing.SwingUtilities.invokeAndWait(() -> { });
 			} catch (Exception e) {
@@ -1977,11 +2010,11 @@ public final class LiteUI {
 			}
 			progress = configManager.getConfig(
 				net.runelite.client.plugins.questlist.QuestListConfig.class).progress();
-			if (net.runelite.client.plugins.questlist.QuestGuides.current(progress, "The Tourist Trap") != 7) {
+			if (net.runelite.client.plugins.questlist.QuestGuides.current(progress, "The Tourist Trap") != 13) {
 				throw new IllegalStateException(
 					"quest-helper-test: a repeated older value moved the guide back: " + progress);
 			}
-			rt4.VarpDomain.activeVarps[907] = before;
+			rt4.VarpDomain.activeVarps[197] = before;
 			autoChecked = true;
 		}
 		// Step 581: the panel's own refresh takes the step the journal's words name. The
@@ -2012,9 +2045,9 @@ public final class LiteUI {
 			panel.selectGuide(null);
 			pumpEdt();
 		}
-		expect(journalStep2 == 2 && journalStep4 == 4,
+		expect(journalStep2 == 2 && journalStep4 == 3,
 			"quest-helper-test: the panel took the journal to step " + journalStep2
-				+ " then " + journalStep4 + ", not 2 then 4");
+				+ " then " + journalStep4 + ", not 2 then 3");
 		System.out.println("quest-helper-test panel journal step=" + journalStep2 + " then=" + journalStep4);
 		// Step 613: the guide block says which signal moved it. The sheet names step 4 and
 		// the quest value names nothing, so the words are what moved it, and the block must
@@ -2175,11 +2208,11 @@ public final class LiteUI {
 			panel.selectGuide(null);
 			pumpEdt();
 		}
-		expect(afterDone == 3 && afterHeldRefresh == 3 && afterNewSheet == 4 && afterBack == 3
-			&& afterBackHeld == 3,
+		expect(afterDone == 3 && afterHeldRefresh == 3 && afterNewSheet == 3 && afterBack == 2
+			&& afterBackHeld == 2,
 			"quest-helper-test: Done gave " + afterDone + " and held " + afterHeldRefresh
 				+ ", the new sheet gave " + afterNewSheet + ", Back gave " + afterBack
-				+ " and held " + afterBackHeld + "; expected 3, 3, 4, 3, 3");
+				+ " and held " + afterBackHeld + "; expected 3, 3, 3, 2, 2");
 		System.out.println("quest-helper-test hold done=" + afterDone + "/" + afterHeldRefresh
 			+ " sheet=" + afterNewSheet + " back=" + afterBack + "/" + afterBackHeld);
 		// Step 580: the plugin's overlay reads the open sheet itself, so a journal opened
@@ -2366,10 +2399,10 @@ public final class LiteUI {
 			panel.selectGuide(null);
 			pumpEdt();
 		}
-		expect(reachedStep == 4 && afterOldSheet == 4 && doneAtEnd == 5 && doneAgain == 5,
+		expect(reachedStep == 3 && afterOldSheet == 3 && doneAtEnd == 4 && doneAgain == 4,
 			"quest-helper-test: the guide reached " + reachedStep + ", an old sheet gave "
 				+ afterOldSheet + ", Done at the end gave " + doneAtEnd + " then " + doneAgain
-				+ "; expected 4, 4, 5, 5");
+				+ "; expected 3, 3, 4, 4");
 		System.out.println("quest-helper-test clamp reached=" + reachedStep + " old=" + afterOldSheet
 			+ " done=" + doneAtEnd + "/" + doneAgain);
 		// Step 589: a guide reads its own quest's journal, not whichever sheet is open.
@@ -2452,12 +2485,12 @@ public final class LiteUI {
 		}
 		final String blockText = String.join(" | ", shown);
 		expect(shown.size() >= 3 && shown.get(0).contains("Guide: Imp Catcher")
-			&& blockText.contains("Step 2 of 4")
+			&& blockText.contains("Step 2 of 3")
 			&& blockText.contains("Kill imps for the four beads")
-			&& blockText.contains("Next: Keep killing imps"),
+			&& blockText.contains("Next: Give the four beads to Wizard Mizgog"),
 			"quest-helper-test: the block shows \"" + blockText + "\"");
 		System.out.println("quest-helper-test block lines=" + shown.size() + " step2="
-			+ blockText.contains("Step 2 of 4"));
+			+ blockText.contains("Step 2 of 3"));
 		// Step 593: a step that hands over or needs items lists them, and with the backpack
 		// unheard of - no game, so nothing is carried - each one reads "(missing)".
 		final java.util.List<String> itemBlock;
@@ -2478,10 +2511,231 @@ public final class LiteUI {
 			"quest-helper-test: the item block reads \"" + itemsShown + "\"");
 		System.out.println("quest-helper-test items listed=" + itemsShown.contains("Items:")
 			+ " missing=" + itemsShown.contains("- Oil can (missing)"));
+		// Step 944: the Quest Helper metadata, icon, active quest, item counts and
+		// count/until auto-advance. The five easy guides were checked against the
+		// server quest classes (docs/QUEST_HELPER_REVIEW.md).
+		final net.runelite.client.plugins.questlist.QuestGuides.Guide cookMeta =
+			net.runelite.client.plugins.questlist.QuestGuides.of("Cook's Assistant");
+		final net.runelite.client.plugins.questlist.QuestGuides.Guide doricMeta =
+			net.runelite.client.plugins.questlist.QuestGuides.of("Doric's Quest");
+		final net.runelite.client.plugins.questlist.QuestGuides.Guide ghostMeta =
+			net.runelite.client.plugins.questlist.QuestGuides.of("The Restless Ghost");
+		final net.runelite.client.plugins.questlist.QuestGuides.Guide impMeta =
+			net.runelite.client.plugins.questlist.QuestGuides.of("Imp Catcher");
+		final net.runelite.client.plugins.questlist.QuestGuides.Guide runeMeta =
+			net.runelite.client.plugins.questlist.QuestGuides.of("Rune Mysteries");
+		final net.runelite.client.plugins.questlist.QuestGuides.Guide romeoMeta =
+			net.runelite.client.plugins.questlist.QuestGuides.of("Romeo & Juliet");
+		final net.runelite.client.plugins.questlist.QuestGuides.Guide ernestMeta =
+			net.runelite.client.plugins.questlist.QuestGuides.of("Ernest the Chicken");
+		final net.runelite.client.plugins.questlist.QuestGuides.Guide knightMeta =
+			net.runelite.client.plugins.questlist.QuestGuides.of("The Knight's Sword");
+		final net.runelite.client.plugins.questlist.QuestGuides.Guide clockMeta =
+			net.runelite.client.plugins.questlist.QuestGuides.of("Clock Tower");
+		final net.runelite.client.plugins.questlist.QuestGuides.Guide druidMeta =
+			net.runelite.client.plugins.questlist.QuestGuides.of("Druidic Ritual");
+		final net.runelite.client.plugins.questlist.QuestGuides.Guide fishingMeta =
+			net.runelite.client.plugins.questlist.QuestGuides.of("Fishing Contest");
+		final net.runelite.client.plugins.questlist.QuestGuides.Guide plagueMeta =
+			net.runelite.client.plugins.questlist.QuestGuides.of("Plague City");
+		final net.runelite.client.plugins.questlist.QuestGuides.Guide digMeta =
+			net.runelite.client.plugins.questlist.QuestGuides.of("The Dig Site");
+		// Step 949: the other fifty reviewed guides, in five batches. Each check names a
+		// requirement, item, enemy or reward from docs/QUEST_HELPER_REVIEW.md.
+		final boolean batchMetaOk =
+			guideMetaHas("Black Knights' Fortress", "12 Quest Points", "Iron chainbody", "2500 Coins")
+			&& guideMetaHas("Demon Slayer", "Delrith (level 27)", "Silverlight")
+			&& guideMetaHas("Dragon Slayer", "18,650 Strength XP", "Anti-dragon shield")
+			&& guideMetaHas("Pirate's Treasure", "Karamjan rum", "2 Quest Points")
+			&& guideMetaHas("Prince Ali Rescue", "3 Beer", "700 Coins")
+			&& guideMetaHas("Shield of Arrav", "20 Coins", "600 Coins")
+			&& guideMetaHas("Vampire Slayer", "Count Draynor (level 34)", "4,825 Attack XP")
+			&& guideMetaHas("Big Chompy Bird Hunting", "30 Ranged", "735 Ranged XP")
+			&& guideMetaHas("Zogre Flesh Eaters", "Jungle Potion", "2,000 Herblore XP")
+			&& guideMetaHas("Creature of Fenkenstrain", "Ghostspeak amulet", "1,000 Thieving XP")
+			&& guideMetaHas("Death Plateau", "Iron bar", "3,000 Attack XP")
+			&& guideMetaHas("Desert Treasure", "53 Thieving", "20,000 Magic XP")
+			&& guideMetaHas("Elemental Workshop II", "2 Elemental metal", "7500 Smithing XP")
+			&& guideMetaHas("Family Crest", "Family gauntlets", "Chronozon")
+			&& guideMetaHas("Fight Arena", "Bouncer (level 137)", "12,175 Attack XP")
+			&& guideMetaHas("The Fremennik Trials", "Knife", "3 Quest Points")
+			&& guideMetaHas("Waterfall Quest", "6 Water rune", "13,750 Strength XP")
+			&& guideMetaHas("Garden of Tranquility", "Secateurs", "5,000 Farming XP")
+			&& guideMetaHas("Gertrude's Cat", "Doogle leaves", "1,525 Cooking XP")
+			&& guideMetaHas("The Golem", "Level 20 Crafting", "1,000 Thieving XP")
+			&& guideMetaHas("The Grand Tree", "Black Demon (level 172)", "7900 Agility XP")
+			&& guideMetaHas("The Hand in the Sand", "Beer", "9,000 Crafting XP")
+			&& guideMetaHas("Haunted Mine", "Priest in Peril", "22,000 Strength XP")
+			&& guideMetaHas("Hazeel Cult", "Alomone", "2,000 Coins")
+			&& guideMetaHas("Heroes' Quest", "55 Quest Points", "Access to the Heroes' Guild")
+			&& guideMetaHas("Horror from the Deep", "Molten glass", "4662 Magic XP")
+			&& guideMetaHas("Jungle Potion", "Clean snake weed", "775 Herblore XP")
+			&& guideMetaHas("Lost City", "31 Crafting", "Tree Spirit (level 101)")
+			&& guideMetaHas("Merlin's Crystal", "Bat bones", "Excalibur")
+			&& guideMetaHas("Monk's Friend", "Child's blanket", "8 Law runes")
+			&& guideMetaHas("Murder Mystery", "2,000 Coins")
+			&& guideMetaHas("Nature Spirit", "Priest in Peril", "3,000 Crafting XP")
+			&& guideMetaHas("Observatory Quest", "1 Molten glass", "2,250 Crafting XP")
+			&& guideMetaHas("Priest in Peril", "50 Rune essence", "Wolfbane dagger")
+			&& guideMetaHas("Rag and Bone Man", "8 Jug of vinegar", "500 Cooking XP")
+			&& guideMetaHas("Recruitment Drive", "Druidic Ritual", "1,000 Prayer XP")
+			&& guideMetaHas("Roving Elves", "Moss giant guardian (level 84)", "10,000 Strength XP")
+			&& guideMetaHas("Scorpion Catcher", "Level 31 Prayer", "6,625 Strength XP")
+			&& guideMetaHas("Sea Slug", "Oyster pearls", "7,175 Fishing XP")
+			&& guideMetaHas("Sheep Herder", "Sheep feed", "3,100 Coins")
+			&& guideMetaHas("A Soul's Bane", "Rope", "1 Quest Point")
+			&& guideMetaHas("Tears of Guthix", "Sapphire lantern", "1,000 Crafting XP")
+			&& guideMetaHas("Temple of Ikov", "20 Limpwurt root", "10,500 Ranged XP")
+			&& guideMetaHas("The Tourist Trap", "Desert robe", "4,650 XP")
+			&& guideMetaHas("Witch's House", "The Experiment (level 53)", "6,325 Hitpoints XP")
+			&& guideMetaHas("Tree Gnome Village", "6 Logs", "11,450 Attack XP")
+			&& guideMetaHas("Tribal Totem", "21 Thieving", "1,775 Thieving XP")
+			&& guideMetaHas("Troll Stronghold", "12 Coins", "2 Mysterious lamps")
+			&& guideMetaHas("All Fired Up", "Tinderbox", "20,000 Coins")
+			&& guideMetaHas("While Guthix Sleeps", "270 Quest Points", "Lump of dragon metal");
+		final boolean metaOk = cookMeta != null && doricMeta != null && ghostMeta != null
+			&& impMeta != null && runeMeta != null && romeoMeta != null && ernestMeta != null && knightMeta != null
+			&& clockMeta != null && druidMeta != null && fishingMeta != null && plagueMeta != null && digMeta != null
+			&& cookMeta.requiredItems.contains("Egg")
+			&& cookMeta.recommendedItems.contains("Empty pot")
+			&& cookMeta.rewards.contains("300 Cooking XP")
+			&& doricMeta.generalRequirements.get(0).contains("not required")
+			&& doricMeta.requiredItems.contains("6 Clay")
+			&& doricMeta.recommended.size() == 1
+			&& ghostMeta.enemies.size() == 1 && ghostMeta.enemies.get(0).contains("Skeleton")
+			&& ghostMeta.rewards.contains("1125 Prayer XP")
+			&& impMeta.rewards.contains("Amulet of accuracy")
+			&& impMeta.requiredItems.contains("Yellow bead")
+			&& runeMeta.rewards.contains("Air talisman")
+			&& romeoMeta.rewards.contains("5 Quest Points")
+			&& ernestMeta.requiredItems.contains("Pressure gauge")
+			&& ernestMeta.rewards.contains("300 Coins")
+			&& knightMeta.generalRequirements.get(0).contains("10 Mining")
+			&& knightMeta.requiredItems.contains("Blurite ore")
+			&& knightMeta.rewards.contains("12,725 Smithing XP")
+			&& clockMeta.rewards.contains("500 Coins")
+			&& clockMeta.requiredItems.contains("White cog")
+			&& druidMeta.rewards.contains("250 Herblore XP")
+			&& druidMeta.requiredItems.contains("Raw bear meat")
+			&& fishingMeta.requiredItems.contains("Garlic")
+			&& fishingMeta.rewards.contains("2437 Fishing XP")
+			&& plagueMeta.rewards.contains("An Ardougne teleport scroll")
+			&& plagueMeta.requiredItems.contains("Dwellberries")
+			&& digMeta.generalRequirements.get(0).contains("25 Thieving")
+			&& digMeta.rewards.contains("2 Gold bars")
+			&& batchMetaOk;
+		expect(metaOk, "quest-helper-test: the checked quest metadata is wrong");
+		final boolean iconOk = net.runelite.client.plugins.questlist.QuestListPanel.class
+			.getResource("/net/runelite/client/plugins/questlist/quest_icon.png") != null
+			&& net.runelite.client.plugins.questlist.QuestListPanel.class
+			.getResource("/net/runelite/client/plugins/questlist/start.png") != null
+			&& "/net/runelite/client/plugins/questlist/quest_icon.png".equals(
+				net.runelite.client.plugins.questlist.QuestListPlugin.class
+					.getAnnotation(net.runelite.client.plugins.PluginDescriptor.class).icon());
+		expect(iconOk, "quest-helper-test: the Quest Helper icon is missing or not set on the plugin");
+		final java.util.Map<String, Integer> clayBag = java.util.Map.of("clay", 6);
+		final java.util.Map<String, Integer> halfBag = java.util.Map.of("clay", 4);
+		final java.util.Map<String, Integer> clayBank = java.util.Map.of("clay", 2);
+		final int stateHave = net.runelite.client.plugins.questlist.QuestGuides.itemState(
+			"6 Clay", clayBag, java.util.Collections.emptyMap());
+		final int stateBank = net.runelite.client.plugins.questlist.QuestGuides.itemState(
+			"6 Clay", halfBag, clayBank);
+		final int stateMissing = net.runelite.client.plugins.questlist.QuestGuides.itemState(
+			"6 Clay", halfBag, java.util.Collections.emptyMap());
+		expect(stateHave == 2 && stateBank == 1 && stateMissing == 0,
+			"quest-helper-test: count item states are " + stateHave + ", " + stateBank
+				+ ", " + stateMissing + "; expected 2, 1, 0");
+		final net.runelite.client.plugins.questlist.QuestGuides.Step milkStep =
+			net.runelite.client.plugins.questlist.QuestGuides.of("Cook's Assistant").steps.stream()
+				.filter(step -> step.countAmount == 1 && "Bucket of milk".equals(step.countItem))
+				.findFirst().orElse(null);
+		final net.runelite.client.plugins.questlist.QuestGuides.Step altarStep =
+			net.runelite.client.plugins.questlist.QuestGuides.of("The Restless Ghost").steps.stream()
+				.filter(step -> step.untilVarp == 728 && step.untilValue == 5)
+				.findFirst().orElse(null);
+		final boolean countRule = milkStep != null && altarStep != null
+			&& net.runelite.client.plugins.questlist.QuestListPanel.autoStateDone(
+				milkStep, java.util.Map.of("bucket of milk", 1), 0)
+			&& !net.runelite.client.plugins.questlist.QuestListPanel.autoStateDone(
+				milkStep, java.util.Collections.emptyMap(), 0)
+			&& net.runelite.client.plugins.questlist.QuestListPanel.autoStateDone(
+				altarStep, java.util.Collections.emptyMap(), 5)
+			&& !net.runelite.client.plugins.questlist.QuestListPanel.autoStateDone(
+				altarStep, java.util.Collections.emptyMap(), 0);
+		expect(countRule, "quest-helper-test: the count or until auto-advance rule is wrong");
+		final int untilStep;
+		if (rt4.VarpDomain.activeVarps.length > 728) {
+			final int before728 = rt4.VarpDomain.activeVarps[728];
+			try {
+				configManager.setConfiguration(
+					net.runelite.client.plugins.questlist.QuestListConfig.GROUP, "progress",
+					net.runelite.client.plugins.questlist.QuestGuides.withStep(
+						"", "The Restless Ghost", 5));
+				rt4.VarpDomain.activeVarps[728] = 5;
+				panel.selectGuide("The Restless Ghost");
+				pumpEdt();
+				untilStep = panel.guideStep();
+			} finally {
+				rt4.VarpDomain.activeVarps[728] = before728;
+				configManager.setConfiguration(
+					net.runelite.client.plugins.questlist.QuestListConfig.GROUP, "progress", "");
+				panel.selectGuide(null);
+				pumpEdt();
+			}
+		} else {
+			untilStep = -1;
+		}
+		expect(untilStep == 7 || untilStep == -1,
+			"quest-helper-test: until varp 728=5 left the guide at step " + untilStep + ", not 7");
+		// The overview sections and the full step list are drawn, and the quest list
+		// and search box hide while a guide is open.
+		panel.selectGuide("Cook's Assistant");
+		pumpEdt();
+		final String cookAll = String.join(" | ", panel.guideAllText());
+		final boolean cookSections = cookAll.contains("Requirements:")
+			&& cookAll.contains("Required items:") && cookAll.contains("- Bucket of milk")
+			&& cookAll.contains("Recommended:") && cookAll.contains("- Empty pot")
+			&& cookAll.contains("Rewards:") && cookAll.contains("300 Cooking XP")
+			&& cookAll.contains("All steps:")
+			&& cookAll.contains("Give the bucket of milk, pot of flour and egg to the Cook")
+			&& !panel.isQuestListVisible() && !panel.isSearchVisible();
+		panel.selectGuide("The Restless Ghost");
+		pumpEdt();
+		final String ghostAll = String.join(" | ", panel.guideAllText());
+		final boolean ghostSections = ghostAll.contains("Enemies:")
+			&& ghostAll.contains("Skeleton (level 13)");
+		panel.selectGuide(null);
+		pumpEdt();
+		final boolean closedShowsList = panel.isQuestListVisible() && panel.isSearchVisible();
+		final boolean uiOk = cookSections && ghostSections && closedShowsList;
+		expect(uiOk, "quest-helper-test: the overview sections or step list did not show (cook="
+			+ cookSections + " ghost=" + ghostSections + " closed=" + closedShowsList + ")");
+		// The active quest is saved in the config and a new panel opens it.
+		configManager.setConfiguration(
+			net.runelite.client.plugins.questlist.QuestListConfig.GROUP, "activeQuest", "Cook's Assistant");
+		final net.runelite.client.plugins.questlist.QuestListPanel reopened =
+			new net.runelite.client.plugins.questlist.QuestListPanel(
+				new net.runelite.client.config.ConfigManager(file));
+		pumpEdt();
+		final boolean visibleOnStart = reopened.isGuideVisible();
+		final int stepOnStart = reopened.guideStep();
+		final String activeName = new net.runelite.client.config.ConfigManager(file)
+			.getConfig(net.runelite.client.plugins.questlist.QuestListConfig.class).activeQuest();
+		final boolean reopenedOk = visibleOnStart && stepOnStart >= 1
+			&& "Cook's Assistant".equals(activeName);
+		reopened.selectGuide(null);
+		pumpEdt();
+		expect(reopenedOk, "quest-helper-test: the active quest did not reopen (visible="
+			+ visibleOnStart + " step=" + stepOnStart + " saved=\"" + activeName + "\")");
+		System.out.println("quest-helper-test review=65 meta=" + metaOk + " icon=" + iconOk
+			+ " counts=" + stateHave + stateBank + stateMissing + " rules=" + countRule
+			+ " until=" + untilStep + " ui=" + uiOk + " active=" + reopenedOk);
 		System.out.println("quest-helper-test guides=" + count + " tracked="
 			+ net.runelite.client.plugins.questlist.QuestData.QUESTS.length + " steps=" + steps
 			+ " marked=" + marked + " staged=" + staged + " lined=" + lined
-			+ " auto=" + (autoChecked ? "varp907" : "skipped"));
+			+ " auto=" + (autoChecked ? "varp197" : "skipped"));
+		// The panels start Swing timers that keep AWT's event thread alive.
+		System.exit(0);
 	}
 
 	private static void searchEscapeTest() {
@@ -5792,6 +6046,20 @@ public final class LiteUI {
 		// The panel keeps what it is showing across a sidebar tab switch: switching
 		// away and back only re-reads the plugin state.
 		pumpEdt();
+		// A failed skill-sprite load must stay retryable; otherwise an early draw
+		// before the cache is ready leaves every later skill box without an icon.
+		boolean spriteRetry = false;
+		try {
+			final java.lang.reflect.Field software = net.runelite.client.ui.SkillSprites.class
+				.getDeclaredField("SOFTWARE");
+			software.setAccessible(true);
+			final java.util.Map<?, ?> softwareMap = (java.util.Map<?, ?>) software.get(null);
+			spriteRetry = !softwareMap.containsKey(skill);
+		} catch (ReflectiveOperationException ex) {
+			System.out.println("xp-tracker-test sprites=" + ex);
+		}
+		System.out.println("xp-tracker-test sprite-retry=" + spriteRetry);
+		expect(spriteRetry, "a failed skill-sprite load is cached as null and never retried");
 		System.out.println("xp-tracker-test shown-before-tab-switch=" + plugin.getPanel().getShownSkills());
 		plugin.getPanel().onActivate();
 		pumpEdt();

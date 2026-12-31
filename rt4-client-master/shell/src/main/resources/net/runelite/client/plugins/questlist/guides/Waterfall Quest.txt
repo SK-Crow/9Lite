@@ -1,35 +1,53 @@
 # Waterfall Quest
 # Progress is varp 65: the server writes stage/10 into it, so 0 not started,
 # 1 after Almera, 2 after finding Hudon, 3 after the book, and 10 complete.
+# The tomb and the derelict home share one journal area flag, so the guide moves on
+# the urn count instead of the journal line for the Chalice room.
 start: 2520,3496,0
-requirements: Be able to fight level 84 giants.
+requirements: none
+requirement: None
+required-item: 2 Rope
+required-item: 6 Water rune
+required-item: 6 Air rune
+required-item: 6 Earth rune
+recommended: Food or combat levels for the level 84 giants in the cave, and 5 free inventory slots for the treasure.
+enemy: Giant (level 84)
+reward: 1 Quest Point
+reward: 13,750 Attack XP
+reward: 13,750 Strength XP
+reward: 2 Diamonds
+reward: 2 Gold bars
+reward: 40 Mithril seeds
+watch: varp 65
 
 step: Talk to Almera in her house next to Baxtorian Falls.
 at: 2520,3496,0
+npc: Almera
 line: I can start this quest by speaking to Almera
 stage: 0
 ---
-step: Board the raft and ride down the river to find Hudon on the island.
+step: Board the raft out back and ride down the river to the island, then talk to Hudon.
 at: 2512,3481,0
+npc: Hudon
 line: I found Hudon a short raft ride down the river
 stage: 1
 ---
-step: Search the bookcase in the tourist office near Hemenster for the book on Baxtorian and read it.
+step: Search the bookcase in the tourist centre south of the waterfall for the Book on Baxtorian and read it.
 stage: 2
 ---
-step: Search the crate in the gnome cave under Tree Gnome Village for a key, open the gate to free Golrie, and ask him for Glarial's pebble.
+step: Search the crate in the gnome cave under Tree Gnome Village for a key, open the gate to free Golrie, and talk to him for Glarial's pebble.
 at: 2514,9580,0
+npc: Golrie
 items: A key
 line: Glarial's pebble was hidden in a
 stage: 3
 ---
-step: Use the pebble on Glarial's tombstone (carry no weapons, armour or runes) and enter the tomb; take Glarial's amulet from the chest and Glarial's urn of ashes from the coffin.
+step: Carry no weapons, armour or runes. Use Glarial's pebble on Glarial's tombstone and enter the tomb; take Glarial's amulet from the chest and Glarial's urn from the coffin.
+at: 2512,3468,0
 items: Glarial's pebble, Glarial's amulet, Glarial's urn
-line: Inside the tomb I found Glarial's amulet and ashes
+count: 1 Glarial's urn
 ---
-step: Wear Glarial's amulet and enter Baxtorian's home through the door in the waterfall; find the Chalice of Eternity in the treasure room.
-items: Glarial's amulet
-line: I have found a room containing the Chalice of Eternity
----
-step: Use Glarial's ashes on the Chalice of Eternity to remove the treasure and complete the quest.
-items: Glarial's urn
+step: Take a rope to the river south of the island, use a rope on the rock and cross the river, and use a rope on the dead tree to climb down to the waterfall ledge. Open the door in the waterfall ledge with Glarial's amulet and enter the cave. Search the crate for a key and open the doors, then use 6 water runes, 6 air runes and 6 earth runes on the six pillars to solve the rune puzzle, and use Glarial's amulet on the statue of Glarial. In the final chamber, use Glarial's urn on the Chalice of Eternity to remove the treasure and complete the quest. You need 5 free inventory slots.
+at: 2575,9861,0
+items: Glarial's amulet, A key, Water rune, Air rune, Earth rune, Glarial's urn, Rope
+stage: 10

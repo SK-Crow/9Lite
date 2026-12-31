@@ -33,7 +33,8 @@ import rt4.PlayerList;
 	name = "Quest Helper",
 	description = "Lists the quests this server tracks, how far along each is, and the steps of the quest you pick",
 	tags = {"quest", "guide", "helper", "steps", "journal", "progress", "points"},
-	configName = QuestListConfig.GROUP
+	configName = QuestListConfig.GROUP,
+	icon = "/net/runelite/client/plugins/questlist/quest_icon.png"
 )
 public final class QuestListPlugin extends Plugin implements MinimapPainter, OverlayPainter
 {

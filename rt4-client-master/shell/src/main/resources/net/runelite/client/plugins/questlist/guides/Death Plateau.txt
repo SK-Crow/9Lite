@@ -1,35 +1,55 @@
 # Death Plateau
 start: 2898,3528,0
 requirements: none
+requirement: None
+required-item: Asgarnian Ale
+required-item: 10 Bread
+required-item: 10 Trout
+required-item: Iron bar
+recommended: Coins for the dice game against Harold. He starts with 200 coins, and the maximum bet is 1,000 coins.
+reward: 1 Quest Point
+reward: 3,000 Attack XP
+reward: Steel claws
+reward: Ability to make claws
+# Varp 314 is the quest's own config (DeathPlateau.kt: super(..., 314, 0, 1, 80)):
+# 0 not started, 1 in progress, 80 done. The server keeps finer stages (1 to 41)
+# to itself, so the guide moves on the config, items and dialogue.
+watch: varp 314
 
-step: Talk to Denulth in his tent at the Imperial Guard camp in Burthorpe.
+step: Talk to Denulth in his tent at the Imperial Guard camp in Burthorpe. Ask if he has a quest and agree to find another way up Death Plateau.
 at: 2898,3528,0
+npc: Denulth
+pick: 1,1,1
 line: i can start this quest by speaking to denulth
 stage: 0
 ---
-step: Find the guard who lost the combination at the Toad and Chicken inn; buy him a drink and gamble with him until he gives you an IOU.
+step: Talk to Eohric at the Toad and Chicken inn in Burthorpe about the guard who was on duty. He says Harold is staying there. Talk to Harold; he refuses to talk. Return to Eohric and he says to buy Harold an Asgarnian Ale and that he likes to gamble. Give Harold the Asgarnian Ale, then gamble with him until he runs out of money and gives you an IOU.
+npc: Eohric
+items: Asgarnian Ale
 line: the equipment room guard is staying at the local inn
 stage: 1
 ---
-step: Read the IOU for the combination, place the five stone balls in the right places on the stone mechanism, and unlock the equipment room door.
+step: Read the IOU to find that it is written on the back of the combination and get the combination. Pick up the five coloured stone balls (red, blue, yellow, purple and green) on the ground beside the stone mechanism, read the combination for the order, then place the balls on the stone mechanism in the right places to unlock the equipment room door.
 at: 2894,3562,0
-items: Iou, Stone ball
+items: Iou, Combination, Stone ball
 line: it turned out the iou was written on the back of the
 ---
-step: Talk to Saba in Burthorpe and find the sherpa Tenzing's house.
+step: Talk to Saba in his cave in Burthorpe about another way up Death Plateau. He says a sherpa lives nearby.
+npc: Saba
+---
+step: Find Tenzing's house west of Burthorpe and talk to him. He gives you his climbing boots and asks for ten loaves of bread, ten cooked trout and the spiked boots.
+npc: Tenzing
+items: Climbing boots
 line: says that there is a sherpa living nearby
 ---
-step: Get Denulth's certificate for Dunstan's son, then take it with an iron bar and the climbing boots from Tenzing to Dunstan to get the spiked boots.
+step: Talk to Dunstan in Burthorpe; he agrees to add spikes to the climbing boots if Denulth signs his son up for the Imperial Guard. Talk to Denulth for the certificate, then bring the certificate, an iron bar and the climbing boots back to Dunstan for the spiked boots.
+npc: Dunstan
 items: Certificate, Iron bar, Climbing boots, Spiked boots
-line: dunstan will help me if i get his son signed up for the
----
-step: Give Tenzing ten loaves of bread, ten cooked trout and the spiked boots to get his map of the secret way.
-items: Bread, Trout, Spiked boots, Secret way map
 line: tenzing will show me a secret way up death plateau
 ---
-step: Walk the secret way down from Death Plateau to check that it is safe for the Imperial Guard.
+step: Give Tenzing the ten loaves of bread, ten cooked trout and the spiked boots to get his map of the secret way. Then leave his hut by the back door, hop over the stile and follow the secret way until you can see Death Plateau to confirm that the trolls have not found the path. Finally, return to Denulth and give him the secret way map and the combination to finish the quest.
+at: 2866,3609,0
+npc: Tenzing
+items: Bread, Trout, Spiked boots, Secret way map, Combination
 line: i need to check that the secret way is safe for the imperial
----
-step: Return to Denulth with the secret way map and the combination to finish the quest.
-at: 2898,3528,0
-line: i should go and tell denulth i've completed my mission
+stage: 80

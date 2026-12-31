@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Random events - 9Lite Wiki</title>
+  <meta name="description" content="Random events in 2009Scape: the anti-macro timer, spawn rules, all 22 event types, skill-based selection, 180-second timer, ignoring an event and rewards.">
+  <meta name="wiki-category" content="Guide">
+  <meta name="wiki-modified" content="2026-12-30">
+  <meta name="wiki-verified" content="2026-12-30">
+  <link rel="canonical" href="https://sk-crow.github.io/9Lite/random-events.html">
+  <meta name="theme-color" content="#c0a886">
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+  <link rel="stylesheet" href="styles.css?v=20261220a">
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to content</a>
+
+  <div data-shell="sprite"></div>
+  <div data-shell="mobile-bar"></div>
+  <div class="sidebar-scrim" id="sidebar-scrim" data-close-sidebar></div>
+
+  <div class="site-frame">
+    <div data-shell="sidebar"></div>
+    <div class="wiki-column">
+      <div data-shell="topbar"></div>
+
+      <main class="page-card article-page" id="main-content">
+<nav class="breadcrumb" aria-label="Breadcrumb">
+  <a href="index.html">Main Page</a>
+  <span class="sep" aria-hidden="true">/</span>
+  <a href="activities.html">Activities</a>
+  <span class="sep" aria-hidden="true">/</span>
+  <span aria-current="page">Random events</span>
+</nav>
+<article class="wiki-article">
+<header class="article-header">
+  <p class="article-kicker">9Lite Wiki guide</p>
+  <h1>Random events</h1>
+  <p class="article-meta">Last modified <time datetime="2026-12-30">30 December 2026</time> &bull; Based on the 2009Scape server and 9Lite client source code</p>
+</header>
+
+<aside class="article-side" aria-label="Random events quick facts">
+  <section class="quick-facts" aria-labelledby="facts-heading">
+    <h2 id="facts-heading">Quick facts</h2>
+    <dl>
+      <div><dt>Server folder</dt><dd><code>content/global/ame/</code></dd></div>
+      <div><dt>Event types</dt><dd>22 in the enum (21 active by default)</dd></div>
+      <div><dt>Timer between events</dt><dd>3,000 to 9,000 ticks</dd></div>
+      <div><dt>Event timer</dt><dd>180 seconds (300 ticks)</dd></div>
+      <div><dt>Skill-based chance</dt><dd>35% when the last trained skill matches</dd></div>
+      <div><dt>Admin command</dt><dd><code>::revent</code></dd></div>
+      <div><dt>Default candlelight event</dt><dd>Off (<code>INAUTHENTIC_CANDLELIGHT_RANDOM = false</code>)</dd></div>
+    </dl>
+  </section>
+</aside>
+
+<div class="article-intro">
+  <p class="article-lead">Random events are short encounters that appear while a player is skilling or training. The server calls them anti-macro events or AME. The <code>AntiMacro</code> timer picks an event, spawns an event NPC near the player, and gives the player 180 seconds to talk to it. If the player ignores it, the NPC can attack, or the player's items are noted and the player is teleported away.</p>
+  <p class="article-note">Every rule on this page comes from the 2009Scape server source in <code>core/game/system/timer/impl/AntiMacro.kt</code>, <code>content/global/ame/</code> and <code>content/global/ame/events/</code>. 9Lite is the game client; 2009Scape is the server project.</p>
+</div>
+
+<nav class="toc" aria-labelledby="toc-heading">
+  <h2 id="toc-heading">Contents</h2>
+  <ul>
+    <li><a href="#how-it-works">How random events work</a></li>
+    <li><a href="#selection">Event selection</a></li>
+    <li><a href="#timer">The 180-second timer</a></li>
+    <li><a href="#events">Event list</a></li>
+    <li><a href="#skill-events">Skill-based events</a></li>
+    <li><a href="#rewards">Rewards and ignoring an event</a></li>
+    <li><a href="#related">Related pages</a></li>
+    <li><a href="#source-notes">Source notes</a></li>
+  </ul>
+</nav>
+
+<section class="article-section" id="how-it-works" aria-labelledby="how-it-works-heading">
+  <h2 id="how-it-works-heading">How random events work</h2>
+  <p><code>AntiMacro.kt</code> is a persistent player timer named <code>antimacro</code>. When it runs, it sets the next execution time, checks whether an event can spawn, picks an event from the pool, and creates the event NPC near the player. The event NPC is a subclass of <code>RandomEventNPC</code> in <code>RandomEventNPC.kt</code>. It is marked with the attribute <code>spawned-by-ame</code>, follows the player and exists only for that player.</p>
+  <p>The next timer delay is <code>RandomFunction.random(3000, 9001)</code>. The range is 3,000 to 9,000 ticks. At normal speed one tick is 0.6 seconds, so the next event is scheduled 30 to 90 minutes later. The timer does not run for artificial players. On registration, administrators have their timer paused.</p>
+  <p>An event cannot spawn when the player is in a zone with the <code>RANDOM_EVENTS</code> restriction, when the player already has an active event NPC, or when the timer is paused. Many activities and dangerous areas add that restriction, including the Corporeal Beast cave, the Tormented demon area, the Fight Caves and the Cyclopes room.</p>
+  <p>Staff can force an event with <code>::revent [-p] &lt;player name&gt; [-e &lt;event name&gt;]</code>. Running <code>::revent</code> with no arguments lists the lowercase event names.</p>
+</section>
+
+<section class="article-section" id="selection" aria-labelledby="selection-heading">
+  <h2 id="selection-heading">Event selection</h2>
+  <p><code>rollEventPool</code> first looks up the player's last trained skill in <code>RandomEvents.skillMap</code> and gets one non-skill event from <code>RandomEvents.nonSkillList</code>. It then rolls <code>RandomFunction.random(100)</code>:</p>
+  <ul>
+    <li>If the roll is 65 or higher, the last trained skill has at least one matching event, and the player gained XP in the last 250 ticks, the server picks the skill-based event.</li>
+    <li>In every other case, the server picks a non-skill event.</li>
+  </ul>
+  <p>The roll range is 0 to 99, so the skill-based branch has 35 chances in 100. The event pool is built once when the enum is loaded. <code>CANDLELIGHT</code> is left out of the pool unless <code>ServerConstants.INAUTHENTIC_CANDLELIGHT_RANDOM</code> is true; it is false by default.</p>
+</section>
+
+<section class="article-section" id="timer" aria-labelledby="timer-heading">
+  <h2 id="timer-heading">The 180-second timer</h2>
+  <p>Each event NPC starts with <code>ticksLeft = secondsToTicks(180)</code>, or 300 ticks. While the event is active, the timer counts down one tick each game tick unless the player attribute <code>random:pause</code> is set. Some event dialogues set that attribute while the player is interacting with the NPC. The NPC ends on its own if the player becomes inactive, moves more than 10 tiles away, or starts another event.</p>
+  <p>Some event NPCs say a line every 20 ticks or in the last two ticks of the timer. The Drunken Dwarf also plays a dwarf whistle sound on those lines. If an event kidnaps the player, the server stores the original location in <code>/save:original-loc</code> and returns the player there when the event ends.</p>
+  <p>When the timer runs out, the event's <code>onTimeUp</code> method runs. Many peaceful event NPCs call <code>noteAndTeleport</code>: every unnoted item in the backpack is turned into its noted form, and the player is teleported to either 3197, 3223 or 3212, 9620 with smoke graphic 86. Other events, such as the hostile events, attack instead.</p>
+</section>
+
+<section class="article-section" id="events" aria-labelledby="events-heading">
+  <h2 id="events-heading">Event list</h2>
+  <p>The <code>RandomEvents</code> enum has 22 entries. The table gives the NPC name and how each event works in source. Candlelight is present in the enum but off by default.</p>
+  <div class="table-scroll">
+    <table class="wiki-table">
+      <caption>Random events in <code>content/global/ame/RandomEvents.kt</code>.</caption>
+      <thead>
+        <tr>
+          <th scope="col">Event</th>
+          <th scope="col">NPC</th>
+          <th scope="col">How it works</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td>Sandwich Lady</td><td>Sandwich Lady (3117)</td><td>Asks the player to choose a named food item from her interface. The food list includes baguette, triangle sandwich, square sandwich, roll, meat pie, kebab and chocolate bar.</td></tr>
+        <tr><td>Genie</td><td>Genie (409)</td><td>Appears, speaks to the player and offers a dialogue. If ignored, notes items and teleports the player.</td></tr>
+        <tr><td>Candlelight</td><td>Pious Pete (3206)</td><td>Kidnaps the player to the candlelight cave (1972, 5002) and starts the candle lighting interface and dialogue. Off by default.</td></tr>
+        <tr><td>Certer</td><td>Giles (2538)</td><td>Opens an item identification interface. A correct answer gives a roll from the Certer loot table.</td></tr>
+        <tr><td>Maze</td><td>Mysterious Old Man (410)</td><td>Kidnaps the player into a maze event.</td></tr>
+        <tr><td>Mime</td><td>Mysterious Old Man (410)</td><td>Kidnaps the player to the mime theatre at 2008, 4764 and says "Aha, you are required [name]!".</td></tr>
+        <tr><td>Drill Demon</td><td>Sergeant Damien (2790)</td><td>Kidnaps the player to 3163, 4819 and starts the drill dialogue. Says "Drop and give me 20!".</td></tr>
+        <tr><td>Evil Chicken</td><td>Evil Chicken (2463 to 2468)</td><td>Hostile event. Its combat level is picked from the player's combat bracket, and it gives reduced XP.</td></tr>
+        <tr><td>Strange Plant</td><td>Strange Plant (407)</td><td>Grows and changes form during the event. The player must deal with it before the timer ends.</td></tr>
+        <tr><td>Swarm</td><td>Swarm (411)</td><td>Hostile or disruptive event NPC that follows the player.</td></tr>
+        <tr><td>Evil Bob</td><td>Evil Bob (2478)</td><td>Kidnaps the player with the line "meow" and starts the Evil Bob servant event.</td></tr>
+        <tr><td>Drunken Dwarf</td><td>Drunken Dwarf (956)</td><td>Follows the player and asks for attention. If ignored, starts attacking in the last 10 ticks.</td></tr>
+        <tr><td>Rick Turpentine</td><td>Rick Turpentine (2476)</td><td>Greets the player. Talking pauses his attack; the reward uses the Certer loot table.</td></tr>
+        <tr><td>Surprise Exam</td><td>Mysterious Old Man (410)</td><td>Uses the <code>sexam</code> type and opens the surprise exam event.</td></tr>
+        <tr><td>Freaky Forester</td><td>Freaky Forester (2458)</td><td>Woodcutting event. Kidnaps the player and asks for a pheasant with a specific number of tails.</td></tr>
+        <tr><td>Pillory</td><td>Pillory Guard (2791)</td><td>Thieving event. Says "[name], you're under arrest!" and kidnaps the player to a pillory location for a puzzle.</td></tr>
+        <tr><td>Tree Spirit</td><td>Tree Spirit (438 to 443)</td><td>Hostile Woodcutting event that attacks the player.</td></tr>
+        <tr><td>Quiz Master</td><td>Quiz Master (2477)</td><td>Opens the Quiz Master event dialogue.</td></tr>
+        <tr><td>River Troll</td><td>River Troll (391 to 396)</td><td>Hostile Fishing event that attacks the player.</td></tr>
+        <tr><td>Rock Golem</td><td>Rock Golem (413)</td><td>Hostile Mining event that attacks the player.</td></tr>
+        <tr><td>Shade</td><td>Shade (425 to 431)</td><td>Hostile Prayer event that attacks the player.</td></tr>
+        <tr><td>Zombie</td><td>Zombie (419 to 424)</td><td>Hostile Prayer event that attacks the player.</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>The hostile events in <code>HostileRandomEventBehavior.kt</code> give 1/16 of the normal XP multiplier when their NPC was spawned by AME. A player cannot attack another player's event NPC: the server replies "It isn't interested in fighting you.".</p>
+</section>
+
+<section class="article-section" id="skill-events" aria-labelledby="skill-events-heading">
+  <h2 id="skill-events-heading">Skill-based events</h2>
+  <p>Only events with a non-empty <code>skillIds</code> array are in the skill map. The table lists those mappings exactly as they appear in <code>RandomEvents.kt</code>.</p>
+  <div class="table-scroll">
+    <table class="wiki-table">
+      <thead>
+        <tr><th scope="col">Skill</th><th scope="col">Events</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>Prayer</td><td>Candlelight (off by default), Shade, Zombie</td></tr>
+        <tr><td>Woodcutting</td><td>Freaky Forester, Tree Spirit</td></tr>
+        <tr><td>Fishing</td><td>Evil Bob, River Troll</td></tr>
+        <tr><td>Magic</td><td>Evil Bob</td></tr>
+        <tr><td>Thieving</td><td>Pillory</td></tr>
+        <tr><td>Mining</td><td>Rock Golem</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>All other events are in the non-skill list. When a skill has more than one event in the list, the server picks one at random.</p>
+</section>
+
+<section class="article-section" id="rewards" aria-labelledby="rewards-heading">
+  <h2 id="rewards-heading">Rewards and ignoring an event</h2>
+  <p>The Certer and Rick Turpentine events share a loot table. It gives uncut sapphire, kebab, uncut emerald, spinach roll, 80 to 640 coins, uncut ruby, cosmic talisman, uncut diamond, tooth half of a key and loop half of a key, each with its own weight. Other events give their own dialogue rewards, such as the Genie's lamp, or unlock emotes (the Mime unlocks glass box, climb rope, lean and glass wall; the zombie events unlock zombie walk, zombie dance and zombie hand).</p>
+  <p>If the player ignores a peaceful event for the full 180 seconds, <code>noteAndTeleport</code> notes every unnoted item in the backpack and teleports the player to one of two fixed locations. Hostile events and the Drunken Dwarf can attack the player instead. The server also posts a Discord player alert with the text <code>Ignored Random</code> when this happens.</p>
+</section>
+
+<section class="article-section" id="related" aria-labelledby="related-heading">
+  <h2 id="related-heading">Related pages</h2>
+  <ul>
+    <li><a href="activities.html">Activities</a></li>
+    <li><a href="minigames.html">Minigames</a></li>
+    <li><a href="woodcutting.html">Woodcutting</a></li>
+    <li><a href="fishing.html">Fishing</a></li>
+    <li><a href="mining.html">Mining</a></li>
+    <li><a href="thieving.html">Thieving</a></li>
+    <li><a href="prayer.html">Prayer</a></li>
+  </ul>
+</section>
+
+<section class="article-section" id="source-notes" aria-labelledby="source-notes-heading">
+  <h2 id="source-notes-heading">Source notes</h2>
+  <ul>
+    <li><code>2009scape-master/Server/src/main/core/game/system/timer/impl/AntiMacro.kt</code> &mdash; timer range, spawn checks, selection roll, admin command and pause controls.</li>
+    <li><code>2009scape-master/Server/src/main/content/global/ame/RandomEvents.kt</code> &mdash; event enum, skill map, non-skill list, Certer loot table and Candlelight flag.</li>
+    <li><code>2009scape-master/Server/src/main/content/global/ame/RandomEventNPC.kt</code> &mdash; 180-second timer, follow behaviour, note and teleport, attack rules.</li>
+    <li><code>2009scape-master/Server/src/main/content/global/ame/KidnapHelper.kt</code> &mdash; kidnap and return behaviour.</li>
+    <li><code>2009scape-master/Server/src/main/content/global/ame/events/</code> &mdash; one folder per event with its NPC, dialogue and interface classes.</li>
+    <li><code>2009scape-master/Server/src/main/content/global/ame/events/HostileRandomEventBehavior.kt</code> &mdash; hostile event NPC IDs and 1/16 XP multiplier.</li>
+  </ul>
+  <p>9Lite is the game client. 2009Scape is the server project.</p>
+</section>
+</article>
+        <div data-shell="footer"></div>
+      </main>
+    </div>
+  </div>
+
+  <div data-shell="dialogs"></div>
+
+  <script src="assets/shell.js?v=20261220a"></script>
+  <script src="assets/articles.js?v=20261220a"></script>
+  <script src="assets/search-index.js?v=20261220a"></script>
+  <script src="assets/page-meta.js?v=20261220a"></script>
+  <script src="script.js?v=20261220a"></script>
+</body>
+</html>

@@ -1,31 +1,39 @@
 # Sheep Herder
-# The server sends three values for this quest - 0 not started, 1 in progress, and the complete value - never the step it is on. So the guide can move from step 1 to step 2 once the quest starts, and to the end when it is complete, and no further.
+# Varp 60 is the quest's own config (SheepHerder.java: super(..., 60, 0, 1, 3)):
+# 0 not started, 1 in progress, 3 done. The sheep killed are saved as attributes.
 start: 2616,3302,0
 requirements: 100 coins for the protective clothing.
+requirement: 100 Coins for the protective clothing
+required-item: 100 Coins
+required-item: Sheep feed
+reward: 4 Quest Points
+reward: 3,100 Coins
+watch: varp 60
 
-step: Talk to Councillor Halgrive near the East Ardougne zoo.
+step: Talk to Councillor Halgrive near the East Ardougne zoo. He gives you poisoned sheep feed.
 at: 2616,3302,0
+npc: Councillor Halgrive
 items: Sheep feed
 line: I can start this quest by speaking to
 stage: 0
 ---
-step: Buy the protective clothing from Doctor Orbon in the chapel just north of the zoo.
+step: Buy the protective clothing from Doctor Orbon in the chapel just north of the zoo for 100 coins, put on the plague jacket and trousers, then take the cattle prod from the ground near the sheep enclosure north of Ardougne.
 at: 2614,3306,0
-items: Coins
-line: I bought some protective clothing from Dr. Orbon
+items: Coins, Plague jacket, Plague trousers, Cattleprod
+count: 1 Cattleprod
+line: Councillor Halgrive said I should speak to Doctor Orbon
 stage: 1
 ---
-step: Put on the plague jacket and trousers, then take a cattle prod from the sheep enclosure north of Ardougne.
-items: Plague jacket, Plague trousers, Cattleprod
----
-step: Prod the red, green, blue and yellow plague sheep into the enclosure and close the gate.
+step: Equip the cattle prod and herd the red, green, blue and yellow plague sheep into the enclosure, then close the gate.
 items: Cattleprod
 ---
-step: Use the sheep feed on the sheep in the enclosure to poison them.
+step: Use the sheep feed on each sheep in the enclosure to poison it.
 items: Sheep feed
 ---
-step: Incinerate the four sheep's remains in the incinerator beside the enclosure.
+step: Pick up each sheep's bones and use them on the incinerator beside the enclosure to burn them.
 ---
 step: Return to Councillor Halgrive for the reward.
 at: 2616,3302,0
+npc: Councillor Halgrive
 line: to collect the reward
+stage: 3

@@ -1,7 +1,27 @@
 # Heroes' Quest
-# Varp 188 is the quest's progress config: 0 not started, 1 in progress, 15 complete.
+# Varp 188 is the quest's progress config: 0 not started, 1 in progress, 15 complete
+# (HeroesQuest.kt: super(..., 188, 0, 1, 15)). The server keeps stages 2 to 6 to
+# itself, so the journal lines name the middle steps.
 start: 2903,3511,0
 requirements: 55 Quest Points, Shield of Arrav, Lost City, Merlin's Crystal, Dragon Slayer, 25 Herblore, 50 Mining, 53 Fishing, 53 Cooking.
+requirement: 55 Quest Points and completion of Shield of Arrav, Lost City, Merlin's Crystal and Dragon Slayer; level 25 Herblore, level 50 Mining, level 53 Fishing and level 53 Cooking.
+required-item: Ice gloves
+required-item: Clean harralander
+required-item: Fishing rod
+required-item: Vial of water
+required-item: Fishing bait
+required-item: Black full helm
+required-item: Black platebody
+required-item: Black platelegs
+required-item: Fire feather
+required-item: Lava eel
+required-item: Thieves' armband
+recommended: A partner in the other gang to help with the treasure room.
+enemy: Grip
+reward: 1 Quest Point
+reward: Access to the Heroes' Guild
+reward: 29,232 XP spread over twelve skills
+watch: varp 188
 
 step: Talk to Achietties at the Heroes' Guild north of Taverley and apply to join.
 at: 2903,3511,0
@@ -9,29 +29,31 @@ npc: Achietties
 line: I can start this quest by speaking to Achietties
 stage: 0
 ---
-step: Get an Entranan firebird feather on Entrana: wear ice gloves and take it from the firebird.
+step: Get an Entranan firebird feather on Entrana: kill an Entrana firebird and take its feather from the ground while wearing ice gloves.
 items: Ice gloves
-line: I should check on Entrana
+count: 1 Fire feather
 stage: 1
 ---
-step: Ask Gerrant in Port Sarim about lava eels; mix his blamish snail slime with harralander and water for blamish oil, use it on a fishing rod, catch a raw lava eel with bait in Taverley Dungeon or the Wilderness lava maze, and cook it.
+step: Ask Gerrant in Port Sarim about lava eels; bring a fishing rod and a vial of water, mix clean harralander with the water and add Gerrant's blamish snail slime for blamish oil, use it on the fishing rod, catch a raw lava eel with bait at the lava eel spots in Taverley Dungeon, and cook it.
 npc: Gerrant
-items: Oily fishing rod, Fishing bait
-line: A cooked lava eel - I should speak to a Fishing Expert
+items: Fishing rod, Vial of water, Clean harralander, Fishing bait, Oily fishing rod
+count: 1 Lava eel
 ---
-step: Get the Master Thieves' Armband. Phoenix Gang: talk to Straven in Varrock, ask Alfonse the waiter in Brimhaven about gherkins, then speak to Charlie the cook round the back. Black Arm Gang: talk to Katrine in Varrock, say 'four leaved clover' to Trobert in Brimhaven, take Hartigen's ID papers, and wear a black full helm, black platebody and black platelegs to pass Garv.
-line: He told me I can get one by stealing Pete's Candlestick
+step: Get the Master Thieves' Armband. Phoenix Gang: talk to Straven in Varrock, ask Alfonse the waiter in Brimhaven about gherkins, then speak to Charlie the cook round the back. Black Arm Gang: talk to Katrine in Varrock, say 'four leaved clover' to Grubor at the Brimhaven hideout door, talk to Trobert inside for Hartigen's ID papers, and wear a black full helm, black platebody and black platelegs to pass Garv.
 ---
 step: Enter Scarface Pete's hideout and work with a player in the other gang: one kills Grip for his key ring, then open the treasure room door with it and search the chest for two candlesticks.
 items: Grips' key ring
-line: Maybe another player can help to get through this door
+count: 2 Pete's candlestick
+line: another player
 ---
 step: Give your candlestick to your gang leader (Straven or Katrine) for the Master Thieves' Armband.
-items: Pete's candlestick
-line: I gave Straven Scarface Pete's candlestick
+items: Pete's candlestick, Thieves' armband
+count: 1 Thieves' armband
+line: Scarface Pete's candlestick, and in reward
 ---
 step: Give Achietties the firebird feather, cooked lava eel and Master Thieves' Armband.
 at: 2903,3511,0
 npc: Achietties
 items: Fire feather, Lava eel, Thieves' armband
 line: Now that I have all the required items
+stage: 15

@@ -1,30 +1,46 @@
 # Roving Elves
-# The server sends three values for this quest - 0 not started, 1 in progress, and the complete value - never the step it is on. So the guide can move from step 1 to step 2 once the quest starts, and to the end when it is complete, and no further.
+# Varp 402 is the quest's own config (RovingElves.java: super(..., 402, 0, 1, 6)):
+# 0 not started, 1 in progress, 6 done. The server keeps finer stages (10, 15, 20) to itself.
 start: 2290,3143,0
 requirements: Waterfall Quest complete. Be able to kill a level 84 moss giant unarmed.
+requirement: Waterfall Quest completed
+requirement: Ability to kill a level 84 moss giant unarmed
+required-item: Spade
+enemy: Moss giant guardian (level 84)
+reward: 1 Quest Point
+reward: 10,000 Strength XP
+reward: Crystal bow or crystal shield
+watch: varp 402
 
 step: Talk to Islwyn in Isafdar.
 at: 2290,3143,0
+npc: Islwyn
 line: I can start this quest by talking to
 stage: 0
 ---
 step: Talk to Eluned nearby about elven consecration.
 at: 2291,3145,0
+npc: Eluned
 line: I should talk with Eluned
 stage: 1
 ---
-step: Take the old consecration seed from the guardian spirit in Glarial's tomb. Kill the moss giant unarmed if it blocks you.
+step: Enter Glarial's tomb and defeat the level 84 moss giant guardian unarmed. Pick up the old consecration seed it drops.
 items: Consecration seed
+count: 1 Consecration seed
 line: Eluned told me that I must acquire the
 ---
 step: Return to Eluned and have her enchant the seed.
-line: and have her enchant it for me
+at: 2291,3145,0
+npc: Eluned
+line: I have the consecration seed
 ---
 step: Go to the treasure room under the waterfall and plant the charged seed near the chalice.
 items: Consecration seed, Spade
 line: I need to head to the treasure room under the
 at: 2603,9911,0
 ---
-step: Talk to Eluned again to finish.
+step: Talk to Islwyn again to finish and choose a crystal bow or a crystal shield.
 line: I should go speak to
-at: 2291,3145,0
+at: 2290,3143,0
+npc: Islwyn
+stage: 6

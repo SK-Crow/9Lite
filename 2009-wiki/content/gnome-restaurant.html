@@ -1,0 +1,318 @@
+<!--meta
+title: Gnome Restaurant - 9Lite Wiki
+description: Gnome Restaurant in 2009Scape: the gnome cooking tutorial, batta, gnomebowl, crunchy and cocktail recipes, delivery jobs, customer list, tips, food delivery tokens and charges.
+category: Minigame
+tab:
+modified: 2026-12-30
+-->
+<nav class="breadcrumb" aria-label="Breadcrumb">
+  <a href="index.html">Main Page</a>
+  <span class="sep" aria-hidden="true">/</span>
+  <a href="minigames.html">Minigames</a>
+  <span class="sep" aria-hidden="true">/</span>
+  <span aria-current="page">Gnome Restaurant</span>
+</nav>
+<article class="wiki-article">
+<header class="article-header">
+  <p class="article-kicker">9Lite Wiki activity guide</p>
+  <h1>Gnome Restaurant</h1>
+  <p class="article-meta">Last modified <time datetime="2026-12-30">30 December 2026</time> &bull; Based on the 2009Scape server and 9Lite client source code</p>
+</header>
+
+<aside class="article-side" aria-label="Gnome Restaurant quick facts">
+  <section class="quick-facts" aria-labelledby="facts-heading">
+    <h2 id="facts-heading">Quick facts</h2>
+    <dl>
+      <div><dt>Type</dt><dd>Activity and delivery job system</dd></div>
+      <div><dt>Location</dt><dd>Grand Tree, Tree Gnome Stronghold</dd></div>
+      <div><dt>Tutorial start</dt><dd>Gianne jnr. (NPC 4572)</dd></div>
+      <div><dt>Job giver</dt><dd>Aluft Gianne snr. (NPC 850)</dd></div>
+      <div><dt>Customers</dt><dd>8 easy and 7 hard</dd></div>
+      <div><dt>Job time limit</dt><dd>6 minutes easy, 11 minutes hard</dd></div>
+      <div><dt>Rewards</dt><dd>Coin tips, a reward token at 12 points, then food delivery charges</dd></div>
+      <div><dt>Server folder</dt><dd><code>content/minigame/gnomecooking/</code></dd></div>
+    </dl>
+    <p><a href="minigames.html">All minigames</a> &bull; <a href="cooking.html">Cooking</a></p>
+  </section>
+</aside>
+
+<div class="article-intro">
+  <p class="article-lead">Gnome Restaurant is the gnome cooking and food delivery activity in the Grand Tree. Talk to Gianne jnr. and Aluft Gianne snr. to learn three gnome dishes. Then take delivery jobs from Aluft, cook the dish a customer wants, deliver it before the timer ends, and earn coin tips and points toward food delivery.</p>
+  <p class="article-note">Every rule on this page comes from the 2009Scape server source in <code>content/minigame/gnomecooking/</code> and the Grand Tree dialogue files. The activity is separate from the generic Jobs activity in <code>content/global/activity/jobs/</code>.</p>
+</div>
+
+<nav class="toc" aria-labelledby="toc-heading">
+  <h2 id="toc-heading">Contents</h2>
+  <ul>
+    <li><a href="#overview">Overview</a></li>
+    <li><a href="#location">Location and start</a></li>
+    <li><a href="#tutorial">The gnome cooking tutorial</a></li>
+    <li><a href="#cooking">Cooking gnome food</a></li>
+    <li><a href="#battas">Battas</a></li>
+    <li><a href="#gnomebowls">Gnomebowls</a></li>
+    <li><a href="#crunchies">Crunchies</a></li>
+    <li><a href="#cocktails">Cocktails</a></li>
+    <li><a href="#jobs">Delivery jobs</a></li>
+    <li><a href="#tips">Tips and points</a></li>
+    <li><a href="#tokens">Food delivery tokens</a></li>
+    <li><a href="#source-notes">Source notes</a></li>
+  </ul>
+</nav>
+
+<section class="article-section" id="overview" aria-labelledby="overview-heading">
+  <h2 id="overview-heading">Overview</h2>
+  <p>Gnome cooking uses four food families: battas, gnomebowls, crunchies and cocktails. Each family has its own tools and its own preparation steps. The server code for all of them is in <code>content/minigame/gnomecooking/</code>, split into <code>battas/</code>, <code>bowls/</code>, <code>crunchies/</code> and <code>cocktails/</code>.</p>
+  <p>The activity has two parts. The first is a short tutorial from Gianne jnr., Aluft Gianne snr. and Blurberry. The second is a repeatable delivery job system run by Aluft. You must complete the tutorial before Aluft offers jobs. The tutorial dialogue has no skill requirement, but each recipe still checks its Cooking level.</p>
+  <p>Gnome food is cooked on the two range object IDs that the gnome cooking handlers accept: <code>17131</code> and <code>2728</code>. The cooking pulses play animation 883 and have no burn roll.</p>
+</section>
+
+<section class="article-section" id="location" aria-labelledby="location-heading">
+  <h2 id="location-heading">Location and start</h2>
+  <p>All tutorial NPCs and job NPCs are inside the <a href="the-grand-tree.html">Grand Tree</a> in the Tree Gnome Stronghold. The key spawns in <code>npc_spawns.json</code> are:</p>
+  <div class="table-scroll">
+    <table class="wiki-table compact-table">
+      <thead><tr><th scope="col">NPC</th><th scope="col" class="num">NPC ID</th><th scope="col">Spawn tile (x, y, plane)</th><th scope="col">Role</th></tr></thead>
+      <tbody>
+        <tr><td>Gianne jnr.</td><td class="num">4572</td><td>2448, 3510, 1</td><td>Sends you to Aluft Gianne snr. to start the tutorial.</td></tr>
+        <tr><td>Aluft Gianne snr.</td><td class="num">850</td><td>2439, 3502, 1</td><td>Runs the tutorial and gives delivery jobs.</td></tr>
+        <tr><td>Blurberry</td><td class="num">848</td><td>2480, 3489, 1</td><td>Runs the cocktail part of the tutorial.</td></tr>
+        <tr><td>Gnome Waiter</td><td class="num">851</td><td>2449, 3503, 1</td><td>Runs Gianne&rsquo;s Restaurant shop.</td></tr>
+        <tr><td>Barman</td><td class="num">849</td><td>2482, 3487, 1</td><td>Runs Blurberry Bar and sells cocktail ingredients.</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>Talk to Gianne jnr. first and choose the option &ldquo;Hey can I get a job here?&rdquo;. He tells you to speak to his father and sets your tutorial stage to 0. Talk to Aluft Gianne snr. to begin. When the tutorial is complete, talk to Aluft again to choose &ldquo;I&rsquo;d like to take on a hard job.&rdquo; or &ldquo;I&rsquo;d like an easy job please.&rdquo;.</p>
+  <p>For supplies, the barman sells lemons, oranges and cocktail shakers for 20 coins each. Gianne&rsquo;s Restaurant sells premade battas, gnomebowls and crunchies. Blurberry Bar sells premade cocktails. The <a href="cooking.html">Cooking</a> page lists the shops that sell the raw ingredients and tools.</p>
+</section>
+
+<section class="article-section" id="tutorial" aria-labelledby="tutorial-heading">
+  <h2 id="tutorial-heading">The gnome cooking tutorial</h2>
+  <p>The tutorial is a chain of three dishes. Each handing-over step removes the finished dish from your inventory. If you do not have enough inventory space for the next set of ingredients, the NPC does not give them and you must make room.</p>
+  <ol>
+    <li><strong>Start with Gianne jnr.</strong> Ask for a job at the Grand Tree (2448, 3510, plane 1). He says he will speak to his father and sets the tutorial stage to 0.</li>
+    <li><strong>Make a toad batta for Aluft.</strong> Aluft says no one outside the gnomes knows how to cook gnome food. He gives you a batta tin (2164), Gianne dough (2171), equa leaves (2128), gnome spice (2169), cheese (1985) and toad&rsquo;s legs (2152). Make a <a href="#battas">toad batta</a> and bring it back. He takes it and asks for toad crunchies next.</li>
+    <li><strong>Make toad crunchies.</strong> Aluft gives you a crunchy tray (2165), equa leaves, Gianne dough and two toad&rsquo;s legs. You still need the gnome spice from the first set; the batta preparation check does not remove it. Make <a href="#crunchies">toad crunchies</a> and hand them over. Aluft then sends you to Blurberry at the bar.</li>
+    <li><strong>Make a fruit blast for Blurberry.</strong> Blurberry says Aluft told him you were coming. He gives you a knife (946), a cocktail shaker (2025), a cocktail glass (2026), a pineapple (2114), two lemons (2102) and an orange (2108). Make a <a href="#cocktails">fruit blast</a> and hand it over.</li>
+    <li><strong>Finish the tutorial.</strong> Blurberry says you are ready for the job and tells you to go back to Aluft. He marks the tutorial complete. Aluft now offers the easy and hard job options.</li>
+  </ol>
+  <p>The tutorial uses a crafted Fruit blast (item 9514), which is the item produced by pouring a mixed fruit blast. The Blurberry dialogue checks specifically for item 9514.</p>
+</section>
+
+<section class="article-section" id="cooking" aria-labelledby="cooking-heading">
+  <h2 id="cooking-heading">Cooking gnome food</h2>
+  <p>Every gnome recipe uses Gianne dough (2171) and a family tool. Use the tool on the dough, or the dough on the tool, to make the raw base:</p>
+  <div class="table-scroll">
+    <table class="wiki-table compact-table">
+      <thead><tr><th scope="col">Tool</th><th scope="col" class="num">Item ID</th><th scope="col">Raw base</th><th scope="col" class="num">Base ID</th></tr></thead>
+      <tbody>
+        <tr><td>Batta tin</td><td class="num">2164</td><td>Raw batta</td><td class="num">2250</td></tr>
+        <tr><td>Crunchy tray</td><td class="num">2165</td><td>Raw crunchies</td><td class="num">2202</td></tr>
+        <tr><td>Gnomebowl mould</td><td class="num">2166</td><td>Raw gnomebowl</td><td class="num">2178</td></tr>
+        <tr><td>Cocktail shaker</td><td class="num">2025</td><td>Mixed drink through interface 436</td><td class="num">&mdash;</td></tr>
+        <tr><td>Cocktail glass</td><td class="num">2026</td><td>Used to pour a mixed drink</td><td class="num">&mdash;</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>Gianne dough is not used for cocktails. Gnome spice (2169) and equa leaves (2128) appear in many recipes. The preparation interfaces check for gnome spice where the notes below say so, but the code does not remove the spice during those checks.</p>
+</section>
+
+<section class="article-section" id="battas" aria-labelledby="battas-heading">
+  <h2 id="battas-heading">Battas</h2>
+  <p>Use Gianne dough on a batta tin to make a raw batta (2250). Cook it on a gnome range for 40 Cooking XP to get a half-baked batta (2249). Choose Prepare on the half-baked batta to open interface 434. Choose one of the five battas. The interface checks your Cooking level, the ingredients and, for toad and worm batta, that you carry gnome spice. It removes the ingredients and the half-baked batta and gives you a half-made batta with 40 Cooking XP.</p>
+  <p>Cook the half-made batta on the range for another 40 Cooking XP. Toad batta becomes the finished dish at this point and gives 82 Cooking XP instead of 40. The other four need a garnishing step after cooking, which gives 88 Cooking XP.</p>
+  <div class="table-scroll">
+    <table class="wiki-table compact-table">
+      <thead><tr><th scope="col">Batta</th><th scope="col" class="num">Cooking level</th><th scope="col">Ingredients to add to the half-baked batta</th><th scope="col">Garnish after cooking</th><th scope="col" class="num">Final item</th></tr></thead>
+      <tbody>
+        <tr><td>Cheese+tom batta</td><td class="num">29</td><td>Tomato (1982), cheese (1985)</td><td>Equa leaves (2128)</td><td class="num">2259</td></tr>
+        <tr><td>Fruit batta</td><td class="num">25</td><td>Equa leaves x4 (2128), lime chunks (2122), orange chunks (2110), pineapple chunks (2116)</td><td>Gnome spice (2169)</td><td class="num">2277</td></tr>
+        <tr><td>Toad batta</td><td class="num">26</td><td>Equa leaves (2128), cheese (1985), toad&rsquo;s legs (2152). Needs gnome spice in the inventory.</td><td>None. The cooked half-made batta becomes the final dish.</td><td class="num">2255</td></tr>
+        <tr><td>Vegetable batta</td><td class="num">28</td><td>Tomato x2 (1982), cheese (1985), dwellberries (2126), onion (1957), cabbage (1965)</td><td>Equa leaves (2128)</td><td class="num">2281</td></tr>
+        <tr><td>Worm batta</td><td class="num">27</td><td>King worm (2162), cheese (1985). Needs gnome spice in the inventory.</td><td>Equa leaves (2128)</td><td class="num">2253</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>The game lists the cheese and tomato dish as &ldquo;Cheese+tom batta&rdquo; in <code>item_configs.json</code>. The batta garnishing step keeps the gnome spice when used on a fruit batta; it removes the equa leaves when used on the other battas.</p>
+</section>
+
+<section class="article-section" id="gnomebowls" aria-labelledby="gnomebowls-heading">
+  <h2 id="gnomebowls-heading">Gnomebowls</h2>
+  <p>Use Gianne dough on a gnomebowl mould (2166) to make a raw gnomebowl (2178). Cook it for 30 Cooking XP to get a half-baked bowl (2177). Choose Prepare to open interface 435. The interface checks your Cooking level, the ingredients and, for every bowl except chocolate bomb, that you carry gnome spice. It gives you a half-made bowl.</p>
+  <p>Cook the half-made bowl for another 30 Cooking XP. Cooking a half-made bowl returns the gnomebowl mould. Two bowls are finished after this cook. The others need a final garnishing step, which gives no Cooking XP in the bowl garnisher code.</p>
+  <div class="table-scroll">
+    <table class="wiki-table compact-table">
+      <thead><tr><th scope="col">Gnomebowl</th><th scope="col" class="num">Cooking level</th><th scope="col">Ingredients to add to the half-baked bowl</th><th scope="col">Finish after cooking</th><th scope="col" class="num">Final item</th></tr></thead>
+      <tbody>
+        <tr><td>Worm hole</td><td class="num">30</td><td>King worm x4 (2162), onion x2 (1957). Needs gnome spice in the inventory.</td><td>Equa leaves (2128)</td><td class="num">2191</td></tr>
+        <tr><td>Veg ball</td><td class="num">35</td><td>Potato x2 (1942), onion x2 (1957). Needs gnome spice in the inventory.</td><td>Equa leaves (2128)</td><td class="num">2195</td></tr>
+        <tr><td>Tangled toads&rsquo; legs</td><td class="num">40</td><td>Toad&rsquo;s legs x4 (2152), cheese x2 (1985), dwellberries (2126), equa leaves x2 (2128). Needs gnome spice in the inventory.</td><td>None. The cooked half-made bowl becomes the final dish.</td><td class="num">2187</td></tr>
+        <tr><td>Chocolate bomb</td><td class="num">42</td><td>Chocolate bar x4 (1973), equa leaves (2128). No gnome spice check.</td><td>Two pots of cream (2130) and one chocolate dust (1975)</td><td class="num">2185</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>The chocolate bomb needs both two pots of cream and one chocolate dust. Using either one on the cooked bowl runs the check for both items.</p>
+</section>
+
+<section class="article-section" id="crunchies" aria-labelledby="crunchies-heading">
+  <h2 id="crunchies-heading">Crunchies</h2>
+  <p>Use Gianne dough on a crunchy tray (2165) to make raw crunchies (2202). Cook them for 30 Cooking XP to get a half-baked crunchy (2201). Choose Prepare to open interface 437. The interface checks your Cooking level, that you carry gnome spice, and the listed ingredients. It removes the half-baked crunchy and gives you a half-made crunchy with 30 Cooking XP.</p>
+  <p>Cook the half-made crunchy on the range. This gives no Cooking XP and returns the crunchy tray. The cooked crunchy then needs its garnish; the garnish gives 64 Cooking XP and makes the finished dish.</p>
+  <div class="table-scroll">
+    <table class="wiki-table compact-table">
+      <thead><tr><th scope="col">Crunchy</th><th scope="col" class="num">Cooking level</th><th scope="col">Ingredients to add to the half-baked crunchy</th><th scope="col">Garnish after cooking</th><th scope="col" class="num">Final item</th></tr></thead>
+      <tbody>
+        <tr><td>Toad crunchy</td><td class="num">10</td><td>Toad&rsquo;s legs x2 (2152)</td><td>Equa leaves (2128)</td><td class="num">2217</td></tr>
+        <tr><td>Spicy crunchy</td><td class="num">12</td><td>Equa leaves x2 (2128)</td><td>Gnome spice (2169)</td><td class="num">2213</td></tr>
+        <tr><td>Worm crunchy</td><td class="num">14</td><td>Equa leaves (2128), king worm x2 (2162)</td><td>Gnome spice (2169)</td><td class="num">2205</td></tr>
+        <tr><td>Chocchip crunchy</td><td class="num">16</td><td>Chocolate bar x2 (1973)</td><td>Chocolate dust (1975)</td><td class="num">2209</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>The crunchy interface checks for gnome spice for all four types but does not remove it. Garnishing a crunchy with gnome spice also leaves the spice in the inventory.</p>
+</section>
+
+<section class="article-section" id="cocktails" aria-labelledby="cocktails-heading">
+  <h2 id="cocktails-heading">Cocktails</h2>
+  <p>Use the Mix-cocktail option on a cocktail shaker (2025) to open interface 436. Choose one of the seven cocktails. The interface checks your Cooking level and the ingredients, removes the shaker and gives you a mixed drink with the mixing XP shown below.</p>
+  <p>Next, use the Pour option on the mixed drink. Pouring needs a cocktail glass (2026) and the listed garnish. It removes the glass, the mixed drink and the garnish, returns the cocktail shaker and gives the poured drink with 50 Cooking XP. Five cocktails are finished at this point. Drunk dragon and Choc saturday need extra steps after pouring.</p>
+  <div class="table-scroll">
+    <table class="wiki-table compact-table">
+      <thead><tr><th scope="col">Cocktail</th><th scope="col" class="num">Cooking level</th><th scope="col">Mix ingredients</th><th scope="col">Pour garnish</th><th scope="col" class="num">XP (mix / pour)</th><th scope="col">Extra steps</th><th scope="col" class="num">Final item</th></tr></thead>
+      <tbody>
+        <tr><td>Fruit blast</td><td class="num">6</td><td>Pineapple (2114), lemon (2102), orange (2108)</td><td>Lemon slices (2106)</td><td class="num">50 / 50</td><td>None</td><td class="num">9514</td></tr>
+        <tr><td>Pineapple punch</td><td class="num">8</td><td>Pineapple x2 (2114), lemon (2102), orange (2108)</td><td>Lime chunks (2122), pineapple chunks (2116), orange slices (2112)</td><td class="num">70 / 50</td><td>None</td><td class="num">9512</td></tr>
+        <tr><td>Wizard blizzard</td><td class="num">18</td><td>Vodka x2 (2015), gin (2019), lime (2120), lemon (2102), orange (2108)</td><td>Pineapple chunks (2116), lime slices (2124)</td><td class="num">110 / 50</td><td>None</td><td class="num">9508</td></tr>
+        <tr><td>Short green guy</td><td class="num">20</td><td>Vodka (2015), lime x3 (2120)</td><td>Lime slices (2124), equa leaves (2128)</td><td class="num">120 / 50</td><td>None</td><td class="num">9510</td></tr>
+        <tr><td>Drunk dragon</td><td class="num">32</td><td>Vodka (2015), gin (2019), dwellberries (2126)</td><td>None</td><td class="num">160 / 50</td><td>Use Add-ingredients with pineapple chunks (2116) and a pot of cream (2130), then cook on a gnome range.</td><td class="num">2092</td></tr>
+        <tr><td>Choc saturday</td><td class="num">33</td><td>Whisky (2017), chocolate bar (1973), equa leaves (2128), bucket of milk (1927)</td><td>None</td><td class="num">170 / 50</td><td>Cook on a gnome range, then use Add-ingredients with chocolate dust (1975) and a pot of cream (2130).</td><td class="num">2074</td></tr>
+        <tr><td>Blurberry special</td><td class="num">37</td><td>Vodka (2015), brandy (2021), gin (2019), lemon x2 (2102), orange (2108)</td><td>Lemon chunks (2104), orange chunks (2110), equa leaves (2128), lime slices (2124)</td><td class="num">180 / 50</td><td>None</td><td class="num">9520</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>The cocktail code produces separate crafted item IDs for the five poured drinks (9508, 9510, 9512, 9514 and 9520). The item configs give them the same names as the older 2054, 2080, 2048, 2084 and 2064 items, and the bar sells premade versions. Gnome Restaurant jobs ask for the crafted versions of those five drinks, and for Drunk dragon (2092) and Choc saturday (2074). Mixed drinks cannot be delivered.</p>
+  <p>The extra cocktail steps give no Cooking XP in the finisher or cooker code. The finisher checks for both final ingredients before it removes anything.</p>
+</section>
+
+<section class="article-section" id="jobs" aria-labelledby="jobs-heading">
+  <h2 id="jobs-heading">Delivery jobs</h2>
+  <p>After the tutorial, talk to Aluft Gianne snr. and choose an easy or hard job. The difficulty selects the customer pool, the tip table and the time limit. No other level is needed to take a job. Aluft gives you an Aluft aloft box (9477) if you do not already have one in your inventory or bank.</p>
+  <p>You can have only one job at a time. If you already have a job, Aluft says &ldquo;You already have a job.&rdquo; A new job picks one random customer from the chosen pool and one random dish from a 20-item list: the 5 battas, 4 gnomebowls, 4 crunchies, the 5 crafted cocktails and the two extra-step cocktails. Aluft tells you the dish and the customer in the dialogue. The Check option on the Aluft aloft box repeats the request, or says &ldquo;You do not currently have a job.&rdquo; when you have none.</p>
+  <p>Each job has a timer. Easy jobs last 6 minutes and hard jobs last 11 minutes. The timer sends a chat message with the minutes left at each even minute value. When time runs out, you see &ldquo;You have run out of time and your job has expired.&rdquo; and the job is cleared.</p>
+  <p>To complete a job, bring the requested dish to the named customer and talk to them. They take one dish from your inventory, say &ldquo;Thank you!&rdquo;, give the tip for the job difficulty and add 3 points. If you talk to them without the dish, they say &ldquo;Where&rsquo;s my food?!&rdquo; and the job stays active. Talking to any other NPC runs their normal dialogue.</p>
+
+  <h3>Easy customers</h3>
+  <div class="table-scroll">
+    <table class="wiki-table compact-table">
+      <thead><tr><th scope="col">Customer</th><th scope="col" class="num">NPC ID</th><th scope="col">Where to find them (from the job dialogue)</th></tr></thead>
+      <tbody>
+        <tr><td>Captain Errdo</td><td class="num">3811</td><td>At the top level of the Grand Tree.</td></tr>
+        <tr><td>Dalila</td><td class="num">4588</td><td>Sitting in the Gnome Restaurant.</td></tr>
+        <tr><td>Gulluck</td><td class="num">602</td><td>On the third level of the Grand Tree.</td></tr>
+        <tr><td>Rometti</td><td class="num">601</td><td>On the second level of the Grand Tree.</td></tr>
+        <tr><td>King Narnode Shareen</td><td class="num">670</td><td>At the base of the Grand Tree.</td></tr>
+        <tr><td>Meegle</td><td class="num">4597</td><td>In the terrorbird enclosure.</td></tr>
+        <tr><td>Perrdur</td><td class="num">4587</td><td>Sitting in the Gnome Restaurant.</td></tr>
+        <tr><td>Sarble</td><td class="num">4599</td><td>In the swamp west of the Grand Tree.</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h3>Hard customers</h3>
+  <div class="table-scroll">
+    <table class="wiki-table compact-table">
+      <thead><tr><th scope="col">Customer</th><th scope="col" class="num">NPC ID</th><th scope="col">Where to find them (from the job dialogue)</th></tr></thead>
+      <tbody>
+        <tr><td>Ambassador Gimblewap</td><td class="num">4580</td><td>Upstairs in Ardougne castle.</td></tr>
+        <tr><td>Captain Bleemadge</td><td class="num">3810</td><td>At the top of White Wolf Mountain.</td></tr>
+        <tr><td>Captain Dalbur</td><td class="num">3809</td><td>By the gnome glider in Al Kharid.</td></tr>
+        <tr><td>King Bolren</td><td class="num">469</td><td>Next to the Spirit Tree in <a href="tree-gnome-village.html">Tree Gnome Village</a>.</td></tr>
+        <tr><td>Lieutenant Schepbur</td><td class="num">3817</td><td>In the battlefield of Khazar, south of the river.</td></tr>
+        <tr><td>Professor Imblewyn</td><td class="num">4586</td><td>On the ground floor of the Magic Guild.</td></tr>
+        <tr><td>Professor Onglewip</td><td class="num">4585</td><td>In the Wizard&rsquo;s Tower south of Draynor.</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section class="article-section" id="tips" aria-labelledby="tips-heading">
+  <h2 id="tips-heading">Tips and points</h2>
+  <p>Each completed delivery gives a tip from the table for the job difficulty. The source uses a weighted roll: the Weight column below is the entry&rsquo;s weight in <code>GnomeTipper.kt</code>.</p>
+  <h3>Easy job tips</h3>
+  <div class="table-scroll">
+    <table class="wiki-table compact-table">
+      <thead><tr><th scope="col">Tip</th><th scope="col">Amount</th><th scope="col" class="num">Weight</th></tr></thead>
+      <tbody>
+        <tr><td>Coins (995)</td><td>50 to 100</td><td class="num">30</td></tr>
+        <tr><td>Coins (995)</td><td>23 to 76</td><td class="num">50</td></tr>
+        <tr><td>Coins (995)</td><td>10 to 250</td><td class="num">20</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <h3>Hard job tips</h3>
+  <div class="table-scroll">
+    <table class="wiki-table compact-table">
+      <thead><tr><th scope="col">Tip</th><th scope="col">Amount</th><th scope="col" class="num">Weight</th></tr></thead>
+      <tbody>
+        <tr><td>Gnome goggles (9472)</td><td>1</td><td class="num">2</td></tr>
+        <tr><td>Gnome scarf (9470)</td><td>1</td><td class="num">2</td></tr>
+        <tr><td>Grand seed pod (9469)</td><td>5</td><td class="num">7</td></tr>
+        <tr><td>Mint cake (9475)</td><td>1</td><td class="num">4</td></tr>
+        <tr><td>Gnomeball (751)</td><td>1</td><td class="num">4</td></tr>
+        <tr><td>Clean toadflax (2998)</td><td>3</td><td class="num">10</td></tr>
+        <tr><td>Clean snapdragon (3000)</td><td>1</td><td class="num">10</td></tr>
+        <tr><td>Red topaz (1613)</td><td>1</td><td class="num">8</td></tr>
+        <tr><td>Diamond (1601)</td><td>1</td><td class="num">7</td></tr>
+        <tr><td>Uncut emerald (1621)</td><td>3 to 5</td><td class="num">7</td></tr>
+        <tr><td>Uncut jade (1627)</td><td>2 to 3</td><td class="num">7</td></tr>
+        <tr><td>Uncut sapphire (1623)</td><td>6 to 10</td><td class="num">8</td></tr>
+        <tr><td>Uncut ruby (1619)</td><td>2 to 3</td><td class="num">7</td></tr>
+        <tr><td>Uncut opal (1625)</td><td>1</td><td class="num">10</td></tr>
+        <tr><td>Cosmic rune (564)</td><td>11</td><td class="num">5</td></tr>
+        <tr><td>Nature rune (561)</td><td>10 to 15</td><td class="num">5</td></tr>
+        <tr><td>Law rune (563)</td><td>10</td><td class="num">5</td></tr>
+        <tr><td>Death rune (560)</td><td>11</td><td class="num">5</td></tr>
+        <tr><td>Soul rune (566)</td><td>9</td><td class="num">5</td></tr>
+        <tr><td>Mithril bolts (unf) (9379)</td><td>5 to 10</td><td class="num">3</td></tr>
+        <tr><td>Adamant bolts (unf) (9380)</td><td>3 to 5</td><td class="num">3</td></tr>
+        <tr><td>Runite bolts (unf) (9381)</td><td>1 to 3</td><td class="num">3</td></tr>
+        <tr><td>Loop half of a key (987)</td><td>1</td><td class="num">9</td></tr>
+        <tr><td>Tooth half of a key (985)</td><td>1</td><td class="num">9</td></tr>
+        <tr><td>Pure essence (7937)</td><td>97</td><td class="num">3</td></tr>
+        <tr><td>Bird&rsquo;s nest (5072)</td><td>1</td><td class="num">2</td></tr>
+        <tr><td>Yew seed (5315)</td><td>1</td><td class="num">6</td></tr>
+        <tr><td>Calquat tree seed (5290)</td><td>1</td><td class="num">6</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>Every delivery also gives 3 points. Points are not spent by a delivery. At 12 points you receive a food delivery token (item 9474) and the message &ldquo;You have been granted a food delivery token. Use it to have food delivered.&rdquo; At each later multiple of 12 (24, 36 and so on) you receive one food delivery charge instead, with the message &ldquo;You have been granted a single food delivery charge.&rdquo; The stored charge count stops at 10. At 12 points the code gives the token; it does not also give a charge on that multiple.</p>
+</section>
+
+<section class="article-section" id="tokens" aria-labelledby="tokens-heading">
+  <h2 id="tokens-heading">Food delivery tokens</h2>
+  <p>Item 9474 is named &ldquo;Reward token&rdquo; in <code>item_configs.json</code>, and the Gnome Restaurant code uses it as the food delivery token. It has two options:</p>
+  <ul>
+    <li><strong>Check</strong> tells you &ldquo;You have N redeemable charges.&rdquo;</li>
+    <li><strong>Activate</strong> asks &ldquo;How many charges?&rdquo; with the options 1, 5 and 10.</li>
+  </ul>
+  <p>Activating a chosen amount checks that you have at least that many charges and at least that many free inventory slots. If not, it says &ldquo;You don&rsquo;t have that many charges.&rdquo; or &ldquo;You don&rsquo;t have enough space in your inventory.&rdquo;. If both checks pass, it takes the charges, says &ldquo;You put in for delivery of N items. Wait a bit...&rdquo; and schedules a delivery after 15 to 30 ticks.</p>
+  <p>When the delivery arrives, it adds one random item per charge from a 13-item list of gnome battas, gnomebowls and crunchies, then says &ldquo;Your food delivery has arrived!&rdquo;. The list does not include cocktails. The code does not remove the token item when you activate it; it only spends the stored charges.</p>
+</section>
+
+<section class="article-section" id="source-notes" aria-labelledby="source-notes-heading">
+  <h2 id="source-notes-heading">Source notes</h2>
+  <p>This page was written from the 2009Scape server source and config data. The main references are:</p>
+  <ul>
+    <li><code>2009scape-master/Server/src/main/content/minigame/gnomecooking/GnomeCookingConstants.kt</code>: attribute names for tutorial progress, job, points and charges.</li>
+    <li><code>GnomeCookingJob.kt</code>: the 15 customers, their NPC IDs, difficulties and location hints.</li>
+    <li><code>GnomeTipper.kt</code>: the easy and hard tip tables and weights.</li>
+    <li><code>DeliveryBoxHandler.kt</code>, <code>GCCompletionDialogue.kt</code> and <code>GCRewardTokenHandler.kt</code>: the Aluft aloft box, job completion, points, token, food delivery pulse and item list.</li>
+    <li><code>battas/</code>: <code>GnomeBattaDishFiller.kt</code>, <code>GnomeBattaCooker.kt</code>, <code>GnomeBattaPrepareHandler.kt</code>, <code>GnomeBattaInterface.kt</code> and <code>GnomeBattaGarnisher.kt</code>.</li>
+    <li><code>bowls/</code>: <code>GnomebowlMouldFiller.kt</code>, <code>GnomeBowlCooker.kt</code>, <code>GnomeBowlPrepareHandler.kt</code>, <code>GnomeBowlInterface.kt</code> and <code>GnomeBowlGarnisher.kt</code>.</li>
+    <li><code>crunchies/</code>: <code>GnomeCrunchyTrayFiller.kt</code>, <code>GnomeCrunchyCooker.kt</code>, <code>GnomeCrunchyPrepareHandler.kt</code>, <code>GnomeCrunchyInterface.kt</code> and <code>GnomeCrunchyGarnisher.kt</code>.</li>
+    <li><code>cocktails/</code>: <code>CocktailShakerHandler.kt</code>, <code>GnomeCocktailInterface.kt</code>, <code>PourMixerPlugin.kt</code>, <code>CocktailFinisher.kt</code> and <code>CocktailCooker.kt</code>.</li>
+    <li><code>2009scape-master/Server/src/main/content/region/kandarin/gnomestronghold/dialogue/AluftGianneSnrDialogue.kt</code>, <code>AluftGianneJrDialogue.kt</code>, <code>BlurberryDialogue.kt</code> and <code>GnomeBarmanDialogue.kt</code>: tutorial steps, job selection, time limits, item handouts and barman sales.</li>
+    <li><code>2009scape-master/Server/src/main/content/global/handlers/npc/NPCTalkListener.kt</code>: sends the job completion dialogue when you talk to the assigned customer.</li>
+    <li><code>2009scape-master/Server/data/configs/item_configs.json</code>, <code>npc_configs.json</code>, <code>npc_spawns.json</code> and <code>shops.json</code>: item names, NPC names and spawn tiles, and shop stock.</li>
+  </ul>
+</section>
+</article>

@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Port Phasmatys - 9Lite Wiki</title>
+  <meta name="description" content="Port Phasmatys in 2009Scape: the ghost town in Morytania, the Ectofuntus, the bone grinder, ecto-tokens, shops, the charter dock, Ghosts Ahoy and travel from the server source.">
+  <meta name="wiki-category" content="Location">
+  <meta name="wiki-modified" content="2026-12-31">
+  <meta name="wiki-verified" content="2026-12-31">
+  <link rel="canonical" href="https://sk-crow.github.io/9Lite/port-phasmatys.html">
+  <meta name="theme-color" content="#c0a886">
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+  <link rel="stylesheet" href="styles.css?v=20261220a">
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to content</a>
+
+  <div data-shell="sprite"></div>
+  <div data-shell="mobile-bar"></div>
+  <div class="sidebar-scrim" id="sidebar-scrim" data-close-sidebar></div>
+
+  <div class="site-frame">
+    <div data-shell="sidebar"></div>
+    <div class="wiki-column">
+      <div data-shell="topbar"></div>
+
+      <main class="page-card article-page" id="main-content">
+<nav class="breadcrumb" aria-label="Breadcrumb">
+  <a href="index.html">Main Page</a>
+  <span class="sep" aria-hidden="true">/</span>
+  <a href="locations.html">Locations</a>
+  <span class="sep" aria-hidden="true">/</span>
+  <span aria-current="page">Port Phasmatys</span>
+</nav>
+
+<article class="wiki-article">
+  <header class="article-header">
+    <p class="article-kicker">9Lite Wiki location guide</p>
+    <h1>Port Phasmatys</h1>
+    <p class="article-meta">Last modified <time datetime="2026-12-31">31 December 2026</time> &bull; Based on the 2009Scape server and 9Lite client source code</p>
+  </header>
+
+  <aside class="article-side" aria-label="Port Phasmatys quick facts">
+    <section class="quick-facts" aria-labelledby="facts-heading">
+      <h2 id="facts-heading">Quick facts</h2>
+      <dl>
+        <div><dt>Region</dt><dd>Morytania</dd></div>
+        <div><dt>Reference tile</dt><dd>3660, 3517 (Necrovarus at the Ectofuntus)</dd></div>
+        <div><dt>Server folder</dt><dd><code>region/morytania/phas</code></dd></div>
+        <div><dt>Shops in the source</dt><dd>4: Port Phasmatys General Store, Trader Stan&rsquo;s Trading Post, Alice&rsquo;s Farming Shop and Ak-haranu&rsquo;s Exotic Goods</dd></div>
+        <div><dt>Quest entry linked</dt><dd><a href="ghosts-ahoy.html">Ghosts Ahoy</a> (not built yet)</dd></div>
+        <div><dt>Town gate</dt><dd>Energy barriers charge 2 ecto-tokens to enter from outside</dd></div>
+        <div><dt>Ghost speech</dt><dd>Ghostspeak amulet (item 552) equipped</dd></div>
+        <div><dt>Nearby</dt><dd>Canifis and the Haunted Woods</dd></div>
+      </dl>
+      <p><a href="locations.html">All locations</a> &bull; <a href="regions.html#morytania">Morytania</a></p>
+    </section>
+  </aside>
+
+  <div class="article-intro">
+    <p class="article-lead">Port Phasmatys is a town of ghosts on the north-east coast of Morytania. Necrovarus and his disciples keep the spirits from passing on with the Ectofuntus. The town has a bank, a general store, a charter ship dock and the Green Ghost tavern. Outside the walls to the west are Alice&rsquo;s farming patch and undead livestock.</p>
+    <p class="article-note">Everything here comes from the server files in <code>content/region/morytania/phas/</code>, the Ectofuntus, bank, ship and item handlers they use, and the data under <code>Server/data/configs/</code>. Coordinates are tiles from the spawn data or the handler files.</p>
+  </div>
+
+  <nav class="toc" aria-labelledby="toc-heading">
+    <h2 id="toc-heading">Contents</h2>
+    <ul>
+      <li><a href="#overview">Overview</a></li>
+      <li><a href="#places">Key places</a></li>
+      <li><a href="#ectofuntus">The Ectofuntus and ecto-tokens</a></li>
+      <li><a href="#shops">Shops</a></li>
+      <li><a href="#quests">Quests linked to Port Phasmatys</a></li>
+      <li><a href="#travel">Getting there</a></li>
+      <li><a href="#source-notes">Source notes</a></li>
+    </ul>
+  </nav>
+
+  <section class="article-section" id="overview" aria-labelledby="overview-heading">
+    <h2 id="overview-heading">Overview</h2>
+    <p>Port Phasmatys sits in the <code>morytania/phas</code> folder of the server source. The folder holds dialogue files and handlers for the town, the Ectofuntus, the bone grinder, the ectoplasm pool, the ghost banker, shopkeepers, sailors and villagers. The town zone is registered in <code>PhasmatysZone.java</code> with borders from 3583, 3456 to 3701, 3552, plus the slime dungeon from 3667, 9873 to 3699, 9914.</p>
+    <p>Most of the people in the town are ghosts. They speak in ghost speech unless you wear the Ghostspeak amulet (item 552). Without the amulet, most ghost NPCs say &ldquo;Woooo wooo wooooo woooo&rdquo; and the game tells you, &ldquo;You cannot understand the ghost.&rdquo;</p>
+    <p>The town is entered through energy barriers on its west and south sides. The source charges 2 ecto-tokens (item 4278) to enter from outside the town; crossing from the town side is free.</p>
+  </section>
+
+  <section class="article-section" id="places" aria-labelledby="places-heading">
+    <h2 id="places-heading">Key places</h2>
+    <ul>
+      <li><strong>The Ectofuntus temple:</strong> the Ectofuntus is object 5282. Necrovarus (NPC 1684) stands at 3660, 3517. Three Ghost disciples (NPC 1686) stand at 3657, 3516, 3654, 3518 on level 1 and 3663, 3522. Velorina (NPC 1683) stands at 3678, 3511. Gravingas (NPC 1685) stands at 3659, 3497 and shouts protest chats at random.</li>
+      <li><strong>Slime dungeon:</strong> the trapdoor object 5267 opens to 5268. Climbing down takes you to 3669, 9888 on level 3. A second trapdoor object 5264 climbs up to 3654, 3519. The wall objects 9308 and 9307 need Agility 58 and connect 3671, 9888 on level 2 and 3670, 9888 on level 3.</li>
+      <li><strong>Bone grinder:</strong> the machine is upstairs in the temple. The bone loader is object 11162, the bone grinder is object 11163 and the bin is object 11164. You need an empty pot to collect bonemeal from the bin.</li>
+      <li><strong>The Green Ghost tavern:</strong> the Ghost innkeeper (NPC 1700) stands at 3681, 3493. He says the tavern pumps dried up over half a century ago, so he does not sell beer. Robin (NPC 1694) is at 3673, 3491 and Bill Teach (NPC 3155) is at 3679, 3494. Ghost villagers, tortured souls and guards also stand around the town.</li>
+      <li><strong>Town bank:</strong> four Ghost bankers (NPC 1702) stand at 3687, 3464, 3688, 3464, 3690, 3464 and 3691, 3464.</li>
+      <li><strong>Docks:</strong> two Trader Crewmembers (NPCs 4652 and 4655) stand at 3701, 3501 and 3701, 3503. Ak-Haranu (NPC 1688) stands at 3709, 3497 with his exotic goods. Ghost sailors (NPC 1703) and the Ghost captain (NPC 1704) stand around the dock.</li>
+      <li><strong>West farming patch:</strong> Alice (NPC 2307) stands at 3627, 3526 with her farming shop. Lyra (NPC 2326) is at 3600, 3527 and a Tool leprechaun (NPC 3021) is at 3603, 3529. Undead cows (NPC 1691) and undead chickens (NPC 1692) wander the field. See <a href="farming.html">Farming</a>.</li>
+      <li><strong>Gravingas:</strong> Gravingas (NPC 1685) is handled by <code>GravingasNPC.java</code>. He speaks against Necrovarus if you wear the Ghostspeak amulet, and he calls for the ghosts to rise up. His dialogue has no quest step in the source.</li>
+      <li><strong>Ectophial:</strong> Velorina gives you an ectophial (item 4251) if you do not already carry item 4251 or 4252.</li>
+    </ul>
+  </section>
+
+  <section class="article-section" id="ectofuntus" aria-labelledby="ectofuntus-heading">
+    <h2 id="ectofuntus-heading">The Ectofuntus and ecto-tokens</h2>
+    <p>The Ectofuntus turns bones and ectoplasm into Prayer experience and ecto-tokens. The handlers in the folder work in four steps:</p>
+    <ol>
+      <li><strong>Fill buckets with ectoplasm:</strong> use an empty bucket (item 1925) on the slime pool objects 5461, 17116, 17117, 17118 or 17119. The bucket becomes a Bucket of slime (item 4286), which the item data calls a bucket of ectoplasm.</li>
+      <li><strong>Grind bones:</strong> put bones into the loader (object 11162), wind the bone grinder (object 11163) and empty the bin (object 11164) with an empty pot in your inventory. The grinder holds one bone type at a time and gives the matching bonemeal.</li>
+      <li><strong>Worship at the Ectofuntus:</strong> use the bonemeal and a Bucket of slime on the Ectofuntus (object 5282). Both are used up, you get an empty bucket and an empty pot back, you gain four times the bone&rsquo;s normal Prayer XP, and you gain one ecto charge.</li>
+      <li><strong>Collect ecto-tokens:</strong> talk to a Ghost disciple (NPC 1686) or use the &ldquo;collect&rdquo; option. Each ecto charge gives 5 ecto-tokens (item 4278).</li>
+    </ol>
+    <p>The Ghost disciples explain the machine and the fountain when you ask them. Necrovarus is in the room with the coffin behind the temple; the disciples say none may enter that room. The Metarialus dialogue in the same folder sells ale yeast for 5 ecto-tokens and an empty pot.</p>
+    <p>See <a href="prayer.html">Prayer</a> for bone XP and Prayer training.</p>
+  </section>
+
+  <section class="article-section" id="shops" aria-labelledby="shops-heading">
+    <h2 id="shops-heading">Shops</h2>
+    <div class="table-scroll">
+      <table class="wiki-table compact-table">
+        <caption>Shops in and around Port Phasmatys from <code>shops.json</code>, <code>npc_spawns.json</code> and the shop dialogues.</caption>
+        <thead><tr><th scope="col">Shop</th><th scope="col">Owner and spot</th><th scope="col">Sells</th></tr></thead>
+        <tbody>
+          <tr><td>Port Phasmatys General Store</td><td>Ghost shopkeeper (NPC 1699) at 3659, 3480</td><td>Empty pots, jugs, shears, buckets, bowls, cake tins, tinderboxes, chisels, hammers, newcomer maps and security books. This is a general store.</td></tr>
+          <tr><td>Trader Stan&rsquo;s Trading Post</td><td>Trader Crewmembers at 3701, 3501 (NPC 4652) and 3701, 3503 (NPC 4655); the shop data also lists NPCs 4650, 4651, 4653, 4654 and 4656</td><td>General store goods plus rope, knives, bananas, glassblowing pipes, lobster pots, fishing rods, swamp paste, Tyras helms, raw rabbit and eyepatches. Pineapples, oranges, buckets of sand, seaweed and soda ash have 0 stock in the data.</td></tr>
+          <tr><td>Alice&rsquo;s Farming Shop</td><td>Alice (NPC 2307) at 3627, 3526, west of the town</td><td>Baskets, compost, empty sacks, plant cure, plant pots, rakes, secateurs, seed dibbers, spades, gardening trowels, buckets, watering cans and amulets of farming(8). Several seed entries have 0 stock.</td></tr>
+          <tr><td>Ak-haranu&rsquo;s Exotic Goods</td><td>Ak-Haranu (NPC 1688) at 3709, 3497</td><td>Bolt racks (item 4740), with 100,000 in stock.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>See <a href="shops.html">Shops</a> for the shop system and <a href="farming.html">Farming</a> for the farming patch.</p>
+  </section>
+
+  <section class="article-section" id="quests" aria-labelledby="quests-heading">
+    <h2 id="quests-heading">Quests linked to Port Phasmatys</h2>
+    <ul>
+      <li><a href="ghosts-ahoy.html">Ghosts Ahoy</a>: the quest list entry lists <a href="priest-in-peril.html">Priest in Peril</a>, <a href="the-restless-ghost.html">The Restless Ghost</a>, Agility 25 and Cooking 20 as requirements. The server source has no quest class for Ghosts Ahoy, so the quest is not built yet.</li>
+      <li><a href="priest-in-peril.html">Priest in Peril</a>: this quest is complete in the source. It opens the route through the River Salve into Morytania, and charter ships to Port Phasmatys check that it is complete.</li>
+    </ul>
+    <p>Velorina still gives out an ectophial in her dialogue, but the empty option in <code>EctophialListener.kt</code> calls <code>hasRequirement(player, Quests.GHOSTS_AHOY)</code> before it teleports. The Ghosts Ahoy quest has no quest class in the source.</p>
+  </section>
+
+  <section class="article-section" id="travel" aria-labelledby="travel-heading">
+    <h2 id="travel-heading">Getting there</h2>
+    <ul>
+      <li><strong>On foot:</strong> complete <a href="priest-in-peril.html">Priest in Peril</a> to enter Morytania. Walk east from <a href="canifis.html">Canifis</a> through the Haunted Woods and north-east along the road to the town barriers. The barriers charge 2 ecto-tokens to enter from outside and let you pass free from the town side.</li>
+      <li><strong>Ectophial:</strong> empty the ectophial (item 4251) to teleport to 3658, 3517 beside the Ectofuntus. The empty action needs the Ghosts Ahoy requirement check. It turns the ectophial into item 4252; refill it at the Ectofuntus object 5282 to get item 4251 back.</li>
+      <li><strong>Charter ships:</strong> talk to the Trader Crewmembers at 3701, 3501 or 3701, 3503. Their dialogue names Port Tyras, Port Sarim, Catherby, Karamja, the Shipyard and Port Khazard. <code>ShipCharter.Destination.PORT_PHASMATYS.checkTravel</code> requires Priest in Peril to travel to Port Phasmatys. The fare is halved when you wear the Ring of Charos (item 6465) or pass the Cabin Fever check in <code>ShipCharter.getCost</code>.</li>
+      <li><strong>Fairy rings:</strong> ALQ lands at 3597, 3495 in the Haunted Woods east of Canifis, close to Port Phasmatys. CKS lands at 3447, 3470 at Canifis and BKR lands at 3469, 3431 south of Canifis. All three rings need Priest in Peril complete.</li>
+      <li><strong>Ghostspeak amulet:</strong> bring the Ghostspeak amulet (item 552) and wear it so you can talk to the ghosts.</li>
+    </ul>
+    <p>See <a href="transportation.html">Transportation</a> for ships, fairy rings and other routes, and <a href="canifis.html">Canifis</a> for the nearby town.</p>
+  </section>
+
+  <section class="article-section" id="source-notes" aria-labelledby="source-notes-heading">
+    <h2 id="source-notes-heading">Source notes</h2>
+    <ul>
+      <li><code>2009scape-master/Server/src/main/content/region/morytania/phas/handlers/PhasmatysZone.java</code>: the town and dungeon zone borders, barrier check, trapdoors, Agility 58 shortcuts, Ectofuntus worship, ecto charges and the Ghostspeak amulet check (item 552 equipped).</li>
+      <li><code>content/region/morytania/phas/handlers/EctoplasmFillPlugin.java</code>, <code>BoneGrinderListener.kt</code>, <code>TokenCollectOption.java</code>, <code>GravingasNPC.java</code> and <code>akharanu.java</code>: ectoplasm bucket fill, bone grinder objects 11162&ndash;11164, the Ghost disciple &ldquo;collect&rdquo; option, Gravingas protest chats and Ak-Haranu&rsquo;s shop dialogue.</li>
+      <li><code>content/region/morytania/phas/dialogue/</code>: Ghost disciple, Ghost innkeeper, Ghost sailor, Ghost shopkeeper, Ghost villager, Metarialus, Necrovarus and Velorina dialogues.</li>
+      <li><code>content/global/handlers/item/EctophialListener.kt</code>: the ectophial empty action, teleport tile 3658, 3517, item 4251/4252 swap, refill at object 5282 and the Ghosts Ahoy requirement check.</li>
+      <li><code>content/global/travel/ship/ShipCharter.java</code> and <code>TraderCrewmemberDialogue.java</code>: Port Phasmatys charter base, destinations, Priest in Peril check, fares and Ring of Charos discount.</li>
+      <li><code>content/global/handlers/iface/FairyRingInterface.kt</code>: ALQ, CKS and BKR fairy ring tiles and their Priest in Peril access checks.</li>
+      <li><code>Server/data/configs/shops.json</code>, <code>npc_spawns.json</code>, <code>item_configs.json</code>, <code>content/data/Quests.kt</code> and <code>core/game/requirement/Requirement.kt</code>: shop stock, NPC spawn tiles, item names and quest requirements.</li>
+    </ul>
+    <p>Ghosts Ahoy is listed in <code>Quests.kt</code> and <code>Requirement.kt</code>, but it has no quest class in the server source. The Green Ghost tavern has no beer shop in the source; the innkeeper&rsquo;s dialogue says the pumps are dry.</p>
+  </section>
+</article>
+        <div data-shell="footer"></div>
+      </main>
+    </div>
+  </div>
+
+  <div data-shell="dialogs"></div>
+
+  <script src="assets/shell.js?v=20261220a"></script>
+  <script src="assets/articles.js?v=20261220a"></script>
+  <script src="assets/search-index.js?v=20261220a"></script>
+  <script src="assets/page-meta.js?v=20261220a"></script>
+  <script src="script.js?v=20261220a"></script>
+</body>
+</html>

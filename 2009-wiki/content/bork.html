@@ -1,0 +1,151 @@
+<!--meta
+title: Bork - 9Lite Wiki
+description: Bork in 2009Scape: Chaos Tunnels portal, What Lies Below requirement, combat stats, Ork legion summons, Slayer XP, drops and daily lock.
+category: Monster
+tab: bestiary.html
+modified: 2026-12-30
+-->
+<nav class="breadcrumb" aria-label="Breadcrumb">
+  <a href="index.html">Main Page</a>
+  <span class="sep" aria-hidden="true">/</span>
+  <a href="bestiary.html">Bestiary</a>
+  <span class="sep" aria-hidden="true">/</span>
+  <span aria-current="page">Bork</span>
+</nav>
+<article class="wiki-article">
+<header class="article-header">
+  <p class="article-kicker">Bestiary boss</p>
+  <h1>Bork</h1>
+  <p class="article-meta">Last modified <time datetime="2026-12-30">30 December 2026</time> &bull; Based on the 2009Scape server and 9Lite client source code</p>
+</header>
+
+<aside class="article-side" aria-label="Bork quick facts">
+  <section class="quick-facts" aria-labelledby="facts-heading">
+    <h2 id="facts-heading">Quick facts</h2>
+    <dl>
+      <div><dt>Combat level</dt><dd>267</dd></div>
+      <div><dt>Lifepoints</dt><dd>300</dd></div>
+      <div><dt>NPC IDs</dt><dd>7133 (fight handler) and 7134 (also tracked)</dd></div>
+      <div><dt>Attack speed</dt><dd>6 ticks</dd></div>
+      <div><dt>Location</dt><dd>Instanced cavern reached through the Chaos Tunnels</dd></div>
+      <div><dt>Quest requirement</dt><dd><a href="what-lies-below.html">What Lies Below</a></dd></div>
+      <div><dt>Slayer XP</dt><dd>5,000 first kill, then 1,500</dd></div>
+      <div><dt>Boss kill counter</dt><dd>Bork (NPC 7133 and 7134)</dd></div>
+    </dl>
+  </section>
+</aside>
+
+<div class="article-intro">
+  <p class="article-lead">Bork is an ork boss in an instanced cavern under the Chaos Tunnels. In 2009Scape the fight is handled by <code>BorkNPC.java</code> as NPC ID 7133. It has 300 lifepoints, attacks with melee, summons three Ork legions when it falls below half health, and gives Slayer experience on every kill.</p>
+  <p class="article-note">Every number on this page comes from the server cache, <code>npc_configs.json</code>, <code>drop_tables.json</code> and the Bork and Chaos Tunnel handler classes. Where the source does not define a rule, this page does not add one.</p>
+</div>
+
+<nav class="toc" aria-labelledby="toc-heading">
+  <h2 id="toc-heading">Contents</h2>
+  <ul>
+    <li><a href="#overview">Overview</a></li>
+    <li><a href="#stats">Combat stats</a></li>
+    <li><a href="#location">Location and access</a></li>
+    <li><a href="#fight">The fight</a></li>
+    <li><a href="#rewards">Slayer XP and drops</a></li>
+    <li><a href="#tracking">Daily lock and kill counter</a></li>
+    <li><a href="#related">Related pages</a></li>
+    <li><a href="#source-notes">Source notes</a></li>
+  </ul>
+</nav>
+
+<section class="article-section" id="overview" aria-labelledby="overview-heading">
+  <h2 id="overview-heading">Overview</h2>
+  <p>Bork is listed in the server cache as two fightable definitions: NPC 7133 and NPC 7134. <code>BorkNPC.java</code> registers its custom class for ID 7133 only. The <code>BossKillCounter</code> entry <code>BORK</code> covers both IDs, and <code>NPCDropTables.MESSAGE_NPCS</code> also lists both IDs. The config for 7133 gives Bork 300 lifepoints, 100 Attack, 90 Strength, 80 Defence, 1 Ranged and 1 Magic. The config for 7134 also lists 300 lifepoints but much lower combat levels.</p>
+  <p>The fight takes place in a separate dynamic region created by the Bork cutscene. The Chaos Tunnels portal at 3142, 5545 checks the <a href="what-lies-below.html">What Lies Below</a> quest, then starts the cutscene. See <a href="bosses.html">Bosses</a> for the boss list and <a href="the-wilderness.html">The Wilderness</a> for the Chaos Tunnels.</p>
+</section>
+
+<section class="article-section" id="stats" aria-labelledby="stats-heading">
+  <h2 id="stats-heading">Combat stats</h2>
+  <p>The cache NPC definition supplies the combat level of 267. The <code>bonuses</code> field for NPC 7133 is <code>200,120,100,300,300,120,400,500,300,200,300,400,200,90,0</code>. The config sets attack speed to 6 ticks, respawn delay to 60 ticks and poison immunity. The handler sets the custom NPC class and makes Bork attack the player during the cutscene.</p>
+  <div class="table-scroll">
+    <table class="wiki-table">
+      <caption>Bork values from the cache and <code>npc_configs.json</code>.</caption>
+      <thead>
+        <tr>
+          <th scope="col">Field</th>
+          <th scope="col">Value</th>
+          <th scope="col">Source note</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><th scope="row">Combat level</th><td class="num">267</td><td>Cache NPC definition for 7133.</td></tr>
+        <tr><th scope="row">Lifepoints</th><td class="num">300</td><td><code>lifepoints</code> config value for both IDs.</td></tr>
+        <tr><th scope="row">Attack / Strength / Defence</th><td class="num">100 / 90 / 80</td><td>Config levels for 7133.</td></tr>
+        <tr><th scope="row">Ranged / Magic</th><td class="num">1 / 1</td><td>Config levels for 7133.</td></tr>
+        <tr><th scope="row">Attack speed</th><td class="num">6 ticks</td><td><code>attack_speed</code> config value.</td></tr>
+        <tr><th scope="row">Respawn delay</th><td class="num">60 ticks</td><td><code>respawn_delay</code> config value.</td></tr>
+        <tr><th scope="row">Poison immune</th><td>Yes</td><td><code>poison_immune</code> config value.</td></tr>
+        <tr><th scope="row">Ork legion</th><td>NPC 7135, 100 LP, 68 Attack and Strength</td><td>Config for <code>Ork legion</code>.</td></tr>
+        <tr><th scope="row">Dagon'hai Elite</th><td>NPC 7137, 70 LP, 90 Magic</td><td>Config for the wizard in the cutscene.</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section class="article-section" id="location" aria-labelledby="location-heading">
+  <h2 id="location-heading">Location and access</h2>
+  <p>Bork is not in the static spawn file. The player reaches the fight through the Chaos Tunnels in the Wilderness. <code>ChaosTunnelZone.java</code> has a portal object 28779 at 3142, 5545 that checks for the <a href="what-lies-below.html">What Lies Below</a> quest with <code>hasRequirement(player, Quests.WHAT_LIES_BELOW)</code>. If the quest is complete, it starts the activity named <code>Bork cutscene</code>. Other portals in the tunnel can be stained with dark magic and can send the player to a random portal location.</p>
+  <p>The cutscene creates dynamic region 12374 with music 488 and multicombat on. A Dagon'hai wizard (NPC 7137) speaks to the player: "Our Lord Zamorak has power over life and death, [name]! He has seen fit to resurrect Bork to continue his great work...and now you will fall before him". The player replies with "Uh - oh! Here we go again." if they have killed Bork before, or "Oh boy..." on the first kill. The fight then begins with Bork and the wizard attacking the player.</p>
+</section>
+
+<section class="article-section" id="fight" aria-labelledby="fight-heading">
+  <h2 id="fight-heading">The fight</h2>
+  <p>Bork is a melee fighter. Its <code>handleTickActions</code> method starts a combat attack against the player whenever it is not movement-locked and not already attacking. The Dagon'hai Elite in the same fight cannot be attacked: its <code>isAttackable</code> method returns false and its <code>checkImpact</code> neutralizes all hits. The elite attacks the player with magic.</p>
+  <p><strong>Ork legion.</strong> The first time Bork's lifepoints fall below half of its Hitpoints level, <code>checkImpact</code> calls <code>spawnLegion</code>. The handler locks the player and Bork, disables the player's impact handler for 14 ticks, plays animation 8757 and makes Bork say "Come to my aid, brothers!". The player sees "Bork strikes the ground with his axe." and interface 691 opens. After 13 ticks, three Ork legions (NPC 7135) spawn near Bork with graphic 1314, become aggressive and attack the player. Each legion has 100 lifepoints and says one of the legion lines, such as "For Bork!" or "Form a triangle!!", every 30 ticks.</p>
+  <p><strong>Death cutscene.</strong> When Bork dies, <code>commenceDeath</code> clears the legions and locks the player. Interface 693 opens, and after 10 ticks the player says "That monk - he called to Zamorak for revenge!". The player also sees "Something is shaking the whole cavern! You should get out of here quick!" and the camera shakes. The tabs and minimap then return.</p>
+</section>
+
+<section class="article-section" id="rewards" aria-labelledby="rewards-heading">
+  <h2 id="rewards-heading">Slayer XP and drops</h2>
+  <p><code>BorkNPC.handleDrops</code> gives Slayer experience directly. A player with the <code>first-bork</code> attribute gets 5,000 Slayer XP and loses the attribute. Every later kill gives 1,500 Slayer XP.</p>
+  <p>The handler then creates its own drop list. It rolls one <code>ChanceItem</code> for each entry and places the result on the ground for the player. The normal list is:</p>
+  <ul>
+    <li>Big bones, 1</li>
+    <li>Blue charm, 5</li>
+    <li>Crimson charm, 7</li>
+    <li>Green charm, 2</li>
+    <li>Coins, 2,000 to 10,000</li>
+    <li>Uncut ruby, 1</li>
+    <li>Uncut emerald, 1</li>
+    <li>Uncut sapphire, 1</li>
+  </ul>
+  <p>If the player's cape slot contains an item whose name includes "ring of wealth", the handler uses a different list: big bones 1, blue charm 5, crimson charm 10, green charm 3, uncut diamond 1, coins 2,000 to 10,000, uncut ruby 2 and uncut emerald 3. It does not add an uncut sapphire to that list.</p>
+  <p>After that special drop list, the handler calls the normal drop table code only when <code>RandomFunction.random(5) == 1</code>, a 1 in 5 chance. The <code>drop_tables.json</code> entry for IDs 7133 and 7134 has a main roll with a 1 in 132 chance of the rare drop and normal bone and clue entries. See <a href="drop-tables.html">Drop table lookup</a> for the recorded table.</p>
+</section>
+
+<section class="article-section" id="tracking" aria-labelledby="tracking-heading">
+  <h2 id="tracking-heading">Daily lock and kill counter</h2>
+  <p><code>ChaosTunnelZone</code> stores a per-username flag in the server store archive <code>daily-bork-killed</code> before it starts the cutscene. On a hosted world, a player with the flag set sees "The portal's magic is too weak to teleport you right now." The daily entries are cleared at server midnight by <code>MajorUpdateWorker.kt</code> through <code>ServerStore.clearDailyEntries()</code>. The check only blocks the portal on a hosted world; the source allocates the flag before every fight.</p>
+  <p>Killing Bork calls <code>BossKillCounter.addToBossKillCount</code> for the Bork entry, which includes NPC IDs 7133 and 7134. The announcer list <code>MESSAGE_NPCS</code> also includes both IDs. See <a href="bosses.html#tracking-and-announcements">Bosses</a> for how the kill counter and announcements work.</p>
+</section>
+
+<section class="article-section" id="related" aria-labelledby="related-heading">
+  <h2 id="related-heading">Related pages</h2>
+  <ul>
+    <li><a href="bosses.html">Bosses</a></li>
+    <li><a href="bestiary.html">Bestiary</a></li>
+    <li><a href="the-wilderness.html">The Wilderness</a></li>
+    <li><a href="what-lies-below.html">What Lies Below</a></li>
+    <li><a href="drop-tables.html">Drop table lookup</a></li>
+    <li><a href="slayer.html">Slayer</a></li>
+  </ul>
+</section>
+
+<section class="article-section" id="source-notes" aria-labelledby="source-notes-heading">
+  <h2 id="source-notes-heading">Source notes</h2>
+  <ul>
+    <li><code>2009scape-master/Server/src/main/content/region/wilderness/handlers/BorkNPC.java</code> &mdash; NPC IDs, combat, Ork legion spawn, cutscene, death dialogue, Slayer XP and custom drops.</li>
+    <li><code>2009scape-master/Server/src/main/content/region/wilderness/handlers/ChaosTunnelZone.java</code> &mdash; portal 28779, What Lies Below check, cutscene start and <code>daily-bork-killed</code> flag.</li>
+    <li><code>2009scape-master/Server/src/main/core/worker/MajorUpdateWorker.kt</code> and <code>core/ServerStore.kt</code> &mdash; daily entry reset.</li>
+    <li><code>2009scape-master/Server/src/main/content/data/BossKillCounter.kt</code> &mdash; Bork kill counter entry.</li>
+    <li><code>2009scape-master/Server/data/configs/npc_configs.json</code> and <code>drop_tables.json</code> &mdash; stats, spawn and drop tables.</li>
+  </ul>
+  <p>9Lite is the game client. 2009Scape is the server project.</p>
+</section>
+</article>

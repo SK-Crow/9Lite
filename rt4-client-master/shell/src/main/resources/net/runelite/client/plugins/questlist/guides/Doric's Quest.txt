@@ -1,6 +1,15 @@
 # Doric's Quest
 start: 2953,3450,0
-requirements: 15 Mining
+requirements: none
+requirement: None. Level 15 Mining helps but is not required.
+recommended: Level 15 Mining makes the ore mining faster.
+required-item: 6 Clay
+required-item: 4 Copper ore
+required-item: 2 Iron ore
+reward: 1 Quest Point
+reward: 1300 Mining XP
+reward: 180 Coins
+reward: Use of Doric's anvils
 # Varp 31 is the quest's own config (DoricsQuest.kt: super(..., 31, 0, 1, 100)):
 # 0 not started, 1 in progress, 100 done.
 watch: varp 31
@@ -12,11 +21,22 @@ pick: 1,1
 line: I can start this quest by speaking to Doric who is North of
 stage: 0
 ---
-step: Mine 6 clay, 4 copper ore and 2 iron ore in the Dwarven Mine, east of Doric.
+step: Mine 6 clay in the Dwarven Mine, east of Doric.
+at: 3028,9850,0
+items: Clay
+line: I need to collect the following materials and bring them all
+count: 6 Clay
+stage: 1
+---
+step: Mine 4 copper ore in the Dwarven Mine.
+at: 3028,9850,0
+items: Clay, Copper ore
+count: 4 Copper ore
+---
+step: Mine 2 iron ore in the Dwarven Mine.
 at: 3028,9850,0
 items: Clay, Copper ore, Iron ore
-line: I need to collect the following materials and bring them all
-stage: 1
+count: 2 Iron ore
 ---
 step: Bring the 6 clay, 4 copper ore and 2 iron ore back to Doric.
 at: 2953,3450,0

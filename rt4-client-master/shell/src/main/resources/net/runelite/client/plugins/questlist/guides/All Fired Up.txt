@@ -3,7 +3,16 @@
 # AllFiredUp.kt: Quest(..., 1282, 5133, 0, 1, 90)).
 watch: varbit 5133
 start: 3220,3471,0
-requirements: 43 Firemaking and Priest in Peril complete.
+requirements: 43 Firemaking, Priest in Peril complete
+requirement: Level 43 Firemaking
+requirement: Completion of Priest in Peril
+required-item: Tinderbox
+required-item: 45 Logs
+recommended: Bring 45 logs (normal, oak, willow, maple, yew or magic): 20 for Blaze's beacon, 20 for Squire Fyre's beacon and 5 to restore Blaze's beacon. Keep each load one type of log.
+reward: 1 Quest Point
+reward: 20,000 Coins
+reward: 5,500 Firemaking XP
+reward: Full access to the beacon network
 
 step: Talk to King Roald in Varrock Palace and agree to test the beacon network.
 at: 3220,3471,0
@@ -11,7 +20,7 @@ npc: King Roald
 line: I can start this quest by speaking to King Roald
 stage: 0
 ---
-step: Talk to Blaze Sharpeye at the beacon by the River Salve, south-east of the Temple of Paterdomus.
+step: Talk to Blaze Sharpeye at the beacon near the Temple of Paterdomus, at the source of the River Salve.
 at: 3396,3464,0
 npc: Blaze Sharpeye
 line: King Roald asked me to talk to the head fire-tender Blaze
@@ -25,13 +34,19 @@ line: Blaze has asked me to light the nearby beacon
 step: Talk to Blaze Sharpeye again after the beacon is lit.
 at: 3396,3464,0
 npc: Blaze Sharpeye
-line: I've placed twenty logs on the beacon and lit the fire with
+line: Now that it's blazing brightly, perhaps I
 ---
-step: Talk to Squire Fyre at the beacon near the Rag and Bone Man's hovel, north-east of Varrock, and add logs to the dying beacon to restore it.
+step: Talk to Squire Fyre at the beacon west of the Rag and Bone Man's hovel, north-east of Varrock, for permission, then put 20 logs of one type on her beacon and light it with a tinderbox. Then return to Blaze Sharpeye.
 at: 3343,3510,0
 npc: Squire Fyre
+items: Logs, Tinderbox
+line: Blaze has now asked me to light the beacon tended by
+---
+step: Talk to Blaze Sharpeye again. He asks you to maintain the beacon nearest him: add five logs of the same type to the dying beacon to restore it.
+at: 3396,3464,0
+npc: Blaze Sharpeye
 items: Logs
-line: I need permission from Squire Fyre to light the beacon
+line: Blaze has now asked me to maintain the nearby beacon
 ---
 step: Talk to Blaze Sharpeye again to report that the beacon is burning.
 at: 3396,3464,0
@@ -42,3 +57,4 @@ step: Talk to King Roald in Varrock Palace to claim the reward.
 at: 3220,3471,0
 npc: King Roald
 line: I need to talk to King Roald in Varrock Palace to claim my
+stage: 90

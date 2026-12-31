@@ -1,6 +1,27 @@
 # Dragon Slayer
+# varp 176 values 0/1/10 (DragonSlayer.kt: Quest(..., 176, 0, 1, 10)).
 start: 3190,3358,0
 requirements: 32 Quest Points
+requirement: 32 Quest Points
+required-item: Maze key
+required-item: Lobster pot
+required-item: Unfired bowl
+required-item: Silk
+required-item: Wizard's mind bomb
+required-item: 10,000 Coins
+required-item: Anti-dragon shield
+required-item: 2,000 Coins
+required-item: 3 Plank
+required-item: 90 Steel nails
+required-item: Hammer
+required-item: Crandor map
+recommended: Combat gear and food to kill Elvarg (level 83). Or kill Wormbrain and use Telekinetic Grab on his dropped map part to avoid paying 10,000 coins.
+enemy: Elvarg (level 83)
+reward: 2 Quest Points
+reward: 18,650 Strength XP
+reward: 18,650 Defence XP
+reward: Ability to wear the rune platebody
+watch: varp 176
 
 step: Talk to the Guildmaster in the Champions' Guild, south-west of Varrock.
 at: 3190,3358,0
@@ -29,22 +50,20 @@ step: Talk to the Oracle on Ice Mountain, then open the magic door in the Dwarve
 at: 3010,3502,0
 npc: Oracle
 items: Lobster pot, Unfired bowl, Silk, Wizard's mind bomb
-line: One-third of the map is hidden and only the
 ---
 step: Talk to Wormbrain in the Port Sarim jail and pay 10,000 coins for the third map part.
 at: 3013,3189,0
 npc: Wormbrain
 items: Coins
-line: One-third of the map was stolen by a
 ---
-step: Ask the Duke of Lumbridge for the anti-dragonbreath shield, buy the Lady Lumbridge from Klarense in Port Sarim for 2,000 coins, repair it with 3 planks, 30 steel nails and a hammer, and get Captain Ned in Draynor to sail it.
+step: Use the three map parts together to make the Crandor map. Ask the Duke of Lumbridge for the anti-dragonbreath shield, buy the Lady Lumbridge from Klarense in Port Sarim for 2,000 coins, repair it three times with 3 planks (30 steel nails per plank, 90 total) and a hammer, then take the Crandor map to Captain Ned in Draynor Village to agree to sail.
 at: 3212,3220,1
 npc: Duke Horacio
-items: Anti-dragon shield, Plank, Steel nails, Hammer, Coins
-line: I should ask the
+items: Anti-dragon shield, Crandor map, Plank, Steel nails, Hammer, Coins
 ---
-step: Sail to Crandor with Ned, wear the anti-dragon shield and kill Elvarg, then return to Oziach for the reward.
+step: Board the Lady Lumbridge in Port Sarim and sail to Crandor with Ned. Wear the anti-dragon shield, kill Elvarg, take Elvarg's head, then return to Oziach for the reward.
 at: 3069,3516,0
 npc: Oziach
-items: Anti-dragon shield, Crandor map
-line: Now all I need to do is kill the
+items: Anti-dragon shield, Elvarg's head
+line: Now I should go to my ship in
+stage: 10

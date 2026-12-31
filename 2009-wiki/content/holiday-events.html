@@ -1,0 +1,312 @@
+<!--meta
+title: Holiday events - 9Lite Wiki
+description: Holiday events in 2009Scape: Christmas Giftmas and Christmas and Halloween holiday random events, Easter eggs, trick-or-treating and April Fools, from the server source.
+category: Guide
+tab:
+modified: 2026-12-31
+-->
+<nav class="breadcrumb" aria-label="Breadcrumb">
+  <a href="index.html">Main Page</a>
+  <span class="sep" aria-hidden="true">/</span>
+  <a href="activities.html">Activities</a>
+  <span class="sep" aria-hidden="true">/</span>
+  <span aria-current="page">Holiday events</span>
+</nav>
+<article class="wiki-article">
+<header class="article-header">
+  <p class="article-kicker">9Lite Wiki guide</p>
+  <h1>Holiday events</h1>
+  <p class="article-meta">Last modified <time datetime="2026-12-31">31 December 2026</time> &bull; Based on the 2009Scape server and 9Lite client source code</p>
+</header>
+
+<aside class="article-side" aria-label="Holiday events quick facts">
+  <section class="quick-facts" aria-labelledby="facts-heading">
+    <h2 id="facts-heading">Quick facts</h2>
+    <dl>
+      <div><dt>Event folders</dt><dd>4: Christmas, Easter, Halloween and April Fools</dd></div>
+      <div><dt>Holiday random event types</dt><dd>14: 7 Halloween and 7 Christmas</dd></div>
+      <div><dt>Default gap between holiday randoms</dt><dd>30 to 90 minutes</dd></div>
+      <div><dt>Default holiday random duration</dt><dd>30 seconds; some events set 1 to 3 minutes</dd></div>
+      <div><dt>Default holiday settings</dt><dd>All holiday flags false in <code>default.conf</code></dd></div>
+      <div><dt>Christmas Giftmas</dt><dd>Off unless enabled through the server archive or <code>::toggle-giftmas</code></dd></div>
+      <div><dt>Easter active month</dt><dd>April, checked when the server starts</dd></div>
+      <div><dt>April Fools date</dt><dd>1 April, with a separate config flag</dd></div>
+      <div><dt>Server folder</dt><dd><code>core/game/worldevents/holiday/</code></dd></div>
+    </dl>
+  </section>
+</aside>
+
+<div class="article-intro">
+  <p class="article-lead">Holiday events are seasonal content in 2009Scape. The holiday folder holds four event families: Christmas, Easter, Halloween and April Fools. Christmas and Halloween also have holiday random events that appear near a player. Christmas has the Giftmas mystery box system, Easter drops eggs around five areas, Halloween has trick-or-treating and candy, and April Fools has a joke <code>::wheel</code> command.</p>
+  <p class="article-note">Every rule, NPC ID, item ID, reward and command on this page comes from the 2009Scape server source in <code>core/game/worldevents/holiday/</code> and the files it calls. The page notes where the local source does not register a class or leaves a feature incomplete. 9Lite is the game client; 2009Scape is the server project. Holiday events are separate from the normal <a href="random-events.html">random events</a>.</p>
+</div>
+
+<nav class="toc" aria-labelledby="toc-heading">
+  <h2 id="toc-heading">Contents</h2>
+  <ul>
+    <li><a href="#how-enabled">How holiday events are enabled</a></li>
+    <li><a href="#holiday-randoms">Holiday random events</a></li>
+    <li><a href="#christmas">Christmas</a></li>
+    <li><a href="#easter">Easter</a></li>
+    <li><a href="#halloween">Halloween</a></li>
+    <li><a href="#april-fools">April Fools</a></li>
+    <li><a href="#source-status">Source status and gaps</a></li>
+    <li><a href="#related">Related pages</a></li>
+    <li><a href="#source-notes">Source notes</a></li>
+  </ul>
+</nav>
+
+<section class="article-section" id="how-enabled" aria-labelledby="how-enabled-heading">
+  <h2 id="how-enabled-heading">How holiday events are enabled</h2>
+  <p>The holiday pieces use different switches. Giftmas reads a value in the server store. Holiday random events use a config flag plus a date range. Easter checks the month when the server loads content. April Fools checks the date and its own config flag. The default config file <code>Server/worldprops/default.conf</code> sets <code>holiday_event_randoms = false</code>, <code>force_halloween_randoms = false</code>, <code>force_christmas_randoms = false</code>, <code>april_fools_event = false</code> and <code>force_april_fools = false</code>.</p>
+  <div class="table-scroll">
+    <table class="wiki-table">
+      <thead>
+        <tr><th scope="col">Event</th><th scope="col">When it is active</th><th scope="col">How to turn it on</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>Christmas Giftmas</td><td>When <code>giftmas.active</code> is true in the <code>world-event-status</code> store.</td><td>Admin command <code>::toggle-giftmas</code>. The server store file currently holds <code>"giftmas": {}</code>, so it starts off.</td></tr>
+        <tr><td>Halloween holiday randoms</td><td>17 October to 7 November inclusive, or when <code>force_halloween_randoms</code> is true, and <code>holiday_event_randoms</code> is true.</td><td>Config flags or admin command <code>::forcehrevents halloween</code>.</td></tr>
+        <tr><td>Christmas holiday randoms</td><td>1 December to 31 December inclusive, or when <code>force_christmas_randoms</code> is true, and <code>holiday_event_randoms</code> is true.</td><td>Config flags or admin command <code>::forcehrevents christmas</code>.</td></tr>
+        <tr><td>Easter</td><td>The whole of April, or when <code>world.force_easter_randoms</code> is true. Checked once at server startup.</td><td>Start the server in April or set <code>world.force_easter_randoms</code> in the config.</td></tr>
+        <tr><td>April Fools</td><td>Only on 1 April when <code>april_fools_event</code> is true, or when <code>force_april_fools</code> is true.</td><td>Config flags or admin command <code>::forcehrevents aprilfools</code>.</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p><code>ServerConfigParser.kt</code> reads the config keys as <code>world.holiday_event_randoms</code>, <code>world.force_halloween_randoms</code>, <code>world.force_christmas_randoms</code>, <code>world.force_easter_randoms</code>, <code>world.april_fools_event</code> and <code>world.force_april_fools</code>. The parser defaults all of them to false. Easter has no admin command of its own; <code>FORCE_EASTER_EVENTS</code> is only set from the config.</p>
+  <p><code>HolidayRandoms</code> also sends a login message when it is active for the season: &ldquo;A chill goes down your spine...&rdquo; for Halloween and &ldquo;Happy Holidays.&rdquo; for Christmas. It removes its timer for artificial players, for players when <code>holiday_event_randoms</code> is false, and when the date is outside the seasonal window.</p>
+</section>
+
+<section class="article-section" id="holiday-randoms" aria-labelledby="holiday-randoms-heading">
+  <h2 id="holiday-randoms-heading">Holiday random events</h2>
+  <p><code>HolidayRandoms.kt</code> is a persistent player timer named <code>holiday</code> with <code>isAuto = true</code>. It schedules the next run with <code>RandomFunction.random(minutesToTicks(30), minutesToTicks(90) + 1)</code>, which is a gap of about 30 to 90 minutes. If it cannot spawn an event, it delays for 50 ticks and tries again later.</p>
+  <p>A holiday random cannot spawn when the player is in a zone with the <code>RANDOM_EVENTS</code> restriction, when a normal random event NPC is active for the player, when another holiday event NPC is active, when the timer is paused, or when the player is in combat. The event is picked from the appropriate list in <code>HolidayRandomEvents</code>: 7 Halloween entries or 7 Christmas entries. There is no random event pool for Easter or April Fools.</p>
+  <p>Every event extends <code>HolidayRandomEventNPC</code>. It spawns near the player, follows the player, and has a default timer of <code>secondsToTicks(30)</code>, which is 50 ticks or 30 seconds. Individual events can change that timer. The timer does not count down while the player attribute <code>holidayrandom:pause</code> is true. The event also ends if the player becomes inactive or moves more than 10 tiles away. When an active event ends, the NPC is removed with <code>poofClear</code> and sound 1931.</p>
+  <p>When a player talks to a holiday random NPC, <code>NPCTalkListener</code> checks whether the NPC is the player&rsquo;s active holiday event NPC. If it is not, the player gets the message &ldquo;They aren&rsquo;t interested in talking to you.&rdquo;. Extra NPCs created by the snowman fight are marked with <code>holiday_random_extra_npc</code> and route their talk option to the same event.</p>
+  <p>The admin command <code>::hrevent [-p] &lt;player name&gt; [-e &lt;event name&gt;]</code> spawns a specific holiday random for a player, or lists the event names when used with no arguments. It rejects the command when the command user has no active <code>HolidayRandoms</code> timer. <code>::forcehrevents &lt;halloween|christmas|aprilfools&gt;</code> turns on forced holiday flags for online players, and <code>::stophrevents</code> turns the random events off.</p>
+  <div class="table-scroll">
+    <table class="wiki-table">
+      <thead>
+        <tr><th scope="col">Event</th><th scope="col">Festival</th><th scope="col">NPC</th><th scope="col">What happens</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>BLACK_CAT</td><td>Halloween</td><td>Black Cat (4607)</td><td>Hisses and plays a cat attack sound. If the player is within 3 tiles, it scratches for 1 damage (0 at under 5 lifepoints) and leaves.</td></tr>
+        <tr><td>SPIDER</td><td>Halloween</td><td>Spider (61)</td><td>Player says &ldquo;Eww a spider!&rdquo;. If the player is within 3 tiles, the player stomps it; it takes 2 damage. If not, it runs away. Players cannot attack it.</td></tr>
+        <tr><td>GHOST</td><td>Halloween</td><td>Ghost (2716)</td><td>Non-aggressive. Says &ldquo;WooooOOOooOOo&rdquo;, plays a ghost sound, and sends &ldquo;The air suddenly gets colder...&rdquo;. Sometimes laughs.</td></tr>
+        <tr><td>ZOMBIE</td><td>Halloween</td><td>Zombie (2714)</td><td>Crawls out of the ground; 50% chance to bite for 2 damage (0 at under 5 lifepoints) and turns the player into NPC 2866 for 1 minute. Otherwise misses.</td></tr>
+        <tr><td>WITCH</td><td>Halloween</td><td>Witch (611)</td><td>One of five spells: transforms the player to NPC 3138 (1 minute), hits for 2 damage, makes the player dance, transforms the player to NPC 6835 (1 minute), or transforms the player to NPC 3293 (1 minute).</td></tr>
+        <tr><td>DEATH</td><td>Halloween</td><td>Death (2862)</td><td>Appears with a visual, plays sound and a jingle, and says one of three warnings to the player. Then leaves.</td></tr>
+        <tr><td>VAMPIRE</td><td>Halloween</td><td>Vampire (1023)</td><td>50% chance to bite for 2 damage (0 at under 5 lifepoints) and turns the player into NPC 1023 for 1 minute. Otherwise misses.</td></tr>
+        <tr><td>CHOIR</td><td>Christmas</td><td>Zanaris choir (3312)</td><td>Sings one of four short song snippets. Has no talk dialogue or reward. Ends after the song.</td></tr>
+        <tr><td>SANTA</td><td>Christmas</td><td>Santa Claus (8540)</td><td>Lasts 2 minutes. Checks the naughty or nice list: a nice player gets one roll from the Giftmas mystery box loot table; a naughty player gets 1 to 20 coal (454).</td></tr>
+        <tr><td>SNOWMAN_FIGHT</td><td>Christmas</td><td>Barbarian Snowman (6742) plus one of Dragon (6743), Dwarf (6744) or Pirate (6745)</td><td>Lasts 3 minutes. Two snowmen fight each other on the spot.</td></tr>
+        <tr><td>JACK_FROST</td><td>Christmas</td><td>Jack Frost (8517)</td><td>Lasts 1 minute. Moves around 2 to 3 tiles from the player and throws snowballs. Says he does not want to talk.</td></tr>
+        <tr><td>SNOWMAN</td><td>Christmas</td><td>Snowman (6746)</td><td>Lasts 2 minutes. Asks for a snowball (11951). Gives the Snowman Dance emote, or a lamp (2528) if the emote is already unlocked.</td></tr>
+        <tr><td>SNOWSTORM</td><td>Christmas</td><td>Snow (6740), five NPCs</td><td>Lasts 2 minutes. Unlocks one of six music track IDs for nearby players and makes wind sounds.</td></tr>
+        <tr><td>COOK</td><td>Christmas</td><td>Cook (4239)</td><td>Lasts 3 minutes. Offers a fresh baked cake: plain cake (1891), chocolate cake (1897) or mint cake (9475).</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>The event list in <code>HolidayRandomEvents.kt</code> has 14 entries in that order. Each festival picks uniformly from its own list with Kotlin&rsquo;s <code>random()</code>. When an appearance-changing event ends, <code>ResetHolidayAppearance</code> runs after 1 minute and resets the player appearance with <code>transformNPC(-1)</code>, sound 3010 and visual 86.</p>
+</section>
+
+<section class="article-section" id="christmas" aria-labelledby="christmas-heading">
+  <h2 id="christmas-heading">Christmas</h2>
+  <p>The Christmas folder holds <code>Giftmas.kt</code> and the Christmas random event NPCs. Giftmas is a normal content plugin, not a <code>WorldEvent</code> subclass. It loads as a startup, login, interaction and command listener. Its <code>startup()</code> method calls <code>checkActive()</code>, which reads <code>active</code> from <code>world-event-status.json</code> under <code>giftmas</code>. The current file has an empty object, so Giftmas starts off.</p>
+
+  <h3 id="giftmas">Giftmas and mystery boxes</h3>
+  <p>An admin turns Giftmas on or off with <code>::toggle-giftmas</code>. When Giftmas is active, opening a mystery box (item 6199) removes the box, rolls the <code>MBOX_LOOT</code> table, sends &ldquo;You open the mystery box and find ...&rdquo; and gives the reward. When Giftmas is active, the plugin also hooks XP gains for online players at startup and for players on login.</p>
+  <p>The XP hook only considers a gain of at least 25 XP. It then rolls 1 in 15 with <code>RandomFunction.roll(15)</code>. A player can receive at most 15 gifts per day from non-combat skills and 5 per day from combat skills (skill IDs 0 to 6). There is also a 5-second cooldown from <code>System.currentTimeMillis() + 5000L</code>. A successful roll adds one mystery box (6199), stores the cooldown in <code>/save:christmas-cooldown</code>, and sends &ldquo;You find a present while training!&rdquo;. On the last allowed gift it sends either &ldquo;You have reached your daily limit of presents from skilling!&rdquo; or &ldquo;You have reached your daily limit of presents from combat!&rdquo;. The daily counters are in the server store archives <code>daily-xmas-gifts-combat</code> and <code>daily-xmas-gifts-skilling</code>. The daily restart worker calls <code>ServerStore.clearDailyEntries()</code>, which clears every store archive whose name contains &ldquo;daily&rdquo;.</p>
+  <p>The <code>MBOX_LOOT</code> table is a weighted table. The weights below are the values in <code>Giftmas.kt</code>, not guaranteed percentages. The table also adds easy, medium and hard clue scroll rolls and a rare drop table roll.</p>
+  <div class="table-scroll">
+    <table class="wiki-table compact-table">
+      <thead>
+        <tr><th scope="col">Reward</th><th scope="col">Amount</th><th scope="col">Weight in source</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>Toy horsey (2520, 2522, 2524, 2526)</td><td>1 each</td><td>0.025 each</td></tr>
+        <tr><td>Toy kite (12844)</td><td>1</td><td>0.025</td></tr>
+        <tr><td>Coal (453)</td><td>1</td><td>0.025</td></tr>
+        <tr><td>Molten glass (1776)</td><td>25 to 50</td><td>0.25</td></tr>
+        <tr><td>Flax (1780)</td><td>15 to 70</td><td>0.25</td></tr>
+        <tr><td>Bow string (1778)</td><td>10 to 50</td><td>0.15</td></tr>
+        <tr><td>Uncut sapphire (1624), emerald (1622), ruby (1620), diamond (1618)</td><td>1 to 5 each</td><td>0.15 each</td></tr>
+        <tr><td>Uncut sapphire (1624), emerald (1622), ruby (1620), diamond (1618)</td><td>100 each</td><td>0.0015 each</td></tr>
+        <tr><td>Pure essence (7937)</td><td>1 to 50</td><td>0.15</td></tr>
+        <tr><td>Pure essence (7937)</td><td>1,000</td><td>0.0015</td></tr>
+        <tr><td>Ranarr seed (5295)</td><td>1 to 3</td><td>0.065</td></tr>
+        <tr><td>Snapdragon seed (5300)</td><td>1 to 3</td><td>0.065</td></tr>
+        <tr><td>Gold (12158), crimson (12160), blue (12163) and green (12159) charms</td><td>1 to 15 each</td><td>0.15 each</td></tr>
+        <tr><td>Purple sweets (10476)</td><td>1 to 15</td><td>0.25</td></tr>
+        <tr><td>Coins (995)</td><td>100 to 1,000</td><td>0.15</td></tr>
+        <tr><td>Coins (995)</td><td>50,000 to 100,000</td><td>0.0015</td></tr>
+        <tr><td>Coins (995)</td><td>1,000,000</td><td>0.0005</td></tr>
+        <tr><td>Nature rune (561)</td><td>1 to 10</td><td>0.15</td></tr>
+        <tr><td>Abyssal whip (4151)</td><td>1</td><td>0.00005</td></tr>
+        <tr><td>Santa hat (1050)</td><td>1</td><td>0.00005</td></tr>
+        <tr><td>Easy clue scroll roll</td><td>&mdash;</td><td>0.015</td></tr>
+        <tr><td>Medium clue scroll roll</td><td>&mdash;</td><td>0.010</td></tr>
+        <tr><td>Hard clue scroll roll</td><td>&mdash;</td><td>0.005</td></tr>
+        <tr><td>Rare drop table roll</td><td>&mdash;</td><td>0.015</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>The same loot table is used by Santa in the Christmas random event, without checking whether Giftmas itself is active.</p>
+
+  <h3 id="christmas-randoms">Christmas holiday random NPCs</h3>
+  <p>Christmas random NPCs appear only while Christmas holiday randoms are enabled. They can be forced with <code>::forcehrevents christmas</code> or encountered in December. Santa lasts 2 minutes and has a 2 in 3 chance to be nice: <code>playerisnice</code> is set to <code>!RandomFunction.roll(3)</code>. A nice player gets one roll from <code>Giftmas.MBOX_LOOT</code>. A naughty player gets coal (item 454) with an amount from <code>RandomFunction.random(1, 21)</code>, which is 1 to 20.</p>
+  <p>The Snowman (6746) lasts 2 minutes and asks for one snowball (11951). If the player has one, it is removed. If the player already has the Snowman Dance emote, the snowman gives a lamp (2528); otherwise it unlocks the Snowman Dance emote and sends &ldquo;You have unlocked the Snowman Dance emote!&rdquo;. If the player refuses or has no snowball, it leaves.</p>
+  <p>The Snowman Fight (6742) spawns one other snowman: Dragon (6743), Dwarf (6744) or Pirate (6745). The two fight each other, cannot be talked to, and each hit is set to <code>RandomFunction.getRandom(1)</code>, which is 0 or 1 damage. If they stop fighting, they are moved together and start again every 20 ticks. The event ends when one dies or the timer runs out.</p>
+  <p>The Snow Storm (6740) spawns five snow NPCs around the player. It unlocks one of the music track IDs 189, 208, 209, 532, 547 or 592 for every nearby player within 8 tiles, plays icy wind sound 2078 at random, and moves the snow every 8 ticks. It has no talk dialogue or item reward.</p>
+  <p>The Cook (4239) lasts 3 minutes and chats to the player while nearby. Talking opens a dialogue that offers a cake. Accepting gives one of plain cake (1891), chocolate cake (1897) or mint cake (9475) and removes the event NPC. Asking why he gives cakes away opens extra dialogue about the old Duke of Lumbridge. The Choir (3312) sings one of four short songs and then leaves; it has no talk dialogue. Jack Frost (8517) lasts 1 minute and throws snowballs at players 2 to 3 tiles away; talking to him sends &ldquo;He does not seem interested in talking.&rdquo;</p>
+</section>
+
+<section class="article-section" id="easter" aria-labelledby="easter-heading">
+  <h2 id="easter-heading">Easter</h2>
+  <p><code>EasterEvent</code> is a <code>WorldEvent</code> named <code>easter</code>. Its <code>checkActive(cal)</code> returns true when the startup calendar month is April (<code>Calendar.APRIL</code>) or when <code>FORCE_EASTER_EVENTS</code> is true. <code>ClassScanner</code> checks this when it loads content interfaces at server startup. If the check is false, the server does not add the event&rsquo;s tick, login or interaction listeners. There is no admin command for Easter.</p>
+  <p>Every tick, <code>EasterEvent.tick()</code> counts down <code>timeUntilNextEggSpawn</code>. When it reaches zero, it resets to <code>EGG_SPAWN_TIME = 5_000</code> ticks, which is about 50 minutes at 0.6 seconds per tick. It destroys all previously spawned eggs, picks one of five named areas, includes each spawn point in that area with a 50% chance (<code>RandomFunction.nextBool()</code>), and places a random egg on each chosen point. It then sends the news message &ldquo;Eggs have appeared in ...!&rdquo;. A player who logs in while eggs exist gets &ldquo;Eggs were last spotted in ...!&rdquo;.</p>
+  <div class="table-scroll">
+    <table class="wiki-table">
+      <thead>
+        <tr><th scope="col">Area name in source</th><th scope="col">Spawn points defined</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>Lumbridge</td><td>16</td></tr>
+        <tr><td>Draynor Village</td><td>18</td></tr>
+        <tr><td>Falador</td><td>17</td></tr>
+        <tr><td>Edgeville</td><td>12</td></tr>
+        <tr><td>Tree Gnome Stronghold</td><td>23</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>Eggs use item IDs 11027, 11028, 11029 and 11030, all named Easter egg. Ground eggs spawn for 5,000 ticks and are destroyed at the next spawn cycle. A player can take an egg from the ground or use the <code>release</code> option on an egg item in the inventory. Either way the player plays stomp animation 10017, the egg is removed, a graphics effect plays (1040 for 11027, 1045 for 11028, 1042 for 11029, 1043 for 11030), and <code>onEggBroken</code> runs.</p>
+  <p>Eggs can also appear while training. When the event is active, each player&rsquo;s login adds an XP gain hook. The hook ignores a roll if less than 10 ticks have passed since the last one, then rolls 1 in 64 with <code>EGG_RATE = 64</code> (or 1 in 3 in developer mode with <code>EGG_RATE_DEV = 3</code>). On a success, an egg spawns about 3 tiles away from the player on a pathable tile, belongs to that player, and sends &ldquo;An egg has appeared nearby.&rdquo;. The admin command <code>::eggspawntest</code> spawns 10 eggs near the player for testing.</p>
+  <h3 id="easter-rewards">Egg milestones and loot</h3>
+  <p>Breaking eggs increments the per-year player attribute <code>/save:easter&lt;year&gt;:eggs</code>. The milestones are checked in this order:</p>
+  <ul>
+    <li>When the count becomes 10, the player unlocks the Bunny Hop emote and plays it. The message is &ldquo;You have unlocked the &rsquo;Bunny Hop&rsquo; emote!&rdquo;.</li>
+    <li>When the count becomes 15, the player receives bunny ears (14658) and the message &ldquo;You have been given bunny ears!&rdquo;.</li>
+    <li>When the count is a multiple of 5 (but not 10 or 15, which were handled first), the server tries to unlock the first unowned music track among IDs 502, 273 and 603 in that order. If all three are unlocked, the player gets a random loot roll instead.</li>
+    <li>For every other egg, the player gets a random loot roll.</li>
+  </ul>
+  <div class="table-scroll">
+    <table class="wiki-table compact-table">
+      <thead>
+        <tr><th scope="col">Loot from an egg</th><th scope="col">Amount</th><th scope="col">Weight in source</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>Easter egg (1962)</td><td>1 to 15</td><td>0.10</td></tr>
+        <tr><td>Purple sweets (10476)</td><td>5 to 15</td><td>0.10</td></tr>
+        <tr><td>Coins (995)</td><td>500 to 2,500</td><td>0.15</td></tr>
+        <tr><td>Ess&rsquo; impling jar (11246)</td><td>1</td><td>0.05 and a second entry at 0.025</td></tr>
+        <tr><td>Baby impling jar (11238)</td><td>1</td><td>0.05</td></tr>
+        <tr><td>Earth impling jar (11244)</td><td>1</td><td>0.05</td></tr>
+        <tr><td>Gourm&rsquo; impling jar (11242)</td><td>1</td><td>0.05</td></tr>
+        <tr><td>Magpie impling jar (11252)</td><td>1</td><td>0.025</td></tr>
+        <tr><td>Eclectic impling jar (11248)</td><td>1</td><td>0.025</td></tr>
+        <tr><td>Nature impling jar (11250)</td><td>1</td><td>0.015</td></tr>
+        <tr><td>Ninja impling jar (11254)</td><td>1</td><td>0.015</td></tr>
+        <tr><td>Dragon impling jar (11256)</td><td>1</td><td>0.005</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>The loot message says &ldquo;Inside the egg you find ...&rdquo; with the item name and amount. <code>EasterEventListeners.kt</code> exists but its <code>defineListeners()</code> body is empty. The event has a unit test file at <code>Server/src/test/kotlin/core/game/worldevents/holiday/easter/EasterEventTests.kt</code> covering the April date check, location groups, unique spots and egg graphics.</p>
+</section>
+
+<section class="article-section" id="halloween" aria-labelledby="halloween-heading">
+  <h2 id="halloween-heading">Halloween</h2>
+  <p>Halloween has two separate parts: the trick-or-treat and candy content in <code>GrimDialogue.kt</code>, <code>TrickOrTreatHandler.kt</code> and <code>CandyRewardPlugin.kt</code>, and the seven Halloween holiday random NPCs. The trick-or-treat content does not check the date in its own code. The random NPCs use the 17 October to 7 November window or a forced Halloween flag.</p>
+
+  <h3 id="trick-or-treat">Trick-or-treating</h3>
+  <p><code>TrickOrTreatHandler</code> is an interaction listener for the global NPC option <code>trick-or-treat</code>. It loads as a regular content interface, with no date check. The local server source does not contain a list of which NPCs have that option, so this page does not claim a specific NPC list. The daily limits and per-NPC checks are stored in the server store archives <code>daily-tot-total</code> and <code>daily-tot-npcs</code>, keyed by lowercase username. The daily restart worker clears these because their names contain &ldquo;daily&rdquo;.</p>
+  <ul>
+    <li>If the player&rsquo;s daily total is exactly 5, the NPC says &ldquo;My informants tell me you&rsquo;ve already collected candy from 5 people today.&rdquo; and the player gets nothing.</li>
+    <li>If the player already asked that NPC today, the NPC says &ldquo;You&rsquo;ve already asked me today! Don&rsquo;t get greedy, now.&rdquo;. The NPC name is stored in lowercase in the <code>daily-tot-npcs</code> string.</li>
+    <li>Otherwise the player says &ldquo;Trick or treat!&rdquo; and <code>RandomFunction.roll(20)</code> is rolled. That is a 1 in 20 chance of a trick and a 19 in 20 chance of a treat.</li>
+    <li>On a treat, the NPC says &ldquo;Very well, then, here you are my friend.&rdquo;, gives one wrapped candy (14084), sends &ldquo;They hand you a nicely-wrapped candy.&rdquo;, records the NPC and adds 1 to the daily total.</li>
+    <li>On a trick, the NPC says &ldquo;I CHOOSE TRICK!&rdquo;, plays animation 1979 and graphics 1898, closes the dialogue, fades the screen, teleports the player to 3106, 3382, fades back in, and records the NPC as asked. A trick does not give candy and does not increase the daily total.</li>
+  </ul>
+  <p><code>CandyRewardPlugin.kt</code> contains another candy source: it would roll <code>RandomFunction.random(1, 200) == 55</code> (1 chance in 199) on each XP gain and give wrapped candy (14084) with the message &ldquo;You receive a candy while training ...!&rdquo;. The class extends <code>XPGainPlugin</code>, but it has no loader annotation and is not referenced by any code that adds it to <code>XPGainPlugins</code>. In this source, that drop is not built yet.</p>
+
+  <h3 id="grim-rewards">Grim Reaper and candy rewards</h3>
+  <p><code>GrimDialogue.kt</code> is written as a dialogue plugin for Grim Reaper NPC 6390 and is commented as the 2021 Halloween event. On the first conversation it unlocks music track 571, tells the player to ask people for candy each day, and says he has a staff as a reward. On later conversations he offers to take candy from the player&rsquo;s backpack: if the player has wrapped candy (14084), all of it is removed and added to the <code>hween2021-candies</code> total for the player&rsquo;s lowercase username.</p>
+  <p>The reward shop in the source offers these items:</p>
+  <div class="table-scroll">
+    <table class="wiki-table compact-table">
+      <thead>
+        <tr><th scope="col">Reward</th><th scope="col">Candy cost</th><th scope="col">Item or effect</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>Staff of the Raven</td><td>40</td><td>Item 14654; sets <code>/save:sotr:purchased</code>.</td></tr>
+        <tr><td>Staff purple recolor</td><td>10</td><td>Unlocks item 14655; sets <code>/save:sotr:recolor1</code>.</td></tr>
+        <tr><td>Staff orange recolor</td><td>10</td><td>Unlocks item 14656; sets <code>/save:sotr:recolor2</code>.</td></tr>
+        <tr><td>Trick emote</td><td>10</td><td>Unlocks the Trick emote.</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>The source keeps the staff recolors in <code>StaffOfTheRaven.kt</code>. Its <code>operate</code> and <code>recolor</code> options switch between base item 14654 and the two recolors 14655 and 14656, depending on which recolor attributes are set. If the player has not purchased the staff, using the option removes the item. Diango&rsquo;s reclaim interface includes item 14654 in its holiday item list and checks the <code>sotr:purchased</code> attribute for recolored versions. All of this is source logic: <code>GrimDialogue</code> has no <code>@Initializable</code> annotation and no other reference in the local source, so the server does not register Grim&rsquo;s dialogue at startup. The candy shop is not built yet.</p>
+
+  <h3 id="halloween-randoms">Halloween holiday random NPCs</h3>
+  <p>The seven Halloween random events are Black Cat, Spider, Ghost, Zombie, Witch, Death and Vampire, described in the table above. They use the <code>HolidayRandomEventNPC</code> base timer of 30 seconds. The Witch has five equally likely spell results. She can turn the player into NPC 3138, NPC 6835 or NPC 3293; she can make the player dance with animation 3543; or she can cast Bombarda for 2 damage. The Zombie and Vampire each have a 1 in 2 chance to bite for 2 damage and transform the player for 1 minute. <code>ResetHolidayAppearance</code> restores the player after 1 minute. None of the Halloween random events give items or candy directly.</p>
+  <p>The appearance timer is a regular <code>RSTimer</code> for 1 minute named <code>reset-holiday-appearance</code>. When it runs it calls <code>transformNPC(-1)</code>, plays sound 3010, sends visual 86 and removes itself.</p>
+</section>
+
+<section class="article-section" id="april-fools" aria-labelledby="april-fools-heading">
+  <h2 id="april-fools-heading">April Fools</h2>
+  <p><code>AprilFoolsEvent.kt</code> is a command and login listener. It is active when <code>FORCE_APRIL_FOOLS</code> is true, or when <code>APRIL_FOOLS_EVENT</code> is true and the date is 1 April. Both values default to false in the config. On login during the event, the player gets the cyan message &ldquo;Use command ::wheel to spin the new prize wheel!&rdquo;.</p>
+  <p><code>::wheel</code> is a standard command. If the event is not active, the source replies with a &ldquo;command not found&rdquo; style message. If the player has already used it, the message is &ldquo;I&rsquo;m not falling for that again.&rdquo;. Otherwise the server sends the news message &ldquo;&lt;username&gt; just tried to spin the wheel!&rdquo;, makes the player say &ldquo;I&rsquo;m spinning!&rdquo;, plays the Spin emote, and sets the player attribute <code>aprilfools:wheelspun</code> to true. There is no prize wheel interface or item reward in the source; the command is a one-time joke animation per login session.</p>
+  <p>The admin command <code>::forcehrevents aprilfools</code> sets <code>FORCE_APRIL_FOOLS</code> and sends &ldquo;April Fools is now active!&rdquo; to every online player. It also sets the general <code>HOLIDAY_EVENT_RANDOMS</code> flag before checking which holiday was requested.</p>
+</section>
+
+<section class="article-section" id="source-status" aria-labelledby="source-status-heading">
+  <h2 id="source-status-heading">Source status and gaps</h2>
+  <ul>
+    <li><strong>Giftmas is loaded but off by default.</strong> <code>Giftmas</code> loads as a content listener and defines <code>::toggle-giftmas</code>. <code>startup()</code> only initialises the hook if <code>giftmas.active</code> is true. The local <code>Server/data/serverstore/world-event-status.json</code> has <code>"giftmas": {}</code>, so the event starts inactive until an admin toggles it or edits the archive.</li>
+    <li><strong>Holiday random pools are only Halloween and Christmas.</strong> <code>HolidayRandomEvents</code> has no Easter or April Fools entries, and <code>HolidayRandoms.rollEventPool()</code> throws for an unknown event type.</li>
+    <li><strong>Easter is a month-long world event.</strong> <code>EasterEvent.checkActive</code> returns true for the whole of April, not only Easter weekend. The check runs once when <code>ClassScanner</code> loads the world at startup, so changing the config or starting in another month requires a server restart. The config key <code>world.force_easter_randoms</code> defaults to false and is not present in <code>default.conf</code>.</li>
+    <li><strong>April Fools has no prize wheel.</strong> The <code>::wheel</code> command only sends a news line, plays the Spin emote and sets a session attribute. The login message calls it a &ldquo;new prize wheel&rdquo;, but there is no wheel interface or reward in the source.</li>
+    <li><strong>Stop command leaves one flag set.</strong> <code>::stophrevents</code> sets <code>HOLIDAY_EVENT_RANDOMS</code>, <code>FORCE_HALLOWEEN_EVENTS</code> and <code>FORCE_CHRISTMAS_EVENTS</code> to false and removes the <code>HolidayRandoms</code> timer from players. It does not reset <code>FORCE_APRIL_FOOLS</code> or <code>FORCE_EASTER_EVENTS</code>.</li>
+    <li><strong>Grim&rsquo;s dialogue is not registered.</strong> <code>GrimDialogue.kt</code> has no <code>@Initializable</code> annotation and no other reference, so the Grim Reaper candy turn-in and reward shop are not built yet. The staff recolor listener <code>StaffOfTheRaven.kt</code> is a content interface and does load if a player has the staff item.</li>
+    <li><strong>Candy XP drop is not registered.</strong> <code>CandyRewardPlugin.kt</code> extends <code>XPGainPlugin</code> but has no loader annotation and is not added to <code>XPGainPlugins</code>, so the 1 in 199 XP candy drop is not built yet.</li>
+    <li><strong>Trick-or-treat has no date check in its handler.</strong> <code>TrickOrTreatHandler.kt</code> loads as a general interaction listener and checks only the daily limits. Which NPCs offer the <code>trick-or-treat</code> option is not stated in the local server source.</li>
+    <li><strong>Empty Easter listener file.</strong> <code>EasterEventListeners.kt</code> has an empty <code>defineListeners()</code> method; all Easter listeners are defined inside <code>EasterEvent.kt</code>.</li>
+  </ul>
+</section>
+
+<section class="article-section" id="related" aria-labelledby="related-heading">
+  <h2 id="related-heading">Related pages</h2>
+  <ul>
+    <li><a href="random-events.html">Random events</a>: the normal anti-macro event system, separate from holiday randoms.</li>
+    <li><a href="activities.html">Activities</a>: the activity and minigame list.</li>
+    <li><a href="minigames.html">Minigames</a>: minigames and repeatable activities.</li>
+    <li><a href="cooking.html">Cooking</a>: cakes and other food items referenced by holiday rewards.</li>
+    <li><a href="index.html">Main Page</a></li>
+  </ul>
+</section>
+
+<section class="article-section" id="source-notes" aria-labelledby="source-notes-heading">
+  <h2 id="source-notes-heading">Source notes</h2>
+  <ul>
+    <li><code>2009scape-master/Server/src/main/core/game/worldevents/holiday/HolidayRandoms.kt</code> &mdash; auto timer, date windows, spawn checks, delay, admin commands and event selection.</li>
+    <li><code>2009scape-master/Server/src/main/core/game/worldevents/holiday/HolidayRandomEvents.kt</code> &mdash; the 14 holiday random event entries and the two festival pools.</li>
+    <li><code>2009scape-master/Server/src/main/core/game/worldevents/holiday/HolidayRandomEventNPC.kt</code> &mdash; spawn location, follow behaviour, 30-second default timer, distance and logout rules, poof removal.</li>
+    <li><code>2009scape-master/Server/src/main/core/game/worldevents/holiday/ResetHolidayAppearance.kt</code> &mdash; 1-minute appearance reset timer, sound 3010 and visual 86.</li>
+    <li><code>2009scape-master/Server/src/main/core/game/worldevents/holiday/christmas/Giftmas.kt</code> &mdash; active archive, XP gift rules, daily limits, cooldown, mystery box handler, loot table and <code>::toggle-giftmas</code>.</li>
+    <li><code>2009scape-master/Server/src/main/core/game/worldevents/holiday/christmas/randoms/</code> &mdash; Choir, Cook, Santa, Jack Frost, Snowman, Snowman Fight and Snow Storm NPC, dialogue and behaviour classes.</li>
+    <li><code>2009scape-master/Server/src/main/core/game/worldevents/holiday/easter/EasterEvent.kt</code> &mdash; April check, egg spawn cycle, five location groups, XP hook, take/release handlers, milestones and loot table.</li>
+    <li><code>2009scape-master/Server/src/main/core/game/worldevents/holiday/easter/EasterEventListeners.kt</code> &mdash; empty listener class.</li>
+    <li><code>2009scape-master/Server/src/main/core/game/worldevents/holiday/halloween/TrickOrTreatHandler.kt</code> &mdash; trick-or-treat NPC option, 1 in 20 trick roll, treat reward, teleport and daily archives.</li>
+    <li><code>2009scape-master/Server/src/main/core/game/worldevents/holiday/halloween/CandyRewardPlugin.kt</code> &mdash; unregistered XP candy drop class.</li>
+    <li><code>2009scape-master/Server/src/main/core/game/worldevents/holiday/halloween/GrimDialogue.kt</code> &mdash; Grim Reaper dialogue, candy totals and reward shop source.</li>
+    <li><code>2009scape-master/Server/src/main/core/game/worldevents/holiday/halloween/randoms/</code> &mdash; Black Cat, Spider, Ghost, Zombie, Witch, Death and Vampire NPC and behaviour classes.</li>
+    <li><code>2009scape-master/Server/src/main/core/game/worldevents/holiday/aprilfools/AprilFoolsEvent.kt</code> &mdash; active check, login message and <code>::wheel</code> command.</li>
+    <li><code>2009scape-master/Server/src/main/core/plugin/ClassScanner.kt</code>, <code>Server/src/main/core/game/system/config/ServerConfigParser.kt</code> and <code>Server/worldprops/default.conf</code> &mdash; loading rules and default config flags.</li>
+    <li><code>2009scape-master/Server/src/main/content/global/handlers/npc/NPCTalkListener.kt</code> &mdash; talk-to routing for holiday random NPCs and extra snowmen.</li>
+    <li><code>2009scape-master/Server/src/main/content/global/handlers/item/StaffOfTheRaven.kt</code> and <code>2009scape-master/Server/src/main/content/global/handlers/item/toys/DiangoReclaimInterface.java</code> &mdash; staff recolors and holiday item reclaim list.</li>
+    <li><code>2009scape-master/Server/src/main/core/ServerStore.kt</code> and <code>core/worker/MajorUpdateWorker.kt</code> &mdash; daily archive clearing.</li>
+    <li><code>2009scape-master/Server/src/main/core/api/Commands.kt</code>, <code>core/plugin/CorePluginTypes/XPGainPlugins.kt</code> and <code>core/tools/RandomFunction.java</code> &mdash; command privileges, plugin hook registration and roll ranges.</li>
+    <li><code>2009scape-master/Server/data/configs/item_configs.json</code> and <code>Server/data/serverstore/world-event-status.json</code> &mdash; item names and the current Giftmas archive state.</li>
+  </ul>
+  <p>9Lite is the game client. 2009Scape is the server project.</p>
+</section>
+</article>

@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Lunar Isle - 9Lite Wiki</title>
+  <meta name="description" content="Lunar Isle in 2009Scape: the Moon Clan village, bank and shops, Baba Yaga's house, the astral altar, Suqah monsters, Captain Bentley's ship, the seal of passage and quests from the server source.">
+  <meta name="wiki-category" content="Location">
+  <meta name="wiki-modified" content="2026-12-31">
+  <meta name="wiki-verified" content="2026-12-31">
+  <link rel="canonical" href="https://sk-crow.github.io/9Lite/lunar-isle.html">
+  <meta name="theme-color" content="#c0a886">
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+  <link rel="stylesheet" href="styles.css?v=20261220a">
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to content</a>
+
+  <div data-shell="sprite"></div>
+  <div data-shell="mobile-bar"></div>
+  <div class="sidebar-scrim" id="sidebar-scrim" data-close-sidebar></div>
+
+  <div class="site-frame">
+    <div data-shell="sidebar"></div>
+    <div class="wiki-column">
+      <div data-shell="topbar"></div>
+
+      <main class="page-card article-page" id="main-content">
+<nav class="breadcrumb" aria-label="Breadcrumb">
+  <a href="index.html">Main Page</a>
+  <span class="sep" aria-hidden="true">/</span>
+  <a href="locations.html">Locations</a>
+  <span class="sep" aria-hidden="true">/</span>
+  <span aria-current="page">Lunar Isle</span>
+</nav>
+
+<article class="wiki-article">
+  <header class="article-header">
+    <p class="article-kicker">9Lite Wiki location guide</p>
+    <h1>Lunar Isle</h1>
+    <p class="article-meta">Last modified <time datetime="2026-12-31">31 December 2026</time> &bull; Based on the 2009Scape server and 9Lite client source code</p>
+  </header>
+
+  <aside class="article-side" aria-label="Lunar Isle quick facts">
+    <section class="quick-facts" aria-labelledby="facts-heading">
+      <h2 id="facts-heading">Quick facts</h2>
+      <dl>
+        <div><dt>Region</dt><dd>Fremennik</dd></div>
+        <div><dt>Reference tile</dt><dd>2098, 3921 (Sirsal Bankers in the village)</dd></div>
+        <div><dt>Server folder</dt><dd><code>region/fremennik/lunarisle</code></dd></div>
+        <div><dt>Shops in the source</dt><dd>3: Moon Clan General Store, MoonClan Fine Clothes and Baba Yaga&rsquo;s Magic Shop</dd></div>
+        <div><dt>Quest entries linked</dt><dd>2: <a href="lunar-diplomacy.html">Lunar Diplomacy</a> and <a href="dream-mentor.html">Dream Mentor</a> (both not built yet)</dd></div>
+        <div><dt>Access item</dt><dd>Seal of passage (item 9083). The bank and two Moon Clan NPCs check it.</dd></div>
+        <div><dt>Nearby</dt><dd>Rellekka and Pirate&rsquo;s Cove</dd></div>
+      </dl>
+      <p><a href="locations.html">All locations</a> &bull; <a href="regions.html#fremennik">Fremennik</a></p>
+    </section>
+  </aside>
+
+  <div class="article-intro">
+    <p class="article-lead">Lunar Isle is the island of the Moon Clan in the Fremennik region. The village has a bank, two shops and Baba Yaga&rsquo;s chicken-leg house. The island also has the astral altar, a mining site and Suqah monsters. Captain Bentley&rsquo;s ship links the island with Pirate&rsquo;s Cove, and the boat from Rellekka reaches Pirate&rsquo;s Cove.</p>
+    <p class="article-note">Everything here comes from the server files in <code>content/region/fremennik/lunarisle/</code>, the travel, runecrafting, magic, banking, Slayer and quest files they use, and the data under <code>Server/data/configs/</code>. Coordinates are tiles from the spawn data or the handler files.</p>
+  </div>
+
+  <nav class="toc" aria-labelledby="toc-heading">
+    <h2 id="toc-heading">Contents</h2>
+    <ul>
+      <li><a href="#overview">Overview</a></li>
+      <li><a href="#places">Key places</a></li>
+      <li><a href="#shops">Shops</a></li>
+      <li><a href="#quests">Quests linked to Lunar Isle</a></li>
+      <li><a href="#travel">Getting there</a></li>
+      <li><a href="#source-notes">Source notes</a></li>
+    </ul>
+  </nav>
+
+  <section class="article-section" id="overview" aria-labelledby="overview-heading">
+    <h2 id="overview-heading">Overview</h2>
+    <p>Lunar Isle sits in the <code>fremennik/lunarisle</code> folder of the server source. That folder holds seven dialogue files and one handler file. The dialogues cover Baba Yaga, Bouquet Mac Hyacinth, the Cabin boy, Melana Moonlander, Pauline Polaris, Rimae Sirsalis and Selene. The handler is <code>LunarIslePlugin.java</code>.</p>
+    <p>The island is part of the Fremennik region folder. The Moon Clan village lies around 2075&ndash;2110, 3895&ndash;3930, with the bank at 2097&ndash;2099, 3921. Suqah monsters live on the island, and the astral altar is the place where astral runes are made. The source also lists a Lunar Isle mine at 2140, 3939 in the shooting star data.</p>
+  </section>
+
+  <section class="article-section" id="places" aria-labelledby="places-heading">
+    <h2 id="places-heading">Key places</h2>
+    <ul>
+      <li><strong>Moon Clan village and bank:</strong> three Sirsal Bankers (NPC 4519) stand at 2097, 3921, 2098, 3921 and 2099, 3921. The village bank lies in region 8253. <code>BankerNPC.checkLunarIsleRestriction</code> and the bank booth listener block banking and collection unless you carry the Seal of Passage (item 9083) in your inventory or equipment.</li>
+      <li><strong>Baba Yaga&rsquo;s chicken-leg house:</strong> NPC 4512 is called &ldquo;House&rdquo; and stands at 2092, 3930. Its &ldquo;go-inside&rdquo; option teleports you to 2451, 4645. Baba Yaga (NPC 4513) is inside and sells magic supplies. Door objects 16774 and 16777, handled by <code>LunarIslePlugin</code>, return you to 2101, 3926.</li>
+      <li><strong>Moon Clan residents:</strong> Pauline Polaris (NPC 4514) stands at 2079, 3923, Meteora (NPC 4515) at 2081, 3899, Selene (NPC 4517) at 2086, 3915 and Bouquet Mac Hyacinth (NPC 4526) at 2103, 3914. The Cabin boy (NPC 4539) stands at 2079, 3925. Two Enchanted Buckets (NPCs 4524 and 4525) are at 2083, 3903 and 2098, 3894.</li>
+      <li><strong>Seal of Passage checks:</strong> Selene and Bouquet Mac Hyacinth send you back to Rellekka at 2663, 3644 if you do not carry the Seal of Passage in your inventory or equipment. The bank checks the same item. Chieftain Brundt in Rellekka hands over the Seal of Passage when the <code>LUNAR_DIPLOMACY</code> requirement check passes and you do not already have one.</li>
+      <li><strong>Suqah monsters:</strong> Suqah NPCs 4527 to 4533 live on the island. The spawn data places NPC 4528 at 2105, 3848, 2115, 3864 and 2122, 3946; NPC 4530 at 2076, 3866, 2107, 3945 and 2133, 3874; and NPC 4531 at 2103, 3866, 2134, 3851 and 2116, 3950. The Suqah Slayer task in <code>Tasks.java</code> lists Lunar Diplomacy as its quest requirement.</li>
+      <li><strong>Astral altar:</strong> the altar object is 17010. Astral runes need Runecraft 40 and give 8.7 XP per essence. Access checks in <code>MysteriousRuinListener</code>, <code>RuneCraftPulse</code> and <code>RunecraftingPlugin</code> call <code>hasRequirement</code> for Lunar Diplomacy. An astral altar teleport tab (item 13611) lands at 2156, 3862 and uses the same check.</li>
+      <li><strong>Lunar altar and spellbook:</strong> the same altar object 17010 is used to switch to the Lunar spellbook. <code>MagicAltarListener</code> needs Magic 65 and the Lunar Diplomacy requirement check, and then activates Lunar spells. On login, <code>LoginConfiguration</code> sets a Lunar spellbook back to Modern if the Lunar Diplomacy requirement check fails. See <a href="magic.html">Magic</a> and <a href="runecraft.html">Runecraft</a>.</li>
+      <li><strong>Lunar Isle mine:</strong> the shooting star list in <code>ShootingStar.kt</code> names a Lunar Isle mine at 2140, 3939. <code>ShootingStarPlugin.kt</code> checks the Lunar Diplomacy requirement before it lets you teleport to that location.</li>
+    </ul>
+  </section>
+
+  <section class="article-section" id="shops" aria-labelledby="shops-heading">
+    <h2 id="shops-heading">Shops</h2>
+    <div class="table-scroll">
+      <table class="wiki-table compact-table">
+        <caption>Shops on Lunar Isle from <code>shops.json</code>, <code>npc_spawns.json</code> and the shop dialogues.</caption>
+        <thead><tr><th scope="col">Shop</th><th scope="col">Owner and spot</th><th scope="col">Sells</th></tr></thead>
+        <tbody>
+          <tr><td>Moon Clan General Store</td><td>Melana Moonlander (NPC 4516) at 2096, 3907</td><td>Empty pots, jugs, shears, buckets, bowls, cake tins, tinderboxes, chisels, hammers, security books and 1,000 vials. This is a general store.</td></tr>
+          <tr><td>MoonClan Fine Clothes</td><td>Rimae Sirsalis (NPC 4518) at 2106, 3907</td><td>Moonclan helm, hat, armour, skirt, gloves, boots and cape, plus 50 needles and 500 threads. Rimae says he will not accept suqah teeth or hides from anyone.</td></tr>
+          <tr><td>Baba Yaga&rsquo;s Magic Shop</td><td>Baba Yaga (NPC 4513) inside the chicken-leg house, teleport tile 2451, 4645</td><td>Air, water, earth, fire, mind and body runes (1,000 each); chaos, nature and death runes (300 each); law, blood, soul and astral runes (100 each); battlestaves (20); staffs of fire, water, air and earth (10 each); and the Moonclan manual (10).</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>See <a href="shops.html">Shops</a> for the shop system and <a href="runecraft.html">Runecraft</a> for astral runes.</p>
+  </section>
+
+  <section class="article-section" id="quests" aria-labelledby="quests-heading">
+    <h2 id="quests-heading">Quests linked to Lunar Isle</h2>
+    <ul>
+      <li><a href="lunar-diplomacy.html">Lunar Diplomacy</a>: the quest list entry lists The Fremennik Trials, Lost City, Rune Mysteries and Shilo Village as quest requirements, and Defence 40, Magic 65, Woodcutting 55, Firemaking 49, Crafting 61, Mining 60 and Herblore 5. The server source has no quest class for Lunar Diplomacy, so the quest is not built yet.</li>
+      <li><a href="dream-mentor.html">Dream Mentor</a>: the quest list entry lists <a href="lunar-diplomacy.html">Lunar Diplomacy</a> and Eadgar&rsquo;s Ruse as its requirements. The server source has no quest class for Dream Mentor, so the quest is not built yet.</li>
+    </ul>
+    <p>Lunar Diplomacy is also named in the checks for the Seal of Passage, the astral altar, the lunar altar, the Moonclan Teleport spells, the Suqah Slayer task and the Lunar Isle mine shooting star location. See <a href="quests.html">Quests</a> and <a href="the-fremennik-trials.html">The Fremennik Trials</a>.</p>
+  </section>
+
+  <section class="article-section" id="travel" aria-labelledby="travel-heading">
+    <h2 id="travel-heading">Getting there</h2>
+    <ul>
+      <li><strong>Captain Bentley&rsquo;s ship:</strong> Captain Bentley (NPC 4540) has a spawn on the Lunar Isle ship deck at 2137, 3899, level 2, and another at Pirate&rsquo;s Cove at 2221, 3797, level 2. On Lunar Isle he offers a trip to Pirate&rsquo;s Cove and lands you at 2216, 3797, level 2. At Pirate&rsquo;s Cove he offers a trip to Lunar Isle and lands you at 2131, 3900, level 2.</li>
+      <li><strong>Boat from Rellekka:</strong> Lokar Searunner (NPC 4537) stands at Rellekka docks at 2621, 3688. His boat goes to Pirate&rsquo;s Cove at 2213, 3794. Lokar (NPC 4536) at Pirate&rsquo;s Cove at 2213, 3794 sails back to Rellekka at 2621, 3687. His travel code calls <code>hasRequirement(player, Quests.LUNAR_DIPLOMACY)</code> before it sails.</li>
+      <li><strong>Moonclan Teleport:</strong> the Lunar spellbook spell at Magic 69 uses 2 astral runes, 1 law rune and 2 earth runes and lands at 2111, 3916. The group version at Magic 70 uses 2 astral runes, 1 law rune and 4 earth runes. Both are in <code>LunarListeners.kt</code>; the Lunar spellbook itself is activated at the lunar altar.</li>
+      <li><strong>Seal of Passage:</strong> carry the Seal of Passage (item 9083) when you arrive. Without it, Selene and Bouquet Mac Hyacinth send you back to Rellekka and the village bank refuses service.</li>
+      <li><strong>Fairy rings:</strong> there is no Lunar Isle destination in the fairy ring enum in <code>FairyRingInterface.kt</code>.</li>
+    </ul>
+    <p>See <a href="transportation.html">Transportation</a> for ships, teleports and other routes, and <a href="rellekka.html">Rellekka</a> for the nearest mainland town.</p>
+  </section>
+
+  <section class="article-section" id="source-notes" aria-labelledby="source-notes-heading">
+    <h2 id="source-notes-heading">Source notes</h2>
+    <ul>
+      <li><code>2009scape-master/Server/src/main/content/region/fremennik/lunarisle/dialogue/</code>: Baba Yaga, Bouquet Mac Hyacinth, Cabin boy, Melana Moonlander, Pauline Polaris, Rimae Sirsalis and Selene dialogues, including NPC ids and the house interior tile.</li>
+      <li><code>content/region/fremennik/lunarisle/handlers/LunarIslePlugin.java</code>: the &ldquo;House&rdquo; go-inside option (NPC 4512) to 2451, 4645 and the house door objects 16774 and 16777 to 2101, 3926.</li>
+      <li><code>content/region/fremennik/dialogue/CaptainBentleyDialogue.java</code> and <code>LokarSearunnerDialogue.java</code>: ship routes, landing tiles and the Lunar Diplomacy requirement check on Lokar.</li>
+      <li><code>content/region/fremennik/rellekka/quest/thefremenniktrials/ChieftanBrundtDialogue.kt</code>: the Seal of Passage gift and its requirement check.</li>
+      <li><code>content/global/handlers/npc/BankerNPC.kt</code>, <code>content/global/handlers/scenery/BankBoothListener.kt</code> and <code>core/api/ContentAPI.kt</code>: the Lunar Isle bank region 8253, the Seal of Passage check and <code>hasSealOfPassage</code>.</li>
+      <li><code>content/global/skill/runecrafting/Rune.java</code>, <code>RunecraftingData.kt</code>, <code>MysteriousRuinListener.kt</code>, <code>RuneCraftPulse.java</code>, <code>RunecraftingPlugin.java</code> and <code>content/global/handlers/item/TeleTabsListener.kt</code>: astral rune level and XP, altar object 17010, access checks and teleport tab tile 2156, 3862.</li>
+      <li><code>content/global/skill/magic/MagicAltarListener.kt</code>, <code>content/global/skill/magic/lunar/LunarListeners.kt</code> and <code>core/game/node/entity/player/info/login/LoginConfiguration.java</code>: lunar altar spellbook switch, Moonclan Teleport tiles and login spellbook reset.</li>
+      <li><code>content/global/skill/slayer/Tasks.java</code>, <code>content/global/activity/shootingstar/ShootingStar.kt</code> and <code>ShootingStarPlugin.kt</code>: Suqah quest requirement and the Lunar Isle mine shooting star location.</li>
+      <li><code>Server/data/configs/shops.json</code>, <code>npc_spawns.json</code>, <code>content/data/Quests.kt</code> and <code>core/game/requirement/Requirement.kt</code>: shop stock, NPC spawn tiles, quest list entries and requirements.</li>
+    </ul>
+    <p>Lunar Diplomacy and Dream Mentor are listed in <code>Quests.kt</code> and <code>Requirement.kt</code>, but neither has a quest class in the server source. Several island checks call <code>hasRequirement(player, Quests.LUNAR_DIPLOMACY)</code> rather than a completed quest check.</p>
+  </section>
+</article>
+        <div data-shell="footer"></div>
+      </main>
+    </div>
+  </div>
+
+  <div data-shell="dialogs"></div>
+
+  <script src="assets/shell.js?v=20261220a"></script>
+  <script src="assets/articles.js?v=20261220a"></script>
+  <script src="assets/search-index.js?v=20261220a"></script>
+  <script src="assets/page-meta.js?v=20261220a"></script>
+  <script src="script.js?v=20261220a"></script>
+</body>
+</html>

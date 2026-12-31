@@ -33,6 +33,8 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import javax.swing.BoxLayout;
+import javax.swing.ImageIcon;
+import javax.swing.JButton;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
 import javax.swing.JTextField;
@@ -75,8 +77,21 @@ public final class QuestListPanel extends PluginPanel
 	private static final int REFRESH_MS = 2000;
 
 	private static final Color COMPLETE_COLOR = new Color(0x00C000);
-	private static final Color IN_PROGRESS_COLOR = new Color(0xFFC000);
+	private static final Color IN_PROGRESS_COLOR = new Color(240, 207, 123);
 	private static final Color NOT_STARTED_COLOR = new Color(0xE05050);
+	/** Quest Helper's not-started list row is white, while missing items stay red. */
+	private static final Color ROW_NOT_STARTED = Color.WHITE;
+	/** Quest Helper's current-step row is orange with dark text. */
+	private static final Color STEP_TEXT_DARK = new Color(20, 20, 20);
+	private static final ImageIcon START_ICON = icon("/net/runelite/client/plugins/questlist/start.png");
+	private static final ImageIcon BACK_ICON = icon("/net/runelite/client/plugins/loottracker/back_icon.png");
+	private static final ImageIcon QUEST_ICON = icon("/net/runelite/client/plugins/questlist/quest_icon.png");
+
+	private static ImageIcon icon(String path)
+	{
+		final java.net.URL url = QuestListPanel.class.getResource(path);
+		return url == null ? null : new ImageIcon(url);
+	}
 	private static final Color TEXT_COLOR = Color.WHITE;
 	private static final Color MUTED_COLOR = new Color(0xA0A0A0);
 	private static final Color LINK_COLOR = new Color(0xFFA030);
@@ -89,6 +104,7 @@ public final class QuestListPanel extends PluginPanel
 
 	private final ConfigManager configManager;
 	private final JTextField search = new JTextField();
+	private final JPanel searchHolder = new JPanel();
 	private final JPanel list = new JPanel();
 	private final JLabel header = new JLabel();
 	private final JPanel sheetBlock = new JPanel();
@@ -123,6 +139,8 @@ public final class QuestListPanel extends PluginPanel
 	/** The guide and game value after a Done or Back, so the auto-advance waits for the next stage. */
 	private String heldGuide;
 	private int heldWatched = -1;
+	/** The item count or until value after a Done or Back, for the same hold. */
+	private String heldAutoKey = "";
 
 	/** Step 570: the journal text after a Done or Back, so the journal rule waits for a change too. */
 	private String heldJournal = "";
@@ -210,7 +228,7 @@ public final class QuestListPanel extends PluginPanel
 			}
 		});
 		SearchFields.installClearKey(search);
-		final JPanel searchHolder = new JPanel(new BorderLayout());
+		searchHolder.setLayout(new BorderLayout());
 		searchHolder.setBackground(ColorScheme.DARK_GRAY_COLOR);
 		searchHolder.setBorder(new EmptyBorder(6, 6, 0, 6));
 		searchHolder.setAlignmentX(LEFT_ALIGNMENT);
@@ -266,12 +284,22 @@ public final class QuestListPanel extends PluginPanel
 				{
 					// A row opens the quest's guide and marks its start, so one click
 					// gives both the steps and the place.
-					guideQuest = quest;
 					QuestPlaces.select(quest);
-					refresh();
+					activateGuide(quest);
 				}
 			}
 		});
+
+		// Step 944: the open guide is remembered in the config, so a client restart
+		// puts the player back on the quest they were doing.
+		final String savedActive = configManager.getConfig(QuestListConfig.class).activeQuest();
+		if (savedActive != null && !savedActive.isEmpty() && QuestGuides.has(savedActive))
+		{
+			guideQuest = savedActive;
+			// A sheet that was already open before this panel started must not
+			// replace the saved quest on the first refresh; a new sheet click still will.
+			lastAutoGuide = QuestSheet.lastTitle();
+		}
 
 		refresh();
 
@@ -329,12 +357,20 @@ public final class QuestListPanel extends PluginPanel
 		return null;
 	}
 
-	/** Opens a quest's guide in the block above the list. */
-	public void selectGuide(String quest)
+	/** Opens a quest's guide in the block above the list and saves it as active. */
+	private void activateGuide(String quest)
 	{
 		guideQuest = quest;
 		lastGuideSignature = "";
+		lastSheetSignature = "";
+		configManager.setConfiguration(QuestListConfig.GROUP, "activeQuest", quest == null ? "" : quest);
 		refresh();
+	}
+
+	/** Opens a quest's guide in the block above the list. */
+	public void selectGuide(String quest)
+	{
+		activateGuide(quest);
 	}
 
 	/** Whether the guide block is showing; used by the self test. */
@@ -347,6 +383,47 @@ public final class QuestListPanel extends PluginPanel
 	public int guideLineCount()
 	{
 		return guideBlock.getComponentCount();
+	}
+
+	/** Whether the quest list rows are showing; used by the self test. */
+	public boolean isQuestListVisible()
+	{
+		return list.isVisible();
+	}
+
+	/** Whether the search box is showing; used by the self test. */
+	public boolean isSearchVisible()
+	{
+		return searchHolder.isVisible();
+	}
+
+	/** Every label under the guide block, including the step list rows. */
+	public java.util.List<String> guideAllText()
+	{
+		final java.util.List<String> out = new java.util.ArrayList<>();
+		collectLabels(guideBlock, out);
+		return out;
+	}
+
+	private static void collectLabels(Component root, java.util.List<String> out)
+	{
+		if (root instanceof JLabel)
+		{
+			final String text = ((JLabel) root).getText();
+			if (text != null)
+			{
+				out.add(text.replace("<br>", " ")
+					.replaceAll("<[^>]*>", "").replace('\n', ' ').trim());
+			}
+			return;
+		}
+		if (root instanceof java.awt.Container)
+		{
+			for (Component child : ((java.awt.Container) root).getComponents())
+			{
+				collectLabels(child, out);
+			}
+		}
 	}
 
 	/** The text of every label in the guide block, top to bottom, as plain words: the
@@ -390,9 +467,19 @@ public final class QuestListPanel extends PluginPanel
 	{
 		if ("hide".equals(action))
 		{
-			guideQuest = null;
-			lastGuideSignature = "";
-			refresh();
+			activateGuide(null);
+			return;
+		}
+		if (action != null && action.startsWith("step:"))
+		{
+			try
+			{
+				saveGuideStep(Integer.parseInt(action.substring(5)));
+			}
+			catch (NumberFormatException ignored)
+			{
+				// A broken action does nothing.
+			}
 			return;
 		}
 		final QuestGuides.Guide guide = QuestGuides.of(guideQuest);
@@ -433,10 +520,74 @@ public final class QuestListPanel extends PluginPanel
 			QuestGuides.withStep(progress, guideQuest, step));
 		// A click outranks the game's stage until the stage moves on, or Back would
 		// jump forward again on the next two-second refresh.
+		final QuestGuides.Guide guide = QuestGuides.of(guideQuest);
 		heldGuide = guideQuest;
-		heldWatched = watchedValue(QuestGuides.of(guideQuest), guideQuest);
+		heldWatched = watchedValue(guide, guideQuest);
 		heldJournal = journalNow();
+		heldAutoKey = autoStateKey(guide, step);
 		refresh();
+	}
+
+	/** The item count or until value that ends this step, for the auto hold. */
+	private static String autoStateKey(QuestGuides.Guide guide, int step)
+	{
+		if (guide == null || step < 0 || step >= guide.steps.size())
+		{
+			return "";
+		}
+		final QuestGuides.Step at = guide.steps.get(step);
+		if (at.countAmount <= 0 && at.untilVarp < 0 && at.untilVarbit < 0)
+		{
+			return "";
+		}
+		final int count = at.countAmount <= 0 ? 0
+			: QuestGuides.carriedCounts().getOrDefault(at.countItem.toLowerCase(java.util.Locale.ROOT), 0);
+		final int until = untilValueOf(at);
+		return "count=" + count + ";until=" + until;
+	}
+
+	private static int untilValueOf(QuestGuides.Step step)
+	{
+		if (step.untilVarbit >= 0)
+		{
+			return VarbitTypeList.archive == null ? -1 : VarpDomain.getVarbit(step.untilVarbit);
+		}
+		if (step.untilVarp >= 0)
+		{
+			return step.untilVarp < VarpDomain.activeVarps.length ? VarpDomain.activeVarps[step.untilVarp] : -1;
+		}
+		return -1;
+	}
+
+	/** True when the step's count and until conditions are met. */
+	private static boolean autoStateDone(QuestGuides.Step step)
+	{
+		return autoStateDone(step, QuestGuides.carriedCounts(), untilValueOf(step));
+	}
+
+	/** The same rule on given bag counts and until value, so the self test can check it. */
+	public static boolean autoStateDone(QuestGuides.Step step, Map<String, Integer> carried, int until)
+	{
+		boolean checked = false;
+		if (step.countAmount > 0)
+		{
+			checked = true;
+			final int have = carried == null ? 0
+				: carried.getOrDefault(step.countItem.toLowerCase(java.util.Locale.ROOT), 0);
+			if (have < step.countAmount)
+			{
+				return false;
+			}
+		}
+		if (step.untilVarp >= 0 || step.untilVarbit >= 0)
+		{
+			checked = true;
+			if (until != step.untilValue)
+			{
+				return false;
+			}
+		}
+		return checked;
 	}
 
 	/**
@@ -522,6 +673,19 @@ public final class QuestListPanel extends PluginPanel
 			if (fromJournal > target)
 			{
 				target = fromJournal;
+			}
+		}
+		// Step 944: a step with a count or an until value advances itself when
+		// the backpack or the game value really reaches it, unless a Done or Back
+		// click was waiting for that same value to change.
+		if (saved < total)
+		{
+			final QuestGuides.Step current = guide.steps.get(saved);
+			final String key = autoStateKey(guide, saved);
+			if (!key.isEmpty() && autoStateDone(current)
+				&& !(guideQuest.equals(heldGuide) && key.equals(heldAutoKey)))
+			{
+				target = Math.max(target, saved + 1);
 			}
 		}
 		if (target > saved)
@@ -705,11 +869,11 @@ public final class QuestListPanel extends PluginPanel
 		final String note = noteKind(guide, step, total,
 			guide == null ? -1 : watchedValue(guide, guideQuest),
 			QuestSheet.cached(guideQuest), QuestSheet.doneLines(guideQuest));
-		final Set<String> carried = guide == null
-			? java.util.Collections.<String>emptySet() : QuestGuides.carriedNames();
+		final Map<String, Integer> carried = guide == null
+			? java.util.Collections.<String, Integer>emptyMap() : QuestGuides.carriedCounts();
 		// Always sample the bank container, even with no guide open, so the last
 		// contents are remembered when the player closes the bank.
-		final Set<String> banked = QuestGuides.bankNames();
+		final Map<String, Integer> banked = QuestGuides.bankCounts();
 		final String signature = guideQuest + "|" + step + "|" + status + "|" + carried + "|" + banked
 			+ "|" + note + "|" + (guide == null);
 		if (signature.equals(lastGuideSignature))
@@ -719,7 +883,15 @@ public final class QuestListPanel extends PluginPanel
 		lastGuideSignature = signature;
 		guideBlock.removeAll();
 		guideActions.clear();
-		if (guideQuest == null)
+		final boolean open = guideQuest != null;
+		searchHolder.setVisible(!open);
+		header.setVisible(!open);
+		list.setVisible(!open);
+		if (open)
+		{
+			sheetBlock.setVisible(false);
+		}
+		if (!open)
 		{
 			guideBlock.setVisible(false);
 			guideBlock.revalidate();
@@ -730,6 +902,7 @@ public final class QuestListPanel extends PluginPanel
 
 		if (guide == null)
 		{
+			addGuideBackRow();
 			addGuideTitle("Guide: " + guideQuest, MUTED_COLOR);
 			addGuideLine("No written guide for this quest yet.", TEXT_COLOR);
 			addGuideLine("Open its journal to read the game's own steps for now.", MUTED_COLOR);
@@ -738,24 +911,91 @@ public final class QuestListPanel extends PluginPanel
 			return;
 		}
 
+		addGuideBackRow();
 		addGuideTitle("Guide: " + guide.quest, status == QuestData.Status.COMPLETE
 			? COMPLETE_COLOR : IN_PROGRESS_COLOR);
-		if (!guide.requirements.isEmpty())
-		{
-			addGuideLine("Needs: " + guide.requirements, MUTED_COLOR);
-		}
 		if (status == QuestData.Status.COMPLETE)
 		{
-			addGuideLine("Quest complete.", TEXT_COLOR);
-			addGuideNav("hide");
+			addGuideLine("Quest complete.", COMPLETE_COLOR);
 		}
-		else if (step >= total)
+		else if (status == QuestData.Status.IN_PROGRESS)
 		{
-			addGuideLine("All steps done. Go back to the quest giver to finish and get the reward.", TEXT_COLOR);
+			addGuideLine("In progress", MUTED_COLOR);
+		}
+
+		// Quest Helper overview sections. Every list keeps its own heading so an
+		// empty section never looks like missing data.
+		if (!guide.generalRequirements.isEmpty() || !guide.requirements.isEmpty())
+		{
+			addGuideHeading("Requirements:");
+			if (!guide.generalRequirements.isEmpty())
+			{
+				for (String line : guide.generalRequirements)
+				{
+					addGuideLine(line, TEXT_COLOR);
+				}
+			}
+			else
+			{
+				addGuideLine(guide.requirements, TEXT_COLOR);
+			}
+		}
+		if (!guide.requiredItems.isEmpty())
+		{
+			addGuideHeading("Required items:");
+			for (String item : guide.requiredItems)
+			{
+				addGuideRequirementItem(item, QuestGuides.itemState(item, carried, banked));
+			}
+		}
+		if (!guide.recommended.isEmpty() || !guide.recommendedItems.isEmpty())
+		{
+			addGuideHeading("Recommended:");
+			for (String line : guide.recommended)
+			{
+				addGuideLine(line, MUTED_COLOR);
+			}
+			for (String item : guide.recommendedItems)
+			{
+				addGuideRequirementItem(item, QuestGuides.itemState(item, carried, banked));
+			}
+		}
+		if (!guide.enemies.isEmpty())
+		{
+			addGuideHeading("Enemies:");
+			for (String enemy : guide.enemies)
+			{
+				addGuideLine(enemy, NOT_STARTED_COLOR);
+			}
+		}
+		if (!guide.rewards.isEmpty())
+		{
+			addGuideHeading("Rewards:");
+			for (String reward : guide.rewards)
+			{
+				addGuideLine(reward, COMPLETE_COLOR);
+			}
+		}
+		if (!guide.notes.isEmpty())
+		{
+			addGuideHeading("Notes:");
+			for (String noteLine : guide.notes.split("\n"))
+			{
+				addGuideLine(noteLine, MUTED_COLOR);
+			}
+		}
+
+		if (step >= total)
+		{
+			if (status != QuestData.Status.COMPLETE)
+			{
+				addGuideLine("All steps done. Go back to the quest giver to finish and get the reward.", TEXT_COLOR);
+			}
 			addGuideNav("back", "hide");
 		}
 		else
 		{
+			addGuideHeading("Steps:");
 			addGuideLine("Step " + (step + 1) + " of " + total, LINK_COLOR);
 			if ("stage".equals(note))
 			{
@@ -772,8 +1012,7 @@ public final class QuestListPanel extends PluginPanel
 				addGuideLine("Items:", MUTED_COLOR);
 				for (String item : items)
 				{
-					final String key = item.toLowerCase(java.util.Locale.ROOT);
-					addGuideItem(item, carried.contains(key) ? 2 : banked.contains(key) ? 1 : 0);
+					addGuideItem(item, QuestGuides.itemState(item, carried, banked));
 				}
 			}
 			if (step + 1 < total)
@@ -783,7 +1022,132 @@ public final class QuestListPanel extends PluginPanel
 			final boolean canMark = guide.steps.get(step).hasPlace || guide.hasStart;
 			addGuideNav(step > 0 ? "back" : null, "done", canMark ? "mark" : null, "hide");
 		}
+
+		// Quest Helper's full step list: every step stays visible, the current one
+		// is orange and can be clicked to jump to it.
+		addGuideHeading("All steps:");
+		String lastSection = null;
+		for (int i = 0; i < total; i++)
+		{
+			final QuestGuides.Step at = guide.steps.get(i);
+			if (!at.section.isEmpty() && !at.section.equals(lastSection))
+			{
+				lastSection = at.section;
+				addGuideSection(at.section);
+			}
+			addGuideStepRow(i, at, i == step);
+		}
 		finishGuideBlock();
+	}
+
+	/** The Quest Helper back arrow at the top of the guide; it closes the guide. */
+	private void addGuideBackRow()
+	{
+		final JPanel row = new JPanel(new java.awt.FlowLayout(java.awt.FlowLayout.LEFT, 4, 0));
+		row.setBackground(ColorScheme.DARKER_GRAY_COLOR);
+		row.setAlignmentX(LEFT_ALIGNMENT);
+		row.setMaximumSize(new Dimension(Integer.MAX_VALUE, 22));
+		final JButton back = new JButton();
+		if (BACK_ICON != null)
+		{
+			back.setIcon(BACK_ICON);
+		}
+		else
+		{
+			back.setText("Back");
+		}
+		back.setFont(FontManager.getRunescapeSmallFont());
+		back.setForeground(LINK_COLOR);
+		back.setBackground(ColorScheme.DARKER_GRAY_COLOR);
+		back.setBorderPainted(false);
+		back.setContentAreaFilled(false);
+		back.setFocusPainted(false);
+		back.setOpaque(false);
+		back.setBorder(new EmptyBorder(3, 2, 3, 8));
+		back.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
+		back.addActionListener(event -> handleGuideAction("hide"));
+		guideActions.put(back, "hide");
+		row.add(back);
+		if (QUEST_ICON != null)
+		{
+			final JLabel icon = new JLabel(QUEST_ICON);
+			icon.setBorder(new EmptyBorder(1, 0, 0, 0));
+			row.add(icon);
+		}
+		final JLabel label = new JLabel("Quest Helper");
+		label.setFont(FontManager.getRunescapeSmallFont());
+		label.setForeground(MUTED_COLOR);
+		row.add(label);
+		guideBlock.add(row);
+	}
+
+	private void addGuideHeading(String text)
+	{
+		final JLabel heading = new JLabel(wrap(text, SHEET_COLS - 4));
+		heading.setFont(FontManager.getRunescapeSmallFont());
+		heading.setForeground(LINK_COLOR);
+		heading.setAlignmentX(LEFT_ALIGNMENT);
+		heading.setBorder(new EmptyBorder(6, 0, 1, 0));
+		guideBlock.add(heading);
+	}
+
+	private void addGuideSection(String text)
+	{
+		final JLabel section = new JLabel(wrap("-- " + text + " --", SHEET_COLS - 6));
+		section.setFont(FontManager.getRunescapeSmallFont());
+		section.setForeground(MUTED_COLOR);
+		section.setAlignmentX(LEFT_ALIGNMENT);
+		section.setBorder(new EmptyBorder(4, 0, 1, 0));
+		guideBlock.add(section);
+	}
+
+	/** A quest requirement item with its own count check against bag and bank. */
+	private void addGuideRequirementItem(String item, int where)
+	{
+		final String suffix = where == 2 ? " (have)" : where == 1 ? " (bank)" : " (missing)";
+		final JLabel line = new JLabel(wrap("- " + item + suffix, SHEET_COLS - 6));
+		line.setFont(FontManager.getRunescapeSmallFont());
+		line.setForeground(where > 0 ? COMPLETE_COLOR : NOT_STARTED_COLOR);
+		line.setAlignmentX(LEFT_ALIGNMENT);
+		guideBlock.add(line);
+	}
+
+	/** One row of the full step list; clicking it jumps to that step. */
+	private void addGuideStepRow(int index, QuestGuides.Step at, boolean current)
+	{
+		final JPanel row = new JPanel(new BorderLayout(4, 0));
+		row.setBackground(current ? ColorScheme.BRAND_ORANGE : ColorScheme.DARK_GRAY_COLOR);
+		row.setBorder(new EmptyBorder(3, 4, 3, 4));
+		row.setAlignmentX(LEFT_ALIGNMENT);
+		row.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
+		final JLabel number = new JLabel(String.valueOf(index + 1) + ".");
+		number.setFont(FontManager.getRunescapeSmallFont());
+		number.setForeground(current ? STEP_TEXT_DARK : LINK_COLOR);
+		final JLabel text = new JLabel(wrap(at.text, SHEET_COLS - 12));
+		text.setFont(FontManager.getRunescapeSmallFont());
+		text.setForeground(current ? STEP_TEXT_DARK : ColorScheme.TEXT_COLOR);
+		row.add(number, BorderLayout.WEST);
+		row.add(text, BorderLayout.CENTER);
+		final String action = "step:" + index;
+		final MouseAdapter click = new MouseAdapter()
+		{
+			@Override
+			public void mouseClicked(MouseEvent event)
+			{
+				if (event.getClickCount() == 1)
+				{
+					handleGuideAction(action);
+				}
+			}
+		};
+		row.addMouseListener(click);
+		text.addMouseListener(click);
+		number.addMouseListener(click);
+		guideActions.put(row, action);
+		guideActions.put(text, action);
+		guideActions.put(number, action);
+		row.setMaximumSize(new Dimension(Integer.MAX_VALUE, row.getPreferredSize().height));
+		guideBlock.add(row);
 	}
 
 	private void finishGuideBlock()
@@ -917,6 +1281,7 @@ public final class QuestListPanel extends PluginPanel
 			// on" event, so the helper follows it until the player hides it.
 			lastAutoGuide = openSheet;
 			guideQuest = openSheet;
+			configManager.setConfiguration(QuestListConfig.GROUP, "activeQuest", openSheet);
 		}
 		final QuestMarkMode markMode = configManager.getConfig(QuestListConfig.class).markMode();
 		if (shouldAutoMark(markMode, openSheet, lastAutoMarked))
@@ -1071,74 +1436,76 @@ public final class QuestListPanel extends PluginPanel
 	 */
 	private JPanel box(Row row)
 	{
-		final JPanel box = new JPanel();
-		box.setLayout(new BoxLayout(box, BoxLayout.Y_AXIS));
-		box.setBackground(ColorScheme.DARKER_GRAY_COLOR);
-		box.setBorder(new EmptyBorder(4, 6, 4, 6));
+		// Step 944: Quest Helper style single-line row - coloured quest name and a
+		// start-arrow button on the right. The active quest is highlighted.
+		final String questName = row.quest.name;
+		final boolean active = questName.equals(guideQuest) || QuestPlaces.isSelected(questName);
+		final JPanel box = new JPanel(new BorderLayout(4, 0));
+		box.setBackground(active ? ColorScheme.DARKER_GRAY_HOVER_COLOR : ColorScheme.DARKER_GRAY_COLOR);
+		box.setBorder(new EmptyBorder(4, 6, 4, 4));
+		box.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
 
-		final JLabel name = new JLabel(row.quest.name);
+		final JLabel name = new JLabel(questName);
 		name.setFont(FontManager.getRunescapeSmallFont());
 		name.setForeground(row.colour);
-		name.setAlignmentX(LEFT_ALIGNMENT);
+		name.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
 
-		final JLabel state = new JLabel(stateText(row));
-		state.setFont(FontManager.getRunescapeSmallFont());
-		state.setForeground(TEXT_COLOR);
-		state.setAlignmentX(LEFT_ALIGNMENT);
+		final JButton arrow = new JButton();
+		if (START_ICON != null)
+		{
+			arrow.setIcon(START_ICON);
+		}
+		else
+		{
+			arrow.setText(">");
+		}
+		arrow.setFont(FontManager.getRunescapeSmallFont());
+		arrow.setForeground(LINK_COLOR);
+		arrow.setBackground(active ? ColorScheme.DARKER_GRAY_HOVER_COLOR : ColorScheme.DARKER_GRAY_COLOR);
+		arrow.setBorder(new EmptyBorder(1, 2, 1, 2));
+		arrow.setBorderPainted(false);
+		arrow.setContentAreaFilled(false);
+		arrow.setFocusPainted(false);
+		arrow.setOpaque(false);
+		arrow.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
+		arrow.addActionListener(event -> openRow(questName));
 
-		box.add(name);
-		box.add(state);
+		box.add(name, BorderLayout.CENTER);
+		box.add(arrow, BorderLayout.EAST);
 
-		// The journal's own count: how many of its to-do lines the game has
-		// struck out, out of how many it listed.
-		final String progress = progressText(row.quest.name);
-		if (progress != null && row.status != QuestData.Status.COMPLETE)
+		final MouseAdapter click = new MouseAdapter()
 		{
-			final JLabel count = new JLabel(progress);
-			count.setFont(FontManager.getRunescapeSmallFont());
-			count.setForeground(LINK_COLOR);
-			count.setAlignmentX(LEFT_ALIGNMENT);
-			box.add(count);
-		}
-
-		// The game's own journal lines for this quest, read from its sheet this
-		// session; a finished quest has nothing left to do, so it gets none.
-		final List<String> steps = row.status == QuestData.Status.COMPLETE
-			? java.util.Collections.<String>emptyList()
-			: QuestSheet.cached(row.quest.name);
-		final int shown = Math.min(steps.size(), ROW_STEPS);
-		for (int i = 0; i < shown; i++)
-		{
-			addStep(box, "- " + steps.get(i));
-		}
-		if (steps.size() > shown)
-		{
-			addStep(box, "- " + (steps.size() - shown) + " more");
-		}
-		if (row.status != QuestData.Status.COMPLETE && QuestPlaces.of(row.quest.name) != null)
-		{
-			addMapLine(box, row.quest.name);
-		}
-
-		if (QuestPlaces.of(row.quest.name) != null)
-		{
-			// A cursor, not a tooltip: ToolTipManager gives a tooltipped component a
-			// mouse listener of its own, which makes it the click target and stops
-			// the panel's row handler from ever seeing the click (measured, step 374).
-			box.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
-		}
+			@Override
+			public void mouseClicked(MouseEvent event)
+			{
+				if (event.getClickCount() == 1)
+				{
+					openRow(questName);
+				}
+			}
+		};
+		box.addMouseListener(click);
+		name.addMouseListener(click);
 
 		final JPanel holder = new JPanel(new BorderLayout());
 		holder.setBackground(ColorScheme.DARK_GRAY_COLOR);
-		holder.setBorder(new EmptyBorder(0, 0, 2, 0));
-		// The height comes from the box itself rather than a line count: the row
-		// grew a progress line and a map line over the last steps, and the old
-		// "44 pixels plus steps" allowance clipped the third line in half.
-		box.setMaximumSize(new Dimension(Integer.MAX_VALUE, box.getPreferredSize().height));
-		holder.setMaximumSize(new Dimension(Integer.MAX_VALUE, box.getPreferredSize().height + 2));
+		holder.setBorder(new EmptyBorder(0, 0, 1, 0));
+		final int height = Math.max(22, box.getPreferredSize().height);
+		box.setMaximumSize(new Dimension(Integer.MAX_VALUE, height));
+		holder.setMaximumSize(new Dimension(Integer.MAX_VALUE, height + 1));
 		holder.add(box, BorderLayout.CENTER);
-		rowQuests.put(holder, row.quest.name);
+		rowQuests.put(holder, questName);
+		rowQuests.put(box, questName);
+		rowQuests.put(name, questName);
+		rowQuests.put(arrow, questName);
 		return holder;
+	}
+
+	/** Opens a quest from its list row and marks its start. */
+	private void openRow(String quest)
+	{
+		QuestPlaces.select(quest);
+		activateGuide(quest);
 	}
 
 	/**
@@ -1256,7 +1623,7 @@ public final class QuestListPanel extends PluginPanel
 			case IN_PROGRESS:
 				return IN_PROGRESS_COLOR;
 			case NOT_STARTED:
-				return NOT_STARTED_COLOR;
+				return ROW_NOT_STARTED;
 			default:
 				return MUTED_COLOR;
 		}

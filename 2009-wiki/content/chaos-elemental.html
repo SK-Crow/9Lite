@@ -1,0 +1,173 @@
+<!--meta
+title: Chaos Elemental - 9Lite Wiki
+description: Chaos Elemental in 2009Scape: combat stats, Wilderness location, discord, confusion and madness attacks, hit cap, drops and kill counter.
+category: Monster
+tab: bestiary.html
+modified: 2026-12-30
+-->
+<nav class="breadcrumb" aria-label="Breadcrumb">
+  <a href="index.html">Main Page</a>
+  <span class="sep" aria-hidden="true">/</span>
+  <a href="bestiary.html">Bestiary</a>
+  <span class="sep" aria-hidden="true">/</span>
+  <span aria-current="page">Chaos Elemental</span>
+</nav>
+<article class="wiki-article">
+<header class="article-header">
+  <p class="article-kicker">Bestiary boss</p>
+  <h1>Chaos Elemental</h1>
+  <p class="article-meta">Last modified <time datetime="2026-12-30">30 December 2026</time> &bull; Based on the 2009Scape server and 9Lite client source code</p>
+</header>
+
+<aside class="article-side" aria-label="Chaos Elemental quick facts">
+  <section class="quick-facts" aria-labelledby="facts-heading">
+    <h2 id="facts-heading">Quick facts</h2>
+    <dl>
+      <div><dt>Combat level</dt><dd>305</dd></div>
+      <div><dt>Lifepoints</dt><dd>250</dd></div>
+      <div><dt>NPC ID</dt><dd>3200</dd></div>
+      <div><dt>Attack speed</dt><dd>5 ticks</dd></div>
+      <div><dt>Respawn delay</dt><dd>100 ticks</dd></div>
+      <div><dt>Aggressive</dt><dd>Yes</dd></div>
+      <div><dt>Location</dt><dd>The Wilderness</dd></div>
+      <div><dt>Boss kill counter</dt><dd>Chaos Elemental (NPC 3200)</dd></div>
+      <div><dt>Drop table</dt><dd>Guaranteed minor table and main table</dd></div>
+    </dl>
+  </section>
+</aside>
+
+<div class="article-intro">
+  <p class="article-lead">The Chaos Elemental is a level 305 boss that roams the Wilderness. In 2009Scape it is NPC ID 3200. It attacks with melee, ranged and magic, and two of its magic attacks can teleport the target to a random nearby tile or move a random worn item into the backpack.</p>
+  <p class="article-note">Every number on this page comes from the server cache, <code>npc_configs.json</code>, <code>drop_tables.json</code> and the Chaos Elemental handler classes. Where the source does not define a rule, this page does not add one.</p>
+</div>
+
+<nav class="toc" aria-labelledby="toc-heading">
+  <h2 id="toc-heading">Contents</h2>
+  <ul>
+    <li><a href="#overview">Overview</a></li>
+    <li><a href="#stats">Combat stats</a></li>
+    <li><a href="#location">Location</a></li>
+    <li><a href="#mechanics">Special attacks</a></li>
+    <li><a href="#drops">Drops</a></li>
+    <li><a href="#tracking">Kill counter and announcements</a></li>
+    <li><a href="#related">Related pages</a></li>
+    <li><a href="#source-notes">Source notes</a></li>
+  </ul>
+</nav>
+
+<section class="article-section" id="overview" aria-labelledby="overview-heading">
+  <h2 id="overview-heading">Overview</h2>
+  <p>The Chaos Elemental is a single fightable definition in the server cache: NPC ID 3200, combat level 305. <code>ChaosElementalNPC.java</code> registers the custom NPC class for that ID and gives it a <code>ChaosCombatHandler</code>, a <code>MultiSwingHandler</code> with five switch attacks. Its <code>finalizeDeath</code> method adds the kill to the <code>BossKillCounter</code> entry <code>CHAOS_ELEMENTAL</code>.</p>
+  <p>The config marks it aggressive with an aggression radius of 16 and a movement radius of 30. It has the <code>safespot</code> flag set. The cache says it is level 305, while the config lists 250 lifepoints and 270 in Attack, Strength, Defence, Magic and Ranged. For the wider Wilderness group, see <a href="the-wilderness.html">The Wilderness</a>; for the boss index, see <a href="bosses.html">Bosses</a>.</p>
+</section>
+
+<section class="article-section" id="stats" aria-labelledby="stats-heading">
+  <h2 id="stats-heading">Combat stats</h2>
+  <p>The <code>bonuses</code> field in <code>npc_configs.json</code> is a raw 15-value array. For NPC 3200 it is <code>0,0,0,0,0,70,70,70,70,70,0,0,0,0,0</code>. The config sets attack speed to 5 ticks, respawn delay to 100 ticks and the weakness field to 4. It also lists combat audio 345, 351 and 347, start graphic 556, end graphic 558 and death animation 3147.</p>
+  <div class="table-scroll">
+    <table class="wiki-table">
+      <caption>Chaos Elemental values from the cache and <code>npc_configs.json</code>.</caption>
+      <thead>
+        <tr>
+          <th scope="col">Field</th>
+          <th scope="col">Value</th>
+          <th scope="col">Source note</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><th scope="row">Combat level</th><td class="num">305</td><td>Cache NPC definition.</td></tr>
+        <tr><th scope="row">Lifepoints</th><td class="num">250</td><td><code>lifepoints</code> config value.</td></tr>
+        <tr><th scope="row">Attack / Strength / Defence</th><td class="num">270 / 270 / 270</td><td>Config levels.</td></tr>
+        <tr><th scope="row">Ranged / Magic</th><td class="num">270 / 270</td><td>Config levels.</td></tr>
+        <tr><th scope="row">Attack speed</th><td class="num">5 ticks</td><td><code>attack_speed</code> config value.</td></tr>
+        <tr><th scope="row">Respawn delay</th><td class="num">100 ticks</td><td><code>respawn_delay</code> config value.</td></tr>
+        <tr><th scope="row">Aggressive</th><td>Yes, radius 16</td><td><code>aggressive</code> and <code>agg_radius</code> config values.</td></tr>
+        <tr><th scope="row">Movement radius</th><td class="num">30</td><td><code>movement_radius</code> config value.</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section class="article-section" id="location" aria-labelledby="location-heading">
+  <h2 id="location-heading">Location</h2>
+  <p>The Chaos Elemental lives in the Wilderness. <code>npc_spawns.json</code> gives it one static spawn point. Its handler does not define a separate entry requirement, cave or instance. It is aggressive, so it can start a fight when a player comes within 16 tiles.</p>
+  <p><code>WildernessZone.java</code> adds an extra loot roll when a player kills the Chaos Elemental. The chance for a brawling glove is 1 in 50, and the roll gives one of 14 brawling glove types. See <a href="the-wilderness.html#bosses">The Wilderness</a> for the other Wilderness bosses and their handlers.</p>
+</section>
+
+<section class="article-section" id="mechanics" aria-labelledby="mechanics-heading">
+  <h2 id="mechanics-heading">Special attacks</h2>
+  <p><code>ChaosCombatHandler</code> uses five switch attacks. The first three are melee, ranged and magic attacks that all share projectile 557 and graphic 556. They play the Discord impact sound 351 when they hit a player. The last two are magic attacks with separate projectiles and effects.</p>
+  <ol>
+    <li><strong>Discord.</strong> The primary melee, ranged or magic hit uses projectile 557 and graphic 556. When it hits a player, the server plays the Chaos Elemental Discord impact sound 351.</li>
+    <li><strong>Confusion.</strong> This magic attack uses graphic 553 and projectile 554. When it hits a player, the server plays sound 346 and teleports the player to a pathable random local tile within 10 tiles of the Chaos Elemental, at least 3 tiles away from it.</li>
+    <li><strong>Madness.</strong> This magic attack uses graphic 550 and projectile 551. When it hits a player, the server plays sound 353 and moves one random equipped item into the player's backpack. The player must have a free inventory slot and at least one equipped item. The handler tries up to 30 times to find a worn item that fits in the backpack. If no item fits, nothing moves.</li>
+  </ol>
+  <p><strong>Hit cap.</strong> In <code>sendImpact</code>, a hit above 28 is replaced by <code>RandomFunction.random(20, 28)</code>. That call excludes the top value, so the replacement hit is 20 to 27. The handler then calls the normal impact code. This cap sits above the normal maximum hit calculation and does not replace protection prayers or other normal combat rules.</p>
+  <p>For the general combat rules behind these attacks, see <a href="combat-mechanics.html">Combat mechanics</a> and <a href="combat-stats.html">Monster combat stats</a>.</p>
+</section>
+
+<section class="article-section" id="drops" aria-labelledby="drops-heading">
+  <h2 id="drops-heading">Drops</h2>
+  <p>The Chaos Elemental uses two tables in <code>drop_tables.json</code>. The guaranteed section always gives one roll on the <code>CELE minor drop table</code>. The main section rolls once from a weighted list. The table below uses the item names and chances shown on the generated <a href="drop-tables.html">Drop table lookup</a>.</p>
+  <div class="table-scroll">
+    <table class="wiki-table">
+      <caption>Main table drops for the Chaos Elemental.</caption>
+      <thead>
+        <tr>
+          <th scope="col">Item</th>
+          <th scope="col" class="num">Amount</th>
+          <th scope="col">Chance</th>
+          <th scope="col">Note</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td>Coins</td><td class="num">300</td><td>19.7% (1 in 5.08)</td><td>Most common main-table drop.</td></tr>
+        <tr><td>Antipoison(4)</td><td class="num">1</td><td>13.1% (1 in 7.62)</td><td></td></tr>
+        <tr><td>Strange fruit</td><td class="num">1</td><td>13.1% (1 in 7.62)</td><td></td></tr>
+        <tr><td>Weapon poison</td><td class="num">1</td><td>13.1% (1 in 7.62)</td><td></td></tr>
+        <tr><td>Air rune</td><td class="num">500</td><td>6.56% (1 in 15.2)</td><td></td></tr>
+        <tr><td>Chaos rune</td><td class="num">100</td><td>6.56% (1 in 15.2)</td><td></td></tr>
+        <tr><td>Mithril dart</td><td class="num">400</td><td>6.56% (1 in 15.2)</td><td></td></tr>
+        <tr><td>Blood rune</td><td class="num">50</td><td>3.28% (1 in 30.5)</td><td></td></tr>
+        <tr><td>Death rune</td><td class="num">50</td><td>3.28% (1 in 30.5)</td><td></td></tr>
+        <tr><td>Iron arrow</td><td class="num">500</td><td>3.28% (1 in 30.5)</td><td>Also rolls as a 1,000 arrow entry.</td></tr>
+        <tr><td>Iron arrow</td><td class="num">1000</td><td>3.28% (1 in 30.5)</td><td>Separate main-table entry.</td></tr>
+        <tr><td>Rare drop table</td><td class="num">1</td><td>3.28% (1 in 30.5)</td><td>Rolls the shared rare drop table.</td></tr>
+        <tr><td>Rune arrow</td><td class="num">200</td><td>3.28% (1 in 30.5)</td><td></td></tr>
+        <tr><td>Clue scroll (hard)</td><td class="num">1</td><td>0.787% (1 in 127)</td><td>Gives a random hard clue scroll.</td></tr>
+        <tr><td>Dragon 2h sword</td><td class="num">1</td><td>0.787% (1 in 127)</td><td>Rarest main-table drop.</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>The Wilderness zone can add a brawling glove roll after the kill. The roll is a 1 in 50 chance and gives one of 14 glove types. For the shared rare drop table and the section rules, see <a href="drops.html">Monster drops</a>.</p>
+</section>
+
+<section class="article-section" id="tracking" aria-labelledby="tracking-heading">
+  <h2 id="tracking-heading">Kill counter and announcements</h2>
+  <p>Killing the Chaos Elemental calls <code>BossKillCounter.addToBossKillCount</code> with NPC ID 3200. The player sees the message <code>Your Chaos Elemental killcount is now: N.</code>. NPC 3200 is also in <code>NPCDropTables.MESSAGE_NPCS</code>, so rare drops can be announced to nearby players. See <a href="bosses.html#tracking-and-announcements">Bosses</a> for how the kill counter and the announcement list differ.</p>
+</section>
+
+<section class="article-section" id="related" aria-labelledby="related-heading">
+  <h2 id="related-heading">Related pages</h2>
+  <ul>
+    <li><a href="bosses.html">Bosses</a></li>
+    <li><a href="bestiary.html">Bestiary</a></li>
+    <li><a href="the-wilderness.html">The Wilderness</a></li>
+    <li><a href="drop-tables.html">Drop table lookup</a></li>
+    <li><a href="combat-mechanics.html">Combat mechanics</a></li>
+  </ul>
+</section>
+
+<section class="article-section" id="source-notes" aria-labelledby="source-notes-heading">
+  <h2 id="source-notes-heading">Source notes</h2>
+  <p>This page is based on the 2009Scape server source and data files:</p>
+  <ul>
+    <li><code>2009scape-master/Server/src/main/content/region/wilderness/handlers/ChaosElementalNPC.java</code> &mdash; NPC registration, combat handler, five switch attacks, hit cap, teleport and item move effects, and kill counter call.</li>
+    <li><code>2009scape-master/Server/src/main/content/region/wilderness/handlers/WildernessZone.java</code> &mdash; brawling glove roll for the Chaos Elemental.</li>
+    <li><code>2009scape-master/Server/src/main/content/data/BossKillCounter.kt</code> &mdash; kill counter entry and message.</li>
+    <li><code>2009scape-master/Server/data/configs/npc_configs.json</code> and <code>drop_tables.json</code> &mdash; stats, spawn and drop tables.</li>
+    <li><code>2009scape-master/Server/src/main/content/data/tables/CELEMinorTable.java</code> &mdash; Chaos Elemental minor drop table handler.</li>
+  </ul>
+  <p>9Lite is the game client. 2009Scape is the server project.</p>
+</section>
+</article>

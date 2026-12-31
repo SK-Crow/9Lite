@@ -634,6 +634,7 @@ the gate is re-evaluated on each launch (`docs/PROGRESS.md` step 280).
 | Always mark the current step | `autoMarkStep` | true |
 | Show the world arrow | `worldArrow` | true |
 | Draw the world line | `worldLine` | true |
+| Active quest | `activeQuest` | "" |
 
 ## Random Events (`randomevents`)
 
@@ -839,7 +840,7 @@ does not draw them and they are marked below - `docs/PROGRESS.md` steps 283 and 
 | Progress bar label | `progressBarLabel` | Percentage |
 | Progress bar tooltip label | `progressBarTooltipLabel` | Time To Level |
 
-_451 settings in 73 groups._
+_452 settings in 73 groups._
 
 ## BigBeefDick start-up switches (`-D`)
 

@@ -1,0 +1,157 @@
+<!--meta
+title: Warriors' Guild - 9Lite Wiki
+description: Warriors' Guild in 2009Scape: entry requirement, all six training rooms, Warrior Guild tokens, defenders from cyclopes, animation room armour sets and source notes.
+category: Guide
+tab:
+modified: 2026-12-30
+-->
+<nav class="breadcrumb" aria-label="Breadcrumb">
+  <a href="index.html">Main Page</a>
+  <span class="sep" aria-hidden="true">/</span>
+  <a href="activities.html">Activities</a>
+  <span class="sep" aria-hidden="true">/</span>
+  <span aria-current="page">Warriors' Guild</span>
+</nav>
+<article class="wiki-article">
+<header class="article-header">
+  <p class="article-kicker">9Lite Wiki guide</p>
+  <h1>Warriors' Guild</h1>
+  <p class="article-meta">Last modified <time datetime="2026-12-30">30 December 2026</time> &bull; Based on the 2009Scape server and 9Lite client source code</p>
+</header>
+
+<aside class="article-side" aria-label="Warriors' Guild quick facts">
+  <section class="quick-facts" aria-labelledby="facts-heading">
+    <h2 id="facts-heading">Quick facts</h2>
+    <dl>
+      <div><dt>Location</dt><dd>Burthorpe, north of Taverley</dd></div>
+      <div><dt>Entry requirement</dt><dd>Attack + Strength at least 130, or 99 in either</dd></div>
+      <div><dt>Token item</dt><dd>Warrior Guild token (item 8851)</dd></div>
+      <div><dt>Rooms</dt><dd>Dummy, animation, barrel, shot put, catapult and cyclopes</dd></div>
+      <div><dt>Defenders</dt><dd>Bronze to rune (items 8844 to 8850)</dd></div>
+      <div><dt>Server folder</dt><dd><code>content/region/asgarnia/burthorpe/handlers/wguild/</code></dd></div>
+    </dl>
+    <p><a href="burthorpe.html">Burthorpe</a> &bull; <a href="melee.html">Melee</a></p>
+  </section>
+</aside>
+
+<div class="article-intro">
+  <p class="article-lead">The Warriors' Guild is a combat training guild on the west side of Burthorpe. Ghommal guards the door. Inside are six rooms that train Attack, Strength and Defence, award Warrior Guild tokens and drop defenders from bronze to rune.</p>
+  <p class="article-note">Every number on this page comes from the server source in <code>content/region/asgarnia/burthorpe/handlers/wguild/</code>. 9Lite is the game client; 2009Scape is the server project.</p>
+</div>
+
+<nav class="toc" aria-labelledby="toc-heading">
+  <h2 id="toc-heading">Contents</h2>
+  <ul>
+    <li><a href="#entry">Entry and tokens</a></li>
+    <li><a href="#dummy">Dummy room</a></li>
+    <li><a href="#animation">Animation room</a></li>
+    <li><a href="#barrel">Barrel room</a></li>
+    <li><a href="#shotput">Shot put room</a></li>
+    <li><a href="#catapult">Catapult room</a></li>
+    <li><a href="#cyclopes">Cyclopes room and defenders</a></li>
+    <li><a href="#related">Related pages</a></li>
+    <li><a href="#source-notes">Source notes</a></li>
+  </ul>
+</nav>
+
+<section class="article-section" id="entry" aria-labelledby="entry-heading">
+  <h2 id="entry-heading">Entry and tokens</h2>
+  <p>Ghommal stands outside the guild door. <code>WarriorsGuild.canEnter</code> allows entry when the player's Attack level plus Strength level is at least 130, or when Attack is 99, or when Strength is 99. If the player fails the check, the guard says "You not pass. You too weedy.".</p>
+  <p>Training rooms award stored Warrior Guild tokens. The stored count is part of the player's activity data. Talk to the guild staff and choose the token claim option to receive the stored amount as item 8851. If you have no stored tokens, the NPC says "I'm afraid you have not earned any tokens yet. Try some of the activities around the guild to earn some.".</p>
+  <p>Tokens have two main uses: the cyclopes room needs 100 tokens in the backpack to enter, and the entry takes 10 tokens. Ten more tokens crumble away every 100 ticks while you stay inside.</p>
+</section>
+
+<section class="article-section" id="dummy" aria-labelledby="dummy-heading">
+  <h2 id="dummy-heading">Dummy room</h2>
+  <p>The dummy room has seven dummies, one for each attack style or bonus: stab, slash, crush, controlled, defence, aggressive and accurate. The room cycles one active dummy at random. Viewing the notice board (object 15656) opens interface 412.</p>
+  <p>Hit the active dummy with the matching attack style or bonus type. A correct hit gives 15 Attack XP and adds 2 stored tokens, and the message "You whack the dummy successfully!". A wrong hit gives the message "You whack the dummy with the wrong attack style." and no XP or tokens. You can score only once per dummy turn.</p>
+</section>
+
+<section class="article-section" id="animation" aria-labelledby="animation-heading">
+  <h2 id="animation-heading">Animation room</h2>
+  <p>Use a full helm, platebody and platelegs of the same metal on the armour animator (object 15621) to bring the set to life. The room removes the three pieces, spawns an animated armour, and returns the pieces when the armour dies, except for a 1 in 180 chance per kill that destroys one random piece with the message "Your armour was destroyed in the fight.". The killed armour also drops tokens. The armour can run for the room entrance when it falls below 10% lifepoints.</p>
+  <div class="table-scroll">
+    <table class="wiki-table">
+      <caption>Armour sets accepted by <code>AnimationRoom.ArmourSet</code>.</caption>
+      <thead>
+        <tr>
+          <th scope="col">Set</th>
+          <th scope="col">NPC ID</th>
+          <th scope="col" class="num">Tokens</th>
+          <th scope="col">Pieces (helm, platebody, platelegs)</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td>Bronze</td><td class="num">4278</td><td class="num">5</td><td>1155, 1117, 1075</td></tr>
+        <tr><td>Iron</td><td class="num">4279</td><td class="num">10</td><td>1153, 1115, 1067</td></tr>
+        <tr><td>Steel</td><td class="num">4280</td><td class="num">15</td><td>1157, 1119, 1069</td></tr>
+        <tr><td>Black</td><td class="num">4281</td><td class="num">20</td><td>1165, 1125, 1077</td></tr>
+        <tr><td>Mithril</td><td class="num">4282</td><td class="num">25</td><td>1159, 1121, 1071</td></tr>
+        <tr><td>Adamant</td><td class="num">4283</td><td class="num">30</td><td>1161, 1123, 1073</td></tr>
+        <tr><td>Rune</td><td class="num">4284</td><td class="num">40</td><td>1163, 1127, 1079</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>You must have all three pieces in the backpack. You can animate only one set at a time. The animated armour belongs to the player who summoned it; other players see "This isn't your armour to attack.". If you leave the room or log out with a set active, the server clears it and the armour set is removed.</p>
+</section>
+
+<section class="article-section" id="barrel" aria-labelledby="barrel-heading">
+  <h2 id="barrel-heading">Barrel room</h2>
+  <p>Pick up a keg from the pile (object 15668) and balance it on your head. You must have no weapon, shield or gloves equipped. The room tracks up to five kegs (items 8860 to 8864). While you balance, a pulse checks your run energy and the number of barrels; if the check fails, some barrels fall, hit you for 1 damage and say "Ouch!" / "Some of the barrels hit you on their way to the floor.". Each successful pulse adds tokens equal to the number of barrels carried.</p>
+  <p>You need at least 5 run energy to pick up a keg. If your run energy is too low, the room says "You're too exhausted to continue. Take a break.".</p>
+</section>
+
+<section class="article-section" id="shotput" aria-labelledby="shotput-heading">
+  <h2 id="shotput-heading">Shot put room</h2>
+  <p>You need both hands free and at least 10 run energy to throw. Use the low-weight or heavy shot put station and choose Standing throw, Step and throw or Spin and throw. The throw animation delays vary: standing and spin throw use the longer delay, the step throw uses the shorter delay.</p>
+  <p>The throw distance depends on run energy and on whether you have the hand dust attribute. Strength XP equals the number of tiles thrown. If the throw fails, the player sees "You fumble and drop the shot on your toe. Ow!" and takes 1 damage. Each throw uses run energy; hand dust removes that cost for one throw.</p>
+</section>
+
+<section class="article-section" id="catapult" aria-labelledby="catapult-heading">
+  <h2 id="catapult-heading">Catapult room</h2>
+  <p>Stand on the target spot and equip the defensive shield (item 8856). You can equip it only on the target tile, and only with the weapon slot empty; the dialogue warns "You will need to make sure your sword hand is free to equip this shield.". Talk to the guild staff to get a shield.</p>
+  <p>The catapult fires a random attack at the room. Open the defence interface and choose the matching defence before it lands. A correct defence gives 10 Defence XP and adds 1 stored token; a wrong defence hits 3 damage and prints "You fail defending against the [attack].".</p>
+</section>
+
+<section class="article-section" id="cyclopes" aria-labelledby="cyclopes-heading">
+  <h2 id="cyclopes-heading">Cyclopes room and defenders</h2>
+  <p>Kamfreena runs the cyclopes room on the top floor. You need at least 100 Warrior Guild tokens in the backpack to enter. Entry removes 10 tokens and says "10 tokens are taken as you enter the room.". You also need to show Kamfreena your best defender so she releases cyclopes that can drop the next one. While you stay in the room, 10 tokens crumble away every 100 ticks. If you run out, the room removes you.</p>
+  <p>Killing a cyclops (NPC 4291 or 4292) has a 1 in 50 chance (<code>RandomFunction.randomize(50) == 10</code>) to drop the next defender in the sequence. The defender you already own decides where the sequence starts: none gives bronze, and each higher defender advances the drop to the next tier. If you already have rune, the room drops rune again. The sequence is:</p>
+  <ol>
+    <li>Bronze defender, item 8844</li>
+    <li>Iron defender, item 8845</li>
+    <li>Steel defender, item 8846</li>
+    <li>Black defender, item 8847</li>
+    <li>Mithril defender, item 8848</li>
+    <li>Adamant defender, item 8849</li>
+    <li>Rune defender, item 8850</li>
+  </ol>
+  <p>Random events are blocked in the cyclopes room. The room also removes players on logout and clears the hint icon state.</p>
+</section>
+
+<section class="article-section" id="related" aria-labelledby="related-heading">
+  <h2 id="related-heading">Related pages</h2>
+  <ul>
+    <li><a href="burthorpe.html">Burthorpe</a></li>
+    <li><a href="activities.html">Activities</a></li>
+    <li><a href="minigames.html">Minigames</a></li>
+    <li><a href="melee.html">Melee</a></li>
+    <li><a href="combat-mechanics.html">Combat mechanics</a></li>
+    <li><a href="shield-slot.html">Shield slot</a></li>
+  </ul>
+</section>
+
+<section class="article-section" id="source-notes" aria-labelledby="source-notes-heading">
+  <h2 id="source-notes-heading">Source notes</h2>
+  <ul>
+    <li><code>2009scape-master/Server/src/main/content/region/asgarnia/burthorpe/handlers/wguild/WarriorsGuild.java</code> &mdash; entry requirement, guard dialogue, token item and claim dialogue.</li>
+    <li><code>.../wguild/dummy/DummyRoom.java</code> &mdash; dummy styles, 15 Attack XP, 2 tokens and timing.</li>
+    <li><code>.../wguild/animator/AnimationRoom.java</code> and <code>AnimatedArmour.java</code> &mdash; armour sets, token rewards, 1 in 180 break roll and escape behaviour.</li>
+    <li><code>.../wguild/barrel/BarrelRoom.java</code> &mdash; keg items, run energy check and token pulse.</li>
+    <li><code>.../wguild/shot/ShotPutRoom.java</code> &mdash; throw styles, run energy cost, Strength XP and fumble hit.</li>
+    <li><code>.../wguild/catapult/CatapultRoom.java</code> and <code>WGuildListeners.kt</code> &mdash; defensive shield equip rule, defence choices, 10 Defence XP and 1 token.</li>
+    <li><code>.../wguild/cyclopes/CyclopesRoom.java</code> &mdash; token entry cost, crumble pulse, defender order and 1 in 50 drop chance.</li>
+  </ul>
+  <p>9Lite is the game client. 2009Scape is the server project.</p>
+</section>
+</article>

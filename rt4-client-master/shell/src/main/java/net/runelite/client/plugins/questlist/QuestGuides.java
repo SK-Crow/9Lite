@@ -63,8 +63,18 @@ public final class QuestGuides
 		 * standing on the step's own tile.
 		 */
 		public final String npc;
+		/** Optional section heading for the step list ("Getting started" ...). */
+		public final String section;
+		/** The count line ("20 Wool" -> 20 and "Wool"), or 0/"" when the step has none. */
+		public final int countAmount;
+		public final String countItem;
+		/** The until value (varp/varbit=value) that ends the step, or -1. */
+		public final int untilVarp;
+		public final int untilVarbit;
+		public final int untilValue;
 
-		Step(String text, List<String> items, int x, int y, int plane, boolean hasPlace, int stage, String line, String npc)
+		Step(String text, List<String> items, int x, int y, int plane, boolean hasPlace, int stage, String line, String npc,
+			String section, int countAmount, String countItem, int untilVarp, int untilVarbit, int untilValue)
 		{
 			this.text = text;
 			this.items = Collections.unmodifiableList(new ArrayList<>(items));
@@ -75,6 +85,12 @@ public final class QuestGuides
 			this.stage = stage;
 			this.line = line == null ? "" : line;
 			this.npc = npc == null ? "" : npc;
+			this.section = section == null ? "" : section;
+			this.countAmount = countAmount;
+			this.countItem = countItem == null ? "" : countItem;
+			this.untilVarp = untilVarp;
+			this.untilVarbit = untilVarbit;
+			this.untilValue = untilValue;
 		}
 	}
 
@@ -87,6 +103,20 @@ public final class QuestGuides
 		public final int startPlane;
 		public final boolean hasStart;
 		public final String requirements;
+		/** Structured quest requirements (skills, quests, points), one per line. */
+		public final List<String> generalRequirements;
+		/** Quest items needed, written "6 Clay" or "Bucket of milk". */
+		public final List<String> requiredItems;
+		/** General recommendations, one per line. */
+		public final List<String> recommended;
+		/** Recommended items, written "3 Coins" or "Amulet of ghostspeak". */
+		public final List<String> recommendedItems;
+		/** Enemies the player has to defeat. */
+		public final List<String> enemies;
+		/** Rewards, one per line. */
+		public final List<String> rewards;
+		/** Extra notes for the quest overview. */
+		public final String notes;
 		public final List<Step> steps;
 		/** The varp the stages are read from, or -1. */
 		public final int watchVarp;
@@ -94,7 +124,9 @@ public final class QuestGuides
 		public final int watchVarbit;
 
 		Guide(String quest, int startX, int startY, int startPlane, boolean hasStart,
-			String requirements, List<Step> steps, int watchVarp, int watchVarbit)
+			String requirements, List<String> generalRequirements, List<String> requiredItems,
+			List<String> recommended, List<String> recommendedItems, List<String> enemies,
+			List<String> rewards, String notes, List<Step> steps, int watchVarp, int watchVarbit)
 		{
 			this.quest = quest;
 			this.startX = startX;
@@ -102,6 +134,13 @@ public final class QuestGuides
 			this.startPlane = startPlane;
 			this.hasStart = hasStart;
 			this.requirements = requirements;
+			this.generalRequirements = Collections.unmodifiableList(new ArrayList<>(generalRequirements));
+			this.requiredItems = Collections.unmodifiableList(new ArrayList<>(requiredItems));
+			this.recommended = Collections.unmodifiableList(new ArrayList<>(recommended));
+			this.recommendedItems = Collections.unmodifiableList(new ArrayList<>(recommendedItems));
+			this.enemies = Collections.unmodifiableList(new ArrayList<>(enemies));
+			this.rewards = Collections.unmodifiableList(new ArrayList<>(rewards));
+			this.notes = notes == null ? "" : notes;
 			this.steps = Collections.unmodifiableList(new ArrayList<>(steps));
 			this.watchVarp = watchVarp;
 			this.watchVarbit = watchVarbit;
@@ -332,6 +371,13 @@ public final class QuestGuides
 		int watchVarp = -1;
 		int watchVarbit = -1;
 		String requirements = "";
+		final List<String> generalRequirements = new ArrayList<>();
+		final List<String> requiredItems = new ArrayList<>();
+		final List<String> recommended = new ArrayList<>();
+		final List<String> recommendedItems = new ArrayList<>();
+		final List<String> enemies = new ArrayList<>();
+		final List<String> rewards = new ArrayList<>();
+		final StringBuilder notes = new StringBuilder();
 		final List<Step> steps = new ArrayList<>();
 
 		String text = null;
@@ -343,6 +389,12 @@ public final class QuestGuides
 		int stage = -1;
 		String stepLine = "";
 		String npc = "";
+		String section = "";
+		int countAmount = 0;
+		String countItem = "";
+		int untilVarp = -1;
+		int untilVarbit = -1;
+		int untilValue = -1;
 
 		int number = 1;
 		while ((line = in.readLine()) != null)
@@ -361,13 +413,19 @@ public final class QuestGuides
 			{
 				if (text != null)
 				{
-					steps.add(new Step(text, items, x, y, plane, hasPlace, stage, stepLine, npc));
+					steps.add(new Step(text, items, x, y, plane, hasPlace, stage, stepLine, npc,
+						section, countAmount, countItem, untilVarp, untilVarbit, untilValue));
 					text = null;
 					items = new ArrayList<>();
 					hasPlace = false;
 					stage = -1;
 					stepLine = "";
 					npc = "";
+					countAmount = 0;
+					countItem = "";
+					untilVarp = -1;
+					untilVarbit = -1;
+					untilValue = -1;
 				}
 				continue;
 			}
@@ -392,15 +450,81 @@ public final class QuestGuides
 				case "requirements":
 					requirements = value.equalsIgnoreCase("none") ? "" : value;
 					break;
+				case "requirement":
+					if (value.isEmpty())
+					{
+						throw new IllegalArgumentException("line " + number + " has an empty requirement");
+					}
+					generalRequirements.add(value);
+					break;
+				case "required-item":
+					if (value.isEmpty() || value.equalsIgnoreCase("none"))
+					{
+						throw new IllegalArgumentException("line " + number + " has an empty required-item");
+					}
+					requiredItems.add(value);
+					break;
+				case "recommended":
+					if (value.isEmpty() || value.equalsIgnoreCase("none"))
+					{
+						throw new IllegalArgumentException("line " + number + " has an empty recommended");
+					}
+					recommended.add(value);
+					break;
+				case "recommended-item":
+					if (value.isEmpty() || value.equalsIgnoreCase("none"))
+					{
+						throw new IllegalArgumentException("line " + number + " has an empty recommended-item");
+					}
+					recommendedItems.add(value);
+					break;
+				case "enemy":
+					if (value.isEmpty() || value.equalsIgnoreCase("none"))
+					{
+						throw new IllegalArgumentException("line " + number + " has an empty enemy");
+					}
+					enemies.add(value);
+					break;
+				case "reward":
+					if (value.isEmpty() || value.equalsIgnoreCase("none"))
+					{
+						throw new IllegalArgumentException("line " + number + " has an empty reward");
+					}
+					rewards.add(value);
+					break;
+				case "notes":
+					if (value.isEmpty())
+					{
+						throw new IllegalArgumentException("line " + number + " has empty notes");
+					}
+					if (notes.length() > 0)
+					{
+						notes.append('\n');
+					}
+					notes.append(value);
+					break;
+				case "section":
+					if (value.isEmpty())
+					{
+						throw new IllegalArgumentException("line " + number + " has an empty section");
+					}
+					section = value;
+					break;
 				case "step":
 					if (text != null)
 					{
-						steps.add(new Step(text, items, x, y, plane, hasPlace, stage, stepLine, npc));
+						steps.add(new Step(text, items, x, y, plane, hasPlace, stage, stepLine, npc,
+							section, countAmount, countItem, untilVarp, untilVarbit, untilValue));
 						items = new ArrayList<>();
 						hasPlace = false;
 						stage = -1;
 						stepLine = "";
 						npc = "";
+						countAmount = 0;
+						countItem = "";
+						untilVarp = -1;
+						untilVarbit = -1;
+						untilValue = -1;
 					}
 					if (value.isEmpty())
 					{
@@ -446,6 +570,21 @@ public final class QuestGuides
 					{
 						throw new IllegalArgumentException("line " + number + ": until is \"varp N=V\" or \"varbit N=V\"");
 					}
+					if (text == null)
+					{
+						throw new IllegalArgumentException("line " + number + ": until comes before its step");
+					}
+					final String[] untilParts = value.trim().split("\\s+|=");
+					final int untilId = Integer.parseInt(untilParts[1]);
+					untilValue = Integer.parseInt(untilParts[untilParts.length - 1]);
+					if (untilParts[0].equalsIgnoreCase("varbit"))
+					{
+						untilVarbit = untilId;
+					}
+					else
+					{
+						untilVarp = untilId;
+					}
 					break;
 				case "gives":
 					// Step 563: the items a step hands over. The bot reads it, so a talk that
@@ -466,11 +605,19 @@ public final class QuestGuides
 					break;
 				case "count":
 					// Step 922: how many of an item the bag must hold for the step to end,
-					// written "20 Wool". The bot reads it.
+					// written "20 Wool". The bot reads it, and the panel can auto-advance
+					// when the backpack really holds that many.
 					if (!value.matches("\\d+\\s+.+"))
 					{
 						throw new IllegalArgumentException("line " + number + ": count is \"N Item\"");
 					}
+					if (text == null)
+					{
+						throw new IllegalArgumentException("line " + number + ": count comes before its step");
+					}
+					final String[] countParts = value.split("\\s+", 2);
+					countAmount = Integer.parseInt(countParts[0]);
+					countItem = countParts[1].trim();
 					break;
 				case "object":
 					// Step 563: the thing a step uses. The bot reads it, so a step that names a
@@ -594,7 +741,8 @@ public final class QuestGuides
 		}
 		if (text != null)
 		{
-			steps.add(new Step(text, items, x, y, plane, hasPlace, stage, stepLine, npc));
+			steps.add(new Step(text, items, x, y, plane, hasPlace, stage, stepLine, npc,
+				section, countAmount, countItem, untilVarp, untilVarbit, untilValue));
 		}
 		if (steps.size() < 3)
 		{
@@ -630,8 +778,9 @@ public final class QuestGuides
 					+ "\" is on two steps");
 			}
 		}
-		return new Guide(expectedName, startX, startY, startPlane, hasStart, requirements, steps,
-			watchVarp, watchVarbit);
+		return new Guide(expectedName, startX, startY, startPlane, hasStart, requirements,
+			generalRequirements, requiredItems, recommended, recommendedItems, enemies, rewards,
+			notes.toString(), steps, watchVarp, watchVarbit);
 	}
 
 	private static int[] tile(String value, int line) throws IOException
@@ -801,13 +950,122 @@ public final class QuestGuides
 		return names;
 	}
 
+	/** The item names in the backpack with their stack counts, lower case. */
+	public static Map<String, Integer> carriedCounts()
+	{
+		final Map<String, Integer> counts = new LinkedHashMap<>();
+		final Component inventory = InventoryBounds.component(
+			InventoryBounds.INVENTORY_INTERFACE, InventoryBounds.INVENTORY_COMPONENT);
+		if (inventory == null || inventory.objTypes == null)
+		{
+			return counts;
+		}
+		for (int i = 0; i < inventory.objTypes.length; i++)
+		{
+			final int raw = inventory.objTypes[i];
+			if (raw <= 0)
+			{
+				continue;
+			}
+			final ObjType type = ObjTypeList.get(raw - 1);
+			if (type == null || type.name == null)
+			{
+				continue;
+			}
+			final int amount = inventory.objCounts != null && i < inventory.objCounts.length
+				&& inventory.objCounts[i] > 0 ? inventory.objCounts[i] : 1;
+			counts.merge(type.name.toString().toLowerCase(Locale.ROOT), amount, Integer::sum);
+		}
+		return counts;
+	}
+
 	/** Bank item names seen while the bank was open; the server clears container 95 on close. */
 	private static Set<String> rememberedBankNames = Collections.emptySet();
+	private static Map<String, Integer> rememberedBankCounts = Collections.emptyMap();
 
 	/** Drops the remembered bank contents, so a logout or account switch cannot show stale items. */
 	public static void clearBankNames()
 	{
 		rememberedBankNames = Collections.emptySet();
+		rememberedBankCounts = Collections.emptyMap();
+	}
+
+	/** The item names in the bank with their stack counts, lower case. */
+	public static Map<String, Integer> bankCounts()
+	{
+		final Map<String, Integer> counts = new LinkedHashMap<>();
+		if (rt4.client.gameState != 30)
+		{
+			return rememberedBankCounts;
+		}
+		try
+		{
+			final Inv bank = (Inv) Inv.objectContainerCache.get(BankPlaceholders.BANK_CONTAINER);
+			if (bank == null || bank.objectIds == null || bank.objectStackSizes == null)
+			{
+				return rememberedBankCounts;
+			}
+			for (int i = 0; i < bank.objectIds.length; i++)
+			{
+				final int raw = bank.objectIds[i];
+				if (raw < 0 || i >= bank.objectStackSizes.length || bank.objectStackSizes[i] <= 0)
+				{
+					continue;
+				}
+				final ObjType type = ObjTypeList.get(raw);
+				if (type != null && type.name != null)
+				{
+					counts.merge(type.name.toString().toLowerCase(Locale.ROOT), bank.objectStackSizes[i], Integer::sum);
+				}
+			}
+			if (InterfaceList.getComponent(BankPlaceholders.BANK_MENU_COMPONENT_ID) != null
+				|| !counts.isEmpty())
+			{
+				rememberedBankCounts = Collections.unmodifiableMap(new LinkedHashMap<>(counts));
+				return rememberedBankCounts;
+			}
+		}
+		catch (RuntimeException ignored)
+		{
+			// The bank table may not be loaded yet.
+		}
+		return rememberedBankCounts;
+	}
+
+	/** The item name of a requirement line like "6 Clay" -> "Clay". */
+	public static String itemNameOf(String spec)
+	{
+		if (spec == null)
+		{
+			return "";
+		}
+		final java.util.regex.Matcher matcher = java.util.regex.Pattern.compile("^\\s*(\\d+)\\s+(.+)$").matcher(spec);
+		return matcher.matches() ? matcher.group(2).trim() : spec.trim();
+	}
+
+	/** The amount of a requirement line like "6 Clay" -> 6, or 1 when no number is written. */
+	public static int itemAmountOf(String spec)
+	{
+		if (spec == null)
+		{
+			return 1;
+		}
+		final java.util.regex.Matcher matcher = java.util.regex.Pattern.compile("^\\s*(\\d+)\\s+(.+)$").matcher(spec);
+		return matcher.matches() ? Integer.parseInt(matcher.group(1)) : 1;
+	}
+
+	/** 2 = enough carried, 1 = enough carried plus bank, 0 = missing. */
+	public static int itemState(String spec, Map<String, Integer> carried, Map<String, Integer> banked)
+	{
+		final String key = itemNameOf(spec).toLowerCase(Locale.ROOT);
+		final int amount = itemAmountOf(spec);
+		final int have = carried == null ? 0 : carried.getOrDefault(key, 0);
+		if (have >= amount)
+		{
+			return 2;
+		}
+		final int stored = banked == null ? 0 : banked.getOrDefault(key, 0);
+		return have + stored >= amount ? 1 : 0;
 	}
 
 	/** The item names in the bank (raw container 95), lower case. */

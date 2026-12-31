@@ -1,37 +1,63 @@
 # Merlin's Crystal
-# The server sends three values for this quest - 0 not started, 1 in progress, and the complete value - never the step it is on. So the guide can move from step 1 to step 2 once the quest starts, and to the end when it is complete, and no further.
+# Varp 14 is the quest's progress config: 0 not started, 1 in progress, 7 complete
+# (MerlinCrystal.java: super(..., 14, 0, 1, 7)). The server keeps stages 10 to 99
+# to itself, so the journal lines name the middle steps.
 start: 2761,3512,0
 requirements: Be able to defeat a level 37 enemy.
+requirement: Be able to defeat a level 37 enemy.
+required-item: Insect repellent
+required-item: Bucket
+required-item: Bread
+required-item: Tinderbox
+required-item: Bat bones
+required-item: Excalibur
+recommended: Food and combat gear for Sir Mordred.
+enemy: Sir Mordred
+reward: 6 Quest Points
+reward: Excalibur
+watch: varp 14
 
 step: Talk to King Arthur in Camelot Castle about Merlin.
 at: 2761,3512,0
+npc: King Arthur
 line: I can start this quest by speaking to
 stage: 0
 ---
-step: Ask Sir Gawain and Sir Lancelot for advice, then talk to Arhein in Catherby and hide in his candle crate.
-at: 2801,3442,0
+step: Ask Sir Gawain and Sir Lancelot for advice.
+at: 2760,3501,0
+npc: Sir Gawain
 line: I should ask the
 stage: 1
 ---
-step: Defeat Sir Mordred in Keep Le Faye. Morgan Le Faye then tells you how to free Merlin.
+step: Ask Arhein in Catherby about deliveries to the fort, hide in his candle crate to travel to Keep Le Faye, defeat Sir Mordred; Morgan Le Faye then tells you how to free Merlin.
+at: 2801,3442,0
 line: There might be a way to enter with a
 ---
-step: Ask the Lady of the Lake for Excalibur, then meet her upstairs in the Port Sarim jewellery shop.
-at: 3013,3245,1
+step: Carry insect repellent and an empty bucket to a beehive and click Take-from on the hive to fill the bucket with wax. Trade the bucket of wax to the Catherby candle maker for a black candle, then use a tinderbox on it to light it. Do this before you talk to the Lady of the Lake; the wax exchange only works before you speak to her (later he sells black candles in his shop).
+items: Insect repellent, Bucket, Bucket of wax, Lit black candle, Tinderbox
 line: According to Morgan, the
 ---
-step: Clear the beehives with insect repellent, fill a bucket with wax, and trade it to the Catherby candle maker for a black candle.
-items: Insect repellent, Bucket, Bucket of wax
+step: Ask the Lady of the Lake for Excalibur, then meet her upstairs in the Port Sarim jewellery shop. Give the beggar there (the Lady of the Lake in disguise) a loaf of bread to receive Excalibur.
+at: 3013,3245,1
+items: Bread
+line: The Lady of the Lake told me she had
 ---
-step: Read the incantation at the Chaos altar and get some bat bones.
+step: Check the Chaos altar to read the inscription 'Snarthon Candtrick Termanto', and get some bat bones.
 items: Bat bones
 line: I must now memorize an incantation
 ---
-step: Drop the bat bones on the magic symbol north-east of Camelot while holding a lit black candle, and defeat Thrantax.
-items: Bat bones, Black candle, Tinderbox
+step: Drop the bat bones on the magic symbol north-east of Camelot while holding a lit black candle. When Thrantax appears, answer 'Snarthon Candtrick Termanto' to bind him.
+at: 2780,3515,0
+items: Bat bones, Lit black candle
 line: I now need to find some bat bones
 ---
-step: Use Excalibur on the crystal to free Merlin, then talk to King Arthur.
+step: Wield Excalibur and smash the crystal to free Merlin.
+at: 2767,3493,2
 items: Excalibur
 line: Now is your time to free
-at: 2767,3493,2
+---
+step: Talk to King Arthur to finish the quest and claim the reward.
+at: 2761,3512,0
+npc: King Arthur
+line: Speak to King Arthur for a reward
+stage: 7

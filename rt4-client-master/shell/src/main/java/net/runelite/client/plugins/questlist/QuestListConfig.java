@@ -62,6 +62,18 @@ public interface QuestListConfig extends Config
 	}
 
 	@ConfigItem(
+		position = 11,
+		keyName = "activeQuest",
+		name = "Active quest",
+		description = "The quest guide open when the client closed. The panel reopens that guide on the next launch; "
+			+ "you do not need to edit it."
+	)
+	default String activeQuest()
+	{
+		return "";
+	}
+
+	@ConfigItem(
 		position = 6,
 		keyName = "worldMarker",
 		name = "Highlight the marked tile in the game view",

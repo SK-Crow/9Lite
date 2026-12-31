@@ -1,6 +1,13 @@
 # Tribal Totem
 start: 2787,3184,0
-requirements: 21 Thieving.
+requirements: 21 Thieving
+requirement: Level 21 Thieving
+reward: 1 Quest Point
+reward: 1,775 Thieving XP
+reward: 5 Swordfish
+# Varp 200 is the quest's own config: 0 not started, 1 in progress, 5 done
+# (TribalTotemQuest.kt: Quest(..., 200, 0, 1, 5)). The server keeps stages 10 to 35 to itself.
+watch: varp 200
 
 step: Talk to Kangai Mau in the Shrimp & Parrot restaurant in Brimhaven.
 at: 2787,3184,0
@@ -12,19 +19,19 @@ step: Travel to the R.P.D.T. Depot in East Ardougne and investigate the crate ad
 at: 2644,3274,0
 items: Address label
 line: I agreed to help Kangai Mau
+stage: 1
 ---
-step: Use the address label on Wizard Cromperty's crate in the depot, then ask the R.P.D.T. employee to deliver it.
+step: Use the address label on Wizard Cromperty's crate in the depot, ask the R.P.D.T. employee to deliver it, then ask Wizard Cromperty in East Ardougne to teleport you to the teleport block.
 items: Address label
 line: I found a package due for delivery to Lord Handelmort
 ---
-step: Talk to Wizard Cromperty in East Ardougne and ask him to teleport you to the teleport block.
-npc: Wizard Cromperty
----
-step: Inside Lord Handelmort's mansion, investigate the stairs for a trap, open the locked door with the code KURT, and search the chest for the tribal totem.
+step: Inside Lord Handelmort's mansion, open the locked door with the code KURT, investigate the stairs for a trap, climb up the stairs, and search the chest for the tribal totem.
 at: 2629,3324,1
-items: Tribal totem
+items: Totem
+count: 1 Totem
 line: I got the G.P.D.T. men to deliver the teleport block to
 ---
 step: Return the tribal totem to Kangai Mau in Brimhaven for the reward.
 at: 2787,3184,0
 npc: Kangai Mau
+stage: 5

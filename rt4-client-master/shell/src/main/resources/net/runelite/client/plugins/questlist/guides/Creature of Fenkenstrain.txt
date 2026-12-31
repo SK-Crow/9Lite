@@ -1,29 +1,46 @@
 # Creature of Fenkenstrain
-requirements: 20 Crafting, 25 Thieving, Priest in Peril, The Restless Ghost.
+# varp 399 values 0/1/8, with 3 written at internal stage 4 (CreatureOfFenkenstrain.kt:
+# Quest(..., 399, 0, 1, 9); updateVarps writes varp 399 = 3 at stage 4 and 8 at stage >= 8).
+requirements: 20 Crafting, 25 Thieving, Priest in Peril, The Restless Ghost
+requirement: Level 20 Crafting, level 25 Thieving, Priest in Peril and The Restless Ghost
+required-item: Spade
+required-item: Ghostspeak amulet
+required-item: Needle
+required-item: 5 Thread
+required-item: Silver bar
+required-item: 3 Bronze wire
+recommended: Able to defeat a level 51 monster.
+reward: 2 Quest Points
+reward: Ring of Charos
+reward: 1,000 Thieving XP
+watch: varp 399
 
 step: Read the signpost in the centre of Canifis to start the quest.
 line: i can start this quest by reading the signpost
 stage: 0
 ---
-step: Go to the castle north-east of Canifis and talk to Dr Fenkenstrain about the butler job and the body parts.
+step: Go to the castle north-east of Canifis and talk to Dr Fenkenstrain about the butler job and the body parts. Answer his questions with 'Braindead' and 'Grave-digging'.
 line: i should go up to the castle and speak to dr fenkenstrain
 stage: 1
 ---
-step: Dig the graves for the torso, arms, legs and decapitated head; fetch a pickled brain from the Canifis tavern and put it in the head.
-items: Spade, Torso, Arms, Legs, Decapitated head, Pickled brain
+step: Search the bookcases upstairs in Fenkenstrain's castle: read 'Handy Maggot Avoidance Techniques' in the east bookcase for the obsidian amulet and 'The Joy of Gravedigging' in the west bookcase for the marble amulet. Use one amulet on the other to make the star amulet, use it on the memorial stone at the mausoleum west of the castle, then search or push the memorial to enter. Dig the graves for the torso, arms and legs just north of the memorial, and dig in the Haunted Woods for the decapitated head. Buy the pickled brain from Roavar in the Canifis tavern for 50 coins and put it in the head.
+items: Spade, Obsidian amulet, Marble amulet, Star amulet, Torso, Arms, Legs, Decapitated head, Pickled brain
 line: i need to find these body parts for fenkenstrain
 ---
 step: Give Fenkenstrain the body parts, then bring him a needle and five lots of thread.
 items: Needle, Thread
 line: i need to bring fenkenstrain a needle and 5 quantities
 ---
-step: Repair the lightning conductor on the tower: clean the fireplace for the conductor mould, make a conductor, then report back to Fenkenstrain.
-items: Conductor
+step: With the ghostspeak amulet equipped, talk to the headless gardener ghost outside the castle to get the shed key. Take three garden canes and the garden brush from the shed and use them with three bronze wires to make an extended brush. Clean the fireplace in the castle with the extended brush for the conductor mould, smelt a silver bar with the mould at a furnace to make a conductor, then repair the lightning conductor on the balcony.
+items: Ghostspeak amulet, Garden cane, Garden brush, Bronze wire, Extended brush, Conductor mould, Silver bar, Conductor
 line: fenkenstrain has ordered me to repair the lightning
+stage: 3
 ---
-step: Talk to Fenkenstrain, then go up the tower and talk to the Creature to agree to stop Fenkenstrain.
-line: the creature went on a rampage, and fenkenstrain wants
+step: Talk to Fenkenstrain, take the tower key, then go up the tower and talk to the Creature to agree to stop Fenkenstrain.
+items: Tower key
+line: fenkenstrain wants to talk to me
 ---
 step: Pickpocket Dr Fenkenstrain to steal the Ring of Charos and finish the quest.
 items: Ring of charos
 line: i must find a way to stop fenkenstrain's experiments
+stage: 8

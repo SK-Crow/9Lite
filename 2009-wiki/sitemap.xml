@@ -22,7 +22,7 @@
   </url>
   <url>
     <loc>https://sk-crow.github.io/9Lite/activities.html</loc>
-    <lastmod>2026-12-20</lastmod>
+    <lastmod>2026-12-31</lastmod>
   </url>
   <url>
     <loc>https://sk-crow.github.io/9Lite/agility.html</loc>
@@ -61,12 +61,20 @@
     <lastmod>2026-12-15</lastmod>
   </url>
   <url>
+    <loc>https://sk-crow.github.io/9Lite/assist-system.html</loc>
+    <lastmod>2026-12-31</lastmod>
+  </url>
+  <url>
     <loc>https://sk-crow.github.io/9Lite/back-to-my-roots.html</loc>
     <lastmod>2026-12-15</lastmod>
   </url>
   <url>
+    <loc>https://sk-crow.github.io/9Lite/bank-pin.html</loc>
+    <lastmod>2026-12-31</lastmod>
+  </url>
+  <url>
     <loc>https://sk-crow.github.io/9Lite/banks.html</loc>
-    <lastmod>2026-12-16</lastmod>
+    <lastmod>2026-12-31</lastmod>
   </url>
   <url>
     <loc>https://sk-crow.github.io/9Lite/barbarian-assault.html</loc>
@@ -113,8 +121,12 @@
     <lastmod>2026-12-15</lastmod>
   </url>
   <url>
+    <loc>https://sk-crow.github.io/9Lite/bork.html</loc>
+    <lastmod>2026-12-30</lastmod>
+  </url>
+  <url>
     <loc>https://sk-crow.github.io/9Lite/bosses.html</loc>
-    <lastmod>2026-12-16</lastmod>
+    <lastmod>2026-12-30</lastmod>
   </url>
   <url>
     <loc>https://sk-crow.github.io/9Lite/bounty-hunter.html</loc>
@@ -126,7 +138,7 @@
   </url>
   <url>
     <loc>https://sk-crow.github.io/9Lite/burthorpe.html</loc>
-    <lastmod>2026-12-18</lastmod>
+    <lastmod>2026-12-30</lastmod>
   </url>
   <url>
     <loc>https://sk-crow.github.io/9Lite/cabin-fever.html</loc>
@@ -161,6 +173,10 @@
     <lastmod>2026-12-16</lastmod>
   </url>
   <url>
+    <loc>https://sk-crow.github.io/9Lite/chaos-elemental.html</loc>
+    <lastmod>2026-12-30</lastmod>
+  </url>
+  <url>
     <loc>https://sk-crow.github.io/9Lite/clan-wars.html</loc>
     <lastmod>2026-12-16</lastmod>
   </url>
@@ -190,11 +206,15 @@
   </url>
   <url>
     <loc>https://sk-crow.github.io/9Lite/cooking.html</loc>
-    <lastmod>2026-12-20</lastmod>
+    <lastmod>2026-12-30</lastmod>
   </url>
   <url>
     <loc>https://sk-crow.github.io/9Lite/cooks-assistant.html</loc>
     <lastmod>2026-12-15</lastmod>
+  </url>
+  <url>
+    <loc>https://sk-crow.github.io/9Lite/corporeal-beast.html</loc>
+    <lastmod>2026-12-30</lastmod>
   </url>
   <url>
     <loc>https://sk-crow.github.io/9Lite/crafting.html</loc>
@@ -243,6 +263,10 @@
   <url>
     <loc>https://sk-crow.github.io/9Lite/devious-minds.html</loc>
     <lastmod>2026-12-15</lastmod>
+  </url>
+  <url>
+    <loc>https://sk-crow.github.io/9Lite/dorgesh-kaan.html</loc>
+    <lastmod>2026-12-31</lastmod>
   </url>
   <url>
     <loc>https://sk-crow.github.io/9Lite/dorics-quest.html</loc>
@@ -369,6 +393,10 @@
     <lastmod>2026-12-15</lastmod>
   </url>
   <url>
+    <loc>https://sk-crow.github.io/9Lite/fight-pits.html</loc>
+    <lastmod>2026-12-30</lastmod>
+  </url>
+  <url>
     <loc>https://sk-crow.github.io/9Lite/firemaking.html</loc>
     <lastmod>2026-12-20</lastmod>
   </url>
@@ -390,7 +418,7 @@
   </url>
   <url>
     <loc>https://sk-crow.github.io/9Lite/fletching.html</loc>
-    <lastmod>2026-12-20</lastmod>
+    <lastmod>2026-12-31</lastmod>
   </url>
   <url>
     <loc>https://sk-crow.github.io/9Lite/forgettable-tale.html</loc>
@@ -409,8 +437,16 @@
     <lastmod>2026-12-15</lastmod>
   </url>
   <url>
+    <loc>https://sk-crow.github.io/9Lite/giant-mole.html</loc>
+    <lastmod>2026-12-30</lastmod>
+  </url>
+  <url>
     <loc>https://sk-crow.github.io/9Lite/giants.html</loc>
     <lastmod>2026-12-16</lastmod>
+  </url>
+  <url>
+    <loc>https://sk-crow.github.io/9Lite/gnome-restaurant.html</loc>
+    <lastmod>2026-12-30</lastmod>
   </url>
   <url>
     <loc>https://sk-crow.github.io/9Lite/goblin-diplomacy.html</loc>
@@ -422,7 +458,7 @@
   </url>
   <url>
     <loc>https://sk-crow.github.io/9Lite/grand-exchange.html</loc>
-    <lastmod>2026-12-16</lastmod>
+    <lastmod>2026-12-31</lastmod>
   </url>
   <url>
     <loc>https://sk-crow.github.io/9Lite/great-orb-project.html</loc>
@@ -459,6 +495,10 @@
   <url>
     <loc>https://sk-crow.github.io/9Lite/hitpoints.html</loc>
     <lastmod>2026-12-15</lastmod>
+  </url>
+  <url>
+    <loc>https://sk-crow.github.io/9Lite/holiday-events.html</loc>
+    <lastmod>2026-12-31</lastmod>
   </url>
   <url>
     <loc>https://sk-crow.github.io/9Lite/holy-grail.html</loc>
@@ -498,7 +538,11 @@
   </url>
   <url>
     <loc>https://sk-crow.github.io/9Lite/ironman-mode.html</loc>
-    <lastmod>2026-12-16</lastmod>
+    <lastmod>2026-12-31</lastmod>
+  </url>
+  <url>
+    <loc>https://sk-crow.github.io/9Lite/jobs.html</loc>
+    <lastmod>2026-12-30</lastmod>
   </url>
   <url>
     <loc>https://sk-crow.github.io/9Lite/jungle-potion.html</loc>
@@ -546,7 +590,11 @@
   </url>
   <url>
     <loc>https://sk-crow.github.io/9Lite/locations.html</loc>
-    <lastmod>2026-12-18</lastmod>
+    <lastmod>2026-12-31</lastmod>
+  </url>
+  <url>
+    <loc>https://sk-crow.github.io/9Lite/lootshare.html</loc>
+    <lastmod>2026-12-31</lastmod>
   </url>
   <url>
     <loc>https://sk-crow.github.io/9Lite/lost-city.html</loc>
@@ -559,6 +607,10 @@
   <url>
     <loc>https://sk-crow.github.io/9Lite/lunar-diplomacy.html</loc>
     <lastmod>2026-12-15</lastmod>
+  </url>
+  <url>
+    <loc>https://sk-crow.github.io/9Lite/lunar-isle.html</loc>
+    <lastmod>2026-12-31</lastmod>
   </url>
   <url>
     <loc>https://sk-crow.github.io/9Lite/mage-arena.html</loc>
@@ -598,11 +650,15 @@
   </url>
   <url>
     <loc>https://sk-crow.github.io/9Lite/minigames.html</loc>
-    <lastmod>2026-12-16</lastmod>
+    <lastmod>2026-12-30</lastmod>
   </url>
   <url>
     <loc>https://sk-crow.github.io/9Lite/mining.html</loc>
     <lastmod>2026-12-21</lastmod>
+  </url>
+  <url>
+    <loc>https://sk-crow.github.io/9Lite/miscellania.html</loc>
+    <lastmod>2026-12-31</lastmod>
   </url>
   <url>
     <loc>https://sk-crow.github.io/9Lite/money-making.html</loc>
@@ -637,6 +693,10 @@
     <lastmod>2026-12-15</lastmod>
   </url>
   <url>
+    <loc>https://sk-crow.github.io/9Lite/music-tracks.html</loc>
+    <lastmod>2026-12-31</lastmod>
+  </url>
+  <url>
     <loc>https://sk-crow.github.io/9Lite/my-arms-big-adventure.html</loc>
     <lastmod>2026-12-15</lastmod>
   </url>
@@ -658,7 +718,7 @@
   </url>
   <url>
     <loc>https://sk-crow.github.io/9Lite/new-player-guide.html</loc>
-    <lastmod>2026-12-16</lastmod>
+    <lastmod>2026-12-31</lastmod>
   </url>
   <url>
     <loc>https://sk-crow.github.io/9Lite/observatory-quest.html</loc>
@@ -697,6 +757,10 @@
     <lastmod>2026-12-16</lastmod>
   </url>
   <url>
+    <loc>https://sk-crow.github.io/9Lite/port-phasmatys.html</loc>
+    <lastmod>2026-12-31</lastmod>
+  </url>
+  <url>
     <loc>https://sk-crow.github.io/9Lite/port-sarim.html</loc>
     <lastmod>2026-12-18</lastmod>
   </url>
@@ -733,6 +797,10 @@
     <lastmod>2026-12-15</lastmod>
   </url>
   <url>
+    <loc>https://sk-crow.github.io/9Lite/random-events.html</loc>
+    <lastmod>2026-12-30</lastmod>
+  </url>
+  <url>
     <loc>https://sk-crow.github.io/9Lite/ranged.html</loc>
     <lastmod>2026-12-20</lastmod>
   </url>
@@ -758,7 +826,7 @@
   </url>
   <url>
     <loc>https://sk-crow.github.io/9Lite/regions.html</loc>
-    <lastmod>2026-12-18</lastmod>
+    <lastmod>2026-12-31</lastmod>
   </url>
   <url>
     <loc>https://sk-crow.github.io/9Lite/rellekka.html</loc>
@@ -1006,7 +1074,7 @@
   </url>
   <url>
     <loc>https://sk-crow.github.io/9Lite/the-wilderness.html</loc>
-    <lastmod>2026-12-16</lastmod>
+    <lastmod>2026-12-30</lastmod>
   </url>
   <url>
     <loc>https://sk-crow.github.io/9Lite/thieving.html</loc>
@@ -1019,6 +1087,10 @@
   <url>
     <loc>https://sk-crow.github.io/9Lite/toktz-ket-dill.html</loc>
     <lastmod>2026-12-15</lastmod>
+  </url>
+  <url>
+    <loc>https://sk-crow.github.io/9Lite/tormented-demons.html</loc>
+    <lastmod>2026-12-30</lastmod>
   </url>
   <url>
     <loc>https://sk-crow.github.io/9Lite/tower-of-life.html</loc>
@@ -1058,7 +1130,7 @@
   </url>
   <url>
     <loc>https://sk-crow.github.io/9Lite/tzhaar.html</loc>
-    <lastmod>2026-12-20</lastmod>
+    <lastmod>2026-12-30</lastmod>
   </url>
   <url>
     <loc>https://sk-crow.github.io/9Lite/undead.html</loc>
@@ -1083,6 +1155,10 @@
   <url>
     <loc>https://sk-crow.github.io/9Lite/wanted.html</loc>
     <lastmod>2026-12-15</lastmod>
+  </url>
+  <url>
+    <loc>https://sk-crow.github.io/9Lite/warriors-guild.html</loc>
+    <lastmod>2026-12-30</lastmod>
   </url>
   <url>
     <loc>https://sk-crow.github.io/9Lite/watchtower.html</loc>
@@ -1123,6 +1199,10 @@
   <url>
     <loc>https://sk-crow.github.io/9Lite/yanille.html</loc>
     <lastmod>2026-12-16</lastmod>
+  </url>
+  <url>
+    <loc>https://sk-crow.github.io/9Lite/zanaris.html</loc>
+    <lastmod>2026-12-31</lastmod>
   </url>
   <url>
     <loc>https://sk-crow.github.io/9Lite/zogre-flesh-eaters.html</loc>

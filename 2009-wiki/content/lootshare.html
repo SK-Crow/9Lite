@@ -1,0 +1,177 @@
+<!--meta
+title: LootShare - 9Lite Wiki
+description: LootShare in 2009Scape: the clan chat toggle, 200-tick delay, eligible drops, 16-tile range, LSP points, login decay, world flag and source gaps.
+category: Guide
+tab:
+modified: 2026-12-31
+-->
+<nav class="breadcrumb" aria-label="Breadcrumb">
+  <a href="index.html">Main Page</a>
+  <span class="sep" aria-hidden="true">/</span>
+  <span aria-current="page">LootShare</span>
+</nav>
+<article class="wiki-article">
+<header class="article-header">
+  <p class="article-kicker">9Lite Wiki guide</p>
+  <h1>LootShare</h1>
+  <p class="article-meta">Last modified <time datetime="2026-12-31">31 December 2026</time> &bull; Based on the 2009Scape server and 9Lite client source code</p>
+</header>
+
+<aside class="article-side" aria-label="LootShare quick facts">
+  <section class="quick-facts" aria-labelledby="facts-heading">
+    <h2 id="facts-heading">Quick facts</h2>
+    <dl>
+      <div><dt>Toggle</dt><dd>Clan chat tab (interface 589), button 14</dd></div>
+      <div><dt>Toggle varp</dt><dd>1083: 0 off, 2 pending, 1 on</dd></div>
+      <div><dt>Turn-on delay</dt><dd>200 ticks (2 minutes); 5 ticks in dev mode</dd></div>
+      <div><dt>Player range</dt><dd>16 tiles from the NPC</dd></div>
+      <div><dt>Eligible NPCs</dt><dd>Multi-combat zone NPCs only</dd></div>
+      <div><dt>Eligible items</dt><dd>Tradeable items, or items whose name ends in <code>charm</code></dd></div>
+      <div><dt>Points fields</dt><dd><code>lootSharePoints</code> and <code>lootShareDelay</code> in <code>GlobalData</code></dd></div>
+      <div><dt>CoinShare</dt><dd>Not built yet; the button says &ldquo;CoinShare is not available.&rdquo;</dd></div>
+    </dl>
+    <p><a href="ironman-mode.html#restrictions">Ironman mode</a> &bull; <a href="grand-exchange.html">Grand Exchange</a> &bull; <a href="trading.html">Trading</a></p>
+  </section>
+</aside>
+
+<div class="article-intro">
+  <p class="article-lead">LootShare is a clan drop-assignment feature in 2009Scape. A player can turn it on from the clan chat tab. When a tradeable drop or a charm drops from a multi-combat NPC, the server can assign the ground item to another eligible clan member within 16 tiles and move LootShare points between the eligible players. The item still drops on the ground for one owner; the server does not split the item itself.</p>
+  <p class="article-note">This page covers what the local 2009Scape source does, including the parts that are missing. 9Lite is the game client; 2009Scape is the server project. The main files are <code>NPCDropTables.java</code>, <code>CommunicationInfo.java</code>, <code>ClanTabInterface.kt</code>, <code>ClanRepository.java</code>, <code>LoginValidationPlugin.java</code> and <code>GameSettings.kt</code>.</p>
+</div>
+
+<nav class="toc" aria-labelledby="toc-heading">
+  <h2 id="toc-heading">Contents</h2>
+  <ul>
+    <li><a href="#using">Turning LootShare on and off</a></li>
+    <li><a href="#clan-setting">Clan loot requirement and ranks</a></li>
+    <li><a href="#eligible">Eligible drops and players</a></li>
+    <li><a href="#looter">Looter choice and points</a></li>
+    <li><a href="#saving">Saving points and login decay</a></li>
+    <li><a href="#world-flag">World flag and client</a></li>
+    <li><a href="#gaps">Source gaps and quirks</a></li>
+    <li><a href="#source-notes">Source notes</a></li>
+  </ul>
+</nav>
+
+<section class="article-section" id="using" aria-labelledby="using-heading">
+  <h2 id="using-heading">Turning LootShare on and off</h2>
+  <p>The switch is in the clan chat tab. <code>ClanTabInterface.kt</code> listens on interface <code>CLANJOIN_589</code> and calls <code>player.communication.toggleLootshare(player)</code> when button 14 is pressed.</p>
+  <p>LootShare is a per-player flag on <code>CommunicationInfo</code>. <code>toggleLootshare</code> changes varp 1083 and starts or stops a small pulse:</p>
+  <ul>
+    <li><strong>When it is off:</strong> clicking sets varp 1083 to 2 (pending) and starts a pulse with a delay of 200 ticks. In dev mode the delay is 5 ticks. When the pulse runs, it sets <code>lootShare = true</code> and varp 1083 to 1 (on). At normal speed, 200 ticks is 120 seconds, or 2 minutes.</li>
+    <li><strong>While it is pending:</strong> clicking again stops the pulse, clears it and sets varp 1083 to 0. LootShare stays off.</li>
+    <li><strong>When it is on:</strong> clicking sets <code>lootShare = false</code> and varp 1083 to 0 at once.</li>
+  </ul>
+  <p>The toggle sends no chat message in this source. The on/off flag is not saved with the player, so it starts off again after logout. Clan setup also has a CoinShare button (button 33 on interface 590), but it only sends &ldquo;CoinShare is not available.&rdquo;</p>
+</section>
+
+<section class="article-section" id="clan-setting" aria-labelledby="clan-setting-heading">
+  <h2 id="clan-setting-heading">Clan loot requirement and ranks</h2>
+  <p>The clan setup interface has a separate LootShare requirement setting (button 26 on interface <code>CLANSETUP_590</code>). <code>ClanTabInterface.kt</code> sets <code>clan.lootRequirement</code> and <code>player.communication.lootRequirement</code> to the chosen rank. The default value on both <code>ClanRepository</code> and <code>CommunicationInfo</code> is <code>ADMINISTRATOR</code>, which the interface labels &ldquo;No-one&rdquo;.</p>
+  <p><code>ClanRank.java</code> defines the labels in this order:</p>
+  <div class="table-scroll">
+    <table class="wiki-table compact-table">
+      <thead><tr><th scope="col">Ordinal</th><th scope="col">Enum name</th><th scope="col">Label shown in clan settings</th></tr></thead>
+      <tbody>
+        <tr><td class="num">0</td><td><code>NONE</code></td><td>Anyone</td></tr>
+        <tr><td class="num">1</td><td><code>FRIEND</code></td><td>Any friends</td></tr>
+        <tr><td class="num">2</td><td><code>RECRUIT</code></td><td>Recruit+</td></tr>
+        <tr><td class="num">3</td><td><code>CORPORAL</code></td><td>Corporal+</td></tr>
+        <tr><td class="num">4</td><td><code>SERGEANT</code></td><td>Sergeant+</td></tr>
+        <tr><td class="num">5</td><td><code>LIEUTENANT</code></td><td>Lieutenant+</td></tr>
+        <tr><td class="num">6</td><td><code>CAPTAIN</code></td><td>Captain+</td></tr>
+        <tr><td class="num">7</td><td><code>GENERAL</code></td><td>General+</td></tr>
+        <tr><td class="num">8</td><td><code>OWNER</code></td><td>Only me</td></tr>
+        <tr><td class="num">9</td><td><code>ADMINISTRATOR</code></td><td>No-one</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>The drop code requires <code>getCommunication().getLootRequirement().ordinal()</code> to be at least the clan's <code>getLootRequirement().ordinal()</code>. Each player's <code>CommunicationInfo</code> loads and saves its own <code>lootRequirement</code> value in the <code>clanReqs</code> field. The drop check does not call <code>ClanRepository.getRank(player)</code>, so the check compares the two saved requirement values and not the member's clan rank.</p>
+</section>
+
+<section class="article-section" id="eligible" aria-labelledby="eligible-heading">
+  <h2 id="eligible-heading">Eligible drops and players</h2>
+  <p><code>NPCDropTables.createDrop</code> creates the ground item with <code>getLooter(player, npc, item)</code>. If LootShare does not apply, <code>getLooter</code> returns the killer and the drop works as normal.</p>
+  <p>LootShare applies only when all of these conditions are true for the killer and the drop:</p>
+  <ul>
+    <li>The killer is not null and the NPC is in a multi-combat zone (<code>npc.getProperties().isMultiZone()</code>).</li>
+    <li>The item is tradeable, or its name ends with <code>charm</code>.</li>
+    <li>The killer is in a clan and has LootShare turned on.</li>
+    <li>The killer's communication loot requirement ordinal is greater than or equal to the clan's loot requirement ordinal.</li>
+    <li>The killer is not an ironman.</li>
+  </ul>
+  <p>The code then collects players with <code>RegionManager.getLocalPlayers(npc.getLocation(), 16)</code>. A player is added to the eligible list when that player:</p>
+  <ul>
+    <li>is not null, is in a clan and is in the same clan object as the killer;</li>
+    <li>has LootShare turned on;</li>
+    <li>has a communication loot requirement ordinal greater than or equal to the clan's loot requirement ordinal.</li>
+  </ul>
+  <p>The loop over nearby players does not check <code>isIronman()</code>. Only the killer's ironman status is checked in the first condition.</p>
+  <p>If fewer than two players are eligible, <code>getLooter</code> returns the killer. It does not change points and does not send the LootShare messages in that case.</p>
+</section>
+
+<section class="article-section" id="looter" aria-labelledby="looter-heading">
+  <h2 id="looter-heading">Looter choice and points</h2>
+  <p>When at least two players are eligible, the server picks the looter and updates LootShare points. The killer starts as the chosen looter, and <code>highestLsp</code> starts at 0. For each eligible player in order, if the player's points are greater than <code>highestLsp</code> and <code>RandomFunction.random(10) &gt;= 2</code>, the server sets that player as the new looter and records the new highest points. <code>random(10)</code> returns 0 to 9, so each check passes 8 times out of 10. A player with 0 or fewer points is never picked by this loop, including the killer's own 0 points.</p>
+  <p>The server then calculates a price:</p>
+  <ul>
+    <li>An item whose name ends with <code>charm</code> has a fixed price of 100.</li>
+    <li>Any other eligible item uses <code>GrandExchange.getRecommendedPrice(itemId, false)</code>.</li>
+  </ul>
+  <p>Points move as follows, where <code>n</code> is the number of eligible players:</p>
+  <ul>
+    <li>The chosen looter loses <code>price</code> and gains <code>price / n</code>.</li>
+    <li>Each other eligible player gains <code>price / n</code>.</li>
+  </ul>
+  <p>All divisions are integer division. There is no lower bound check, so points can become negative.</p>
+  <p>Messages are sent to the eligible players: the looter gets &ldquo;You received: amount name&rdquo;, and the other players get &ldquo;looter received: amount name&rdquo;. The killer also gets a separate message containing <code>player.getInterfaceManager().isResizable()+""</code>, which sends the text &ldquo;true&rdquo; or &ldquo;false&rdquo; to the killer.</p>
+  <p>The returned looter is passed to <code>GroundItemManager.create(item, location, looter)</code>. The item drops on the ground and belongs to that looter. The server does not move the item into the looter's inventory or split the item between the players. Only the ground-item owner changes.</p>
+</section>
+
+<section class="article-section" id="saving" aria-labelledby="saving-heading">
+  <h2 id="saving-heading">Saving points and login decay</h2>
+  <p>Each player's <code>GlobalData</code> has two LootShare fields: <code>lootSharePoints</code> (an integer) and <code>lootShareDelay</code> (a long time value). <code>PlayerSaver.kt</code> writes both fields to the player file and <code>GlobalData.parse</code> reads them back. The default points value is 0.</p>
+  <p><code>LoginValidationPlugin</code> runs on login after a valid login. Its LootShare code is:</p>
+  <ul>
+    <li>If <code>lootShareDelay</code> is in the past and is not 0, reduce <code>lootSharePoints</code> by 10%. The result is cast to an integer: <code>(int) (points - points * 0.10)</code>.</li>
+    <li>In every other case, set <code>lootShareDelay</code> to the current time plus one day.</li>
+  </ul>
+  <p>This has two effects in the source. First, a login before the stored delay expires moves the delay forward by another day and does not decay points. Second, the decay branch does not change <code>lootShareDelay</code>, so once the delay is in the past every later login decays the points again until the delay is set again.</p>
+</section>
+
+<section class="article-section" id="world-flag" aria-labelledby="world-flag-heading">
+  <h2 id="world-flag-heading">World flag and client</h2>
+  <p><code>GameSettings.kt</code> has an <code>isLootshare</code> field. <code>ServerConfigParser.kt</code> sets it to <code>false</code> when it builds the settings. <code>RegistryWriteEvent.java</code> writes the value as one byte to the registry, and <code>WorldList.java</code> defines <code>FLAG_LOOTSHARE = 8</code> and a static world entry &ldquo;2009Scape Classic&rdquo; with the flags <code>FLAG_MEMBERS | FLAG_LOOTSHARE</code>.</p>
+  <p>The 9Lite client has <code>isLootShare()</code> on its world entries and uses it when it sorts the world list. No server gameplay file reads <code>GameSettings.isLootshare</code> in the local source. In particular, <code>toggleLootshare</code> and <code>getLooter</code> do not check the world flag.</p>
+</section>
+
+<section class="article-section" id="gaps" aria-labelledby="gaps-heading">
+  <h2 id="gaps-heading">Source gaps and quirks</h2>
+  <ul>
+    <li><strong>CoinShare:</strong> not built yet. The clan setup button only shows &ldquo;CoinShare is not available.&rdquo;</li>
+    <li><strong>No item split:</strong> LootShare picks one owner for the ground item and moves points. It does not share the item or coins between players.</li>
+    <li><strong>No rank check in the drop code:</strong> the drop code compares the saved <code>lootRequirement</code> values and does not call <code>ClanRepository.getRank</code>.</li>
+    <li><strong>Other players' ironman status:</strong> the nearby-player loop does not check <code>isIronman()</code>; only the killer's status is checked.</li>
+    <li><strong>Toggle state:</strong> <code>CommunicationInfo.lootShare</code> is not saved, so LootShare turns off on logout.</li>
+    <li><strong>World flag:</strong> <code>GameSettings.isLootshare</code> is hardcoded to <code>false</code> in the settings parser, and the toggle and drop code do not read it.</li>
+    <li><strong>Clan config line:</strong> the line in <code>ClanRepository.updateSettings</code> that would send the combined CoinShare and LootShare config is commented out.</li>
+    <li><strong>Login decay:</strong> the decay branch does not move <code>lootShareDelay</code>, so repeated logins after the delay expires apply the 10% reduction again.</li>
+    <li><strong>Extra message:</strong> <code>getLooter</code> sends the killer a message containing only &ldquo;true&rdquo; or &ldquo;false&rdquo; from the resizable check.</li>
+  </ul>
+</section>
+
+<section class="article-section" id="source-notes" aria-labelledby="source-notes-heading">
+  <h2 id="source-notes-heading">Source notes</h2>
+  <ul>
+    <li><code>2009scape-master/Server/src/main/core/game/node/entity/npc/drop/NPCDropTables.java</code> &mdash; <code>getLooter</code>, the eligibility checks, 16-tile player search, looter choice, point changes and messages.</li>
+    <li><code>2009scape-master/Server/src/main/core/game/system/communication/CommunicationInfo.java</code> &mdash; <code>toggleLootshare</code>, varp 1083, the toggle pulse, <code>lootShare</code> flag and saved <code>lootRequirement</code>.</li>
+    <li><code>2009scape-master/Server/src/main/content/global/handlers/iface/tabs/ClanTabInterface.kt</code> &mdash; button 14 toggle, button 26 loot requirement setting and button 33 CoinShare message.</li>
+    <li><code>2009scape-master/Server/src/main/core/game/system/communication/ClanRepository.java</code> and <code>ClanRank.java</code> &mdash; clan loot requirement defaults, rank names and clan settings handling.</li>
+    <li><code>2009scape-master/Server/src/main/core/game/node/entity/player/link/GlobalData.java</code> and <code>core/game/node/entity/player/info/login/PlayerSaver.kt</code> &mdash; saved LootShare points and delay fields.</li>
+    <li><code>2009scape-master/Server/src/main/content/global/handlers/player/LoginValidationPlugin.java</code> &mdash; login decay of LootShare points and delay handling.</li>
+    <li><code>2009scape-master/Server/src/main/core/game/world/GameSettings.kt</code>, <code>core/game/system/config/ServerConfigParser.kt</code>, <code>core/net/event/RegistryWriteEvent.java</code> and <code>core/net/lobby/WorldList.java</code> &mdash; world LootShare flag and world list entry.</li>
+    <li><code>2009scape-master/Server/src/main/core/worker/ManagementEvents.kt</code> &mdash; clan info loading and updates of <code>lootRequirement</code>.</li>
+  </ul>
+  <p>9Lite is the game client. 2009Scape is the server project.</p>
+</section>
+</article>

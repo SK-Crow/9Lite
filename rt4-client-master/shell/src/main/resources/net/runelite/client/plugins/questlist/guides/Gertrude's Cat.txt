@@ -1,29 +1,57 @@
 # Gertrude's Cat
-# The server sends three values for this quest - 0 not started, 1 in progress, and the complete value - never the step it is on. So the guide can move from step 1 to step 2 once the quest starts, and to the end when it is complete, and no further.
+# The server sends three values for this quest - 0 not started, 1 in progress, and the complete value 100 - never the step it is on. The server keeps its finer stages 10 to 60 to itself, so the guide moves on the config, the journal lines, item counts and Done.
 start: 3151,3410,0
 requirements: none
+requirement: None
+required-item: Bucket of milk
+required-item: Raw sardine
+required-item: Doogle leaves
+required-item: 100 Coins
+recommended: An empty bucket to milk a cow and a fishing rod with bait for the raw sardine.
+recommended-item: Empty bucket
+reward: 1 Quest Point
+reward: A kitten
+reward: 1,525 Cooking XP
+reward: A chocolate cake
+reward: A bowl of stew
+reward: The ability to raise cats
+watch: varp 180
 
-step: Talk to Gertrude west of Varrock. Her cat Fluffs is missing.
+step: Talk to Gertrude west of Varrock and agree to find her cat Fluffs. She says her sons Shilop and Wilough saw her last.
 at: 3151,3410,0
+npc: Gertrude
 line: I can start this quest by speaking to
 stage: 0
 ---
-step: Talk to her sons Shilop and Wilough in Varrock market square. They say where they play.
+step: Talk to Shilop and Wilough in Varrock market square and pay them 100 coins. They say they play at an abandoned lumber mill north-east of Varrock, beyond the Jolly Boar Inn.
 at: 3221,3434,0
+npc: Shilop
+items: 100 Coins
 line: to speak to Shilop and Wilough
 stage: 1
 ---
-step: Go to the lumber yard south-east of Varrock and find Fluffs.
+step: Go to the abandoned lumber yard north-east of Varrock, beyond the Jolly Boar Inn, find Fluffs and use a bucket of milk on her.
+items: Bucket of milk
 line: go to their play area
 ---
-step: Use a bucket of milk on Fluffs.
-items: Bucket of milk
+step: Pick doogle leaves from the woods out back of Gertrude's house and use them on a raw sardine to make a doogle sardine.
+items: Raw sardine, Doogle leaves, Doogle sardine
 line: get her to follow me home
+count: 1 Doogle sardine
 ---
-step: Use a seasoned sardine on Fluffs. She runs home to Gertrude.
+step: Use the doogle sardine on Fluffs.
 items: Doogle sardine
 line: I gave the cat milk and sardines
 ---
-step: Return to Gertrude to finish the quest and collect your kitten.
+step: Fluffs is still afraid to leave, and you hear kittens mewing. Search the crates in the lumber yard until you find her kitten.
+items: Three little kittens
+count: 1 Three little kittens
+---
+step: Use the kitten on Fluffs; she takes the kitten and runs home to Gertrude.
+items: Three little kittens
+---
+step: Return to Gertrude west of Varrock to finish the quest and collect your kitten.
 at: 3151,3410,0
+npc: Gertrude
 line: She ran off home
+stage: 100

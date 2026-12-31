@@ -1,6 +1,15 @@
 # Imp Catcher
 start: 3103,3163,2
 requirements: none
+requirement: None
+required-item: Black bead
+required-item: Red bead
+required-item: White bead
+required-item: Yellow bead
+enemy: Imp
+reward: 1 Quest Point
+reward: 875 Magic XP
+reward: Amulet of accuracy
 # Varp 160 is the quest's own config (ImpCatcher.java: super(..., 160, 0, 1, 2)):
 # 0 not started, 1 in progress, 2 done. The server keeps the finer stage 10 to itself.
 watch: varp 160

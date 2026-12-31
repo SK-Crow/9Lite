@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Tormented demons - 9Lite Wiki</title>
+  <meta name="description" content="Tormented demons in 2009Scape: combat level 450, 18 forms, protection prayer swaps, fire shield, Darklight and holy water, stats, spawns and full drop table.">
+  <meta name="wiki-category" content="Monster">
+  <meta name="wiki-modified" content="2026-12-30">
+  <meta name="wiki-verified" content="2026-12-30">
+  <link rel="canonical" href="https://sk-crow.github.io/9Lite/tormented-demons.html">
+  <meta name="theme-color" content="#c0a886">
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+  <link rel="stylesheet" href="styles.css?v=20261220a">
+</head>
+<body data-tab="bestiary.html">
+  <a class="skip-link" href="#main-content">Skip to content</a>
+
+  <div data-shell="sprite"></div>
+  <div data-shell="mobile-bar"></div>
+  <div class="sidebar-scrim" id="sidebar-scrim" data-close-sidebar></div>
+
+  <div class="site-frame">
+    <div data-shell="sidebar"></div>
+    <div class="wiki-column">
+      <div data-shell="topbar"></div>
+
+      <main class="page-card article-page" id="main-content">
+<nav class="breadcrumb" aria-label="Breadcrumb">
+  <a href="index.html">Main Page</a>
+  <span class="sep" aria-hidden="true">/</span>
+  <a href="bestiary.html">Bestiary</a>
+  <span class="sep" aria-hidden="true">/</span>
+  <span aria-current="page">Tormented demons</span>
+</nav>
+<article class="wiki-article">
+<header class="article-header">
+  <p class="article-kicker">Bestiary boss</p>
+  <h1>Tormented demons</h1>
+  <p class="article-meta">Last modified <time datetime="2026-12-30">30 December 2026</time> &bull; Based on the 2009Scape server and 9Lite client source code</p>
+</header>
+
+<aside class="article-side" aria-label="Tormented demons quick facts">
+  <section class="quick-facts" aria-labelledby="facts-heading">
+    <h2 id="facts-heading">Quick facts</h2>
+    <dl>
+      <div><dt>Combat level</dt><dd>450</dd></div>
+      <div><dt>Lifepoints</dt><dd>326</dd></div>
+      <div><dt>Variants</dt><dd>18 (NPC IDs 8349&ndash;8366)</dd></div>
+      <div><dt>Attack speed</dt><dd>6 ticks</dd></div>
+      <div><dt>Respawn delay</dt><dd>100 ticks</dd></div>
+      <div><dt>Aggressive</dt><dd>Yes</dd></div>
+      <div><dt>Poison immune</dt><dd>Yes</dd></div>
+      <div><dt>Slayer task</dt><dd>None</dd></div>
+      <div><dt>Static spawn points</dt><dd>6 across IDs 8349 and 8358</dd></div>
+      <div><dt>Boss kill counter</dt><dd>Tormented demon (all 18 IDs)</dd></div>
+      <div><dt>Drop table</dt><dd>One table shared by all 18 IDs</dd></div>
+    </dl>
+  </section>
+</aside>
+
+<div class="article-intro">
+  <p class="article-lead">Tormented demons are level 450 monsters with 326 lifepoints and 85 in every combat stat. Each demon uses one of 18 forms: nine attack-style and protection-style pairs, in two identical sets. The form changes its protection prayer and attack style, while a fire shield cuts incoming damage to a quarter until Darklight or holy water weakens it.</p>
+  <p class="article-note">All numbers and rules on this page come from the 2009Scape server source and data files named in the source notes. They are not copied from another wiki. 9Lite is the game client; 2009Scape is the server project.</p>
+</div>
+
+<nav class="toc" aria-labelledby="toc-heading">
+  <h2 id="toc-heading">Contents</h2>
+  <ul>
+    <li><a href="#overview">Overview</a></li>
+    <li><a href="#location">Location and access</a></li>
+    <li><a href="#stats">Stats and forms</a></li>
+    <li><a href="#prayer">Protection prayer swaps</a></li>
+    <li><a href="#fire-shield">Fire shield</a></li>
+    <li><a href="#max-hits">Maximum hit caps</a></li>
+    <li><a href="#drops">Drops</a></li>
+    <li><a href="#kill-counter">Boss kill counter</a></li>
+    <li><a href="#source-notes">Source notes</a></li>
+  </ul>
+</nav>
+
+<section class="article-section" id="overview" aria-labelledby="overview-heading">
+  <h2 id="overview-heading">Overview</h2>
+  <p>Tormented demon is one of the curated bosses on the <a href="bosses.html">Bosses</a> page and one of the nine names in the <a href="demons.html">Demons</a> group. The server cache has 18 fightable definitions named Tormented demon, IDs 8349 to 8366. All 18 have combat level 450, 326 lifepoints, 85 Attack, Strength, Defence, Ranged and Magic, a 6-tick attack speed and a 100-tick respawn delay.</p>
+  <p>The behaviour class <code>TormentedDemonNPC</code> registers all 18 IDs. The config marks every variant as aggressive, poison immune and able to use a safespot. The config also stores <code>slayer_exp</code> as 136, but Tormented demon is not in any Slayer task list, so no Slayer task assigns these monsters. For the wider family, see <a href="demons.html">Demons</a> and <a href="monster-variants.html">Monster variants</a>.</p>
+</section>
+
+<section class="article-section" id="location" aria-labelledby="location-heading">
+  <h2 id="location-heading">Location and access</h2>
+  <p><code>TormentedDemonArea.kt</code> defines the area with <code>ZoneBorders.forRegion(10329)</code>. Region 10329 covers map tiles x 2560 to 2623 and y 5696 to 5759. The area applies two zone restrictions: <code>CANNON</code> blocks cannon placement, and <code>RANDOM_EVENTS</code> blocks random events inside the area.</p>
+  <p>The server keeps the Tormented demon handler files in <code>Server/src/main/content/region/misthalin/lumbridge/handlers/</code>. That is the source folder for these handlers, alongside <a href="lumbridge.html">Lumbridge</a> code; it is not a claim that the area lies in Lumbridge town. The handler and area classes do not check a quest, skill level or item requirement to enter region 10329.</p>
+  <p><code>npc_spawns.json</code> has six static spawn points for Tormented demons, all on plane 0:</p>
+  <div class="table-scroll">
+    <table class="wiki-table">
+      <caption>Static Tormented demon spawn points in <code>npc_spawns.json</code>.</caption>
+      <thead>
+        <tr><th scope="col">NPC ID</th><th scope="col">Spawn points (x, y, plane)</th><th scope="col" class="num">Points</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>8349</td><td>(2589, 5735, 0), (2589, 5713, 0), (2610, 5709, 0), (2613, 5732, 0)</td><td class="num">4</td></tr>
+        <tr><td>8358</td><td>(2601, 5710, 0), (2603, 5737, 0)</td><td class="num">2</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>The other 16 IDs have no static spawn rows; the handler can transform a demon into any of its 18 forms. For the general spawn rules, see <a href="spawns.html">Monster spawns and respawns</a>.</p>
+</section>
+
+<section class="article-section" id="stats" aria-labelledby="stats-heading">
+  <h2 id="stats-heading">Stats and forms</h2>
+  <p>The cache NPC definition gives combat level 450. All other values come from <code>npc_configs.json</code>, so the <code>NPC.initConfig</code> fallback of <code>floor(combat level / 2)</code> does not apply. The raw <code>bonuses</code> array is <code>112,132,113,111,245,167,394,346,213,349,167,65,39,65,58</code> and is the same for all 18 IDs.</p>
+  <div class="table-scroll">
+    <table class="wiki-table">
+      <caption>Shared Tormented demon values from the server cache and <code>npc_configs.json</code>.</caption>
+      <thead>
+        <tr><th scope="col">Field</th><th scope="col">Value</th><th scope="col">Source note</th></tr>
+      </thead>
+      <tbody>
+        <tr><th scope="row">Combat level</th><td class="num">450</td><td>Cache NPC definition.</td></tr>
+        <tr><th scope="row">Lifepoints</th><td class="num">326</td><td><code>lifepoints</code> config value.</td></tr>
+        <tr><th scope="row">Attack / Strength / Defence</th><td class="num">85 / 85 / 85</td><td>Config levels.</td></tr>
+        <tr><th scope="row">Ranged / Magic</th><td class="num">85 / 85</td><td>Config levels.</td></tr>
+        <tr><th scope="row">Attack speed</th><td class="num">6 ticks</td><td><code>attack_speed</code> config value.</td></tr>
+        <tr><th scope="row">Respawn delay</th><td class="num">100 ticks</td><td><code>respawn_delay</code> config value.</td></tr>
+        <tr><th scope="row">Aggressive / poison immune</th><td>Yes / Yes</td><td><code>aggressive</code> and <code>poison_immune</code> config values.</td></tr>
+        <tr><th scope="row">Movement radius</th><td class="num">40</td><td><code>movement_radius</code> config value; the handler also sets the aggressive radius to 64 and the aggressive chance ratio to 10.</td></tr>
+        <tr><th scope="row">Slayer experience field</th><td class="num">136</td><td><code>slayer_exp</code> config value. No Slayer task uses this NPC ID, and <code>SlayerManager</code> uses maximum lifepoints for Slayer XP on task kills.</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>Each ID is one combination of attack style and protection style. Config values use the <code>CombatStyle</code> order in <code>NPCConfigParser.kt</code>: 0 is melee, 1 is ranged and 2 is magic. That gives nine combinations per set, repeated in two sets: IDs 8349 to 8357 and IDs 8358 to 8366.</p>
+  <div class="table-scroll">
+    <table class="wiki-table">
+      <caption>All 18 Tormented demon forms, with attack style and protection style from <code>npc_configs.json</code>.</caption>
+      <thead>
+        <tr><th scope="col">NPC ID</th><th scope="col">Set</th><th scope="col">Attack style</th><th scope="col">Protection prayer</th><th scope="col" class="num">Config <code>combat_style</code> / <code>protect_style</code></th></tr>
+      </thead>
+      <tbody>
+        <tr><td>8349</td><td>First</td><td>Magic</td><td>Protect from Melee</td><td class="num">2 / 0</td></tr>
+        <tr><td>8350</td><td>First</td><td>Magic</td><td>Protect from Magic</td><td class="num">2 / 2</td></tr>
+        <tr><td>8351</td><td>First</td><td>Magic</td><td>Protect from Missiles</td><td class="num">2 / 1</td></tr>
+        <tr><td>8352</td><td>First</td><td>Ranged</td><td>Protect from Melee</td><td class="num">1 / 0</td></tr>
+        <tr><td>8353</td><td>First</td><td>Ranged</td><td>Protect from Magic</td><td class="num">1 / 2</td></tr>
+        <tr><td>8354</td><td>First</td><td>Ranged</td><td>Protect from Missiles</td><td class="num">1 / 1</td></tr>
+        <tr><td>8355</td><td>First</td><td>Melee</td><td>Protect from Melee</td><td class="num">0 / 0</td></tr>
+        <tr><td>8356</td><td>First</td><td>Melee</td><td>Protect from Magic</td><td class="num">0 / 2</td></tr>
+        <tr><td>8357</td><td>First</td><td>Melee</td><td>Protect from Missiles</td><td class="num">0 / 1</td></tr>
+        <tr><td>8358</td><td>Second</td><td>Magic</td><td>Protect from Melee</td><td class="num">2 / 0</td></tr>
+        <tr><td>8359</td><td>Second</td><td>Magic</td><td>Protect from Magic</td><td class="num">2 / 2</td></tr>
+        <tr><td>8360</td><td>Second</td><td>Magic</td><td>Protect from Missiles</td><td class="num">2 / 1</td></tr>
+        <tr><td>8361</td><td>Second</td><td>Ranged</td><td>Protect from Melee</td><td class="num">1 / 0</td></tr>
+        <tr><td>8362</td><td>Second</td><td>Ranged</td><td>Protect from Magic</td><td class="num">1 / 2</td></tr>
+        <tr><td>8363</td><td>Second</td><td>Ranged</td><td>Protect from Missiles</td><td class="num">1 / 1</td></tr>
+        <tr><td>8364</td><td>Second</td><td>Melee</td><td>Protect from Melee</td><td class="num">0 / 0</td></tr>
+        <tr><td>8365</td><td>Second</td><td>Melee</td><td>Protect from Magic</td><td class="num">0 / 2</td></tr>
+        <tr><td>8366</td><td>Second</td><td>Melee</td><td>Protect from Missiles</td><td class="num">0 / 1</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="table-note">The handler keeps a demon in its current set when it transforms. <code>getStartId()</code> uses ID 8349 for IDs 8357 and below and ID 8358 for the rest, so the second row of IDs mirrors the first.</p>
+</section>
+
+<section class="article-section" id="prayer" aria-labelledby="prayer-heading">
+  <h2 id="prayer-heading">Protection prayer swaps</h2>
+  <p>Each form has a protection prayer set by <code>protect_style</code> in <code>npc_configs.json</code>. <code>NPC.hasProtectionPrayer</code> returns true when the incoming style matches that form's protection style. In <code>Entity.getFormattedHit</code>, a matching protection prayer changes a player's hit against an NPC to 0. This is why the demon's overhead matters: a player using the protected style cannot deal damage with it, except through effects that ignore protection such as Verac's set or an attack that bypasses protection. See <a href="prayer.html">Prayer</a> and <a href="combat-mechanics.html">Combat mechanics and NPC flags</a>.</p>
+  <p>The handler also accumulates damage per attack style in a three-entry <code>damageLog</code>. Each hit adds the formatted hit from <code>getFormattedHit</code> before the fire shield reduction is applied; a hit of 0 (for example, a protected hit) adds 1 instead. After the hit lands, <code>onImpact</code> finds the style with the highest logged damage.</p>
+  <ul>
+    <li><strong>31 damage threshold:</strong> if the highest logged style has at least 31 damage and is not the demon's current protection style, the demon switches its protection prayer to that style. The damage log resets to zero, and the current attack style stays the same. The transformation keeps the demon's current lifepoints.</li>
+    <li><strong>15-second style change:</strong> <code>lastSwitch</code> starts 15 seconds in the future. If no 31-damage protection swap triggers when that time passes, the demon picks a random alternate attack style (ranged or magic when it is using melee, for example) and keeps its current protection style. It then sets the next check 15 seconds later and plays roar animation 10917.</li>
+    <li><strong>Protection already matches:</strong> if the most-damaged style is already the protection style, the 31-damage condition is false. The demon does not change protection; the log is not cleared by that check.</li>
+    <li><strong>Attack visuals:</strong> a melee swing plays graphic 1886. A ranged swing sends projectile 1887. A magic swing sends projectile 1884. The swing handler delegates accuracy, defence and hit calculation to the current attack style's normal handler.</li>
+    <li><strong>On death:</strong> <code>finalizeDeath</code> calls <code>reTransform()</code>, sets the fire shield back to active and adds the kill to the boss kill counter.</li>
+  </ul>
+  <p>In practice, the demon changes protection when one attack style has done 31 logged damage against it, and changes attack style on a 15-second timer. The two changes are independent: protection swaps keep the current attack style, and timed swaps keep the current protection style.</p>
+</section>
+
+<section class="article-section" id="fire-shield" aria-labelledby="fire-shield-heading">
+  <h2 id="fire-shield-heading">Fire shield</h2>
+  <p>Every Tormented demon starts with its fire shield active (<code>fireShield = true</code>). While the shield is active, <code>checkImpact</code> multiplies the player's estimated hit by 0.25 (integer cast) and plays graphic 1885. The check uses the formatted hit after protection prayers first, so a protected style deals 0 damage and cannot break the shield.</p>
+  <p>A successful positive formatted hit with either of these items turns the shield off:</p>
+  <ul>
+    <li><strong>Darklight</strong>, item ID 6746.</li>
+    <li><strong>Holy water</strong>, item ID 732.</li>
+    <li>Any other weapon or attack does not turn the shield off; it still suffers the 25% damage reduction while the shield is active.</li>
+  </ul>
+  <p>When the qualifying hit turns an active shield off, the attacker receives \"The demon is temporarily weakened by your weapon.\" The handler sets a 60-second timer and records that attacker. Additional qualifying hits while the shield is already down do not repeat the message, but they reset the 60-second timer. When the timer expires in <code>handleTickActions</code>, the shield turns back on, the delay clears, and the recorded player receives \"The Tormented demon regains its strength against your weapon.\" if that player is active, near the demon, not hidden and the demon is still alive.</p>
+  <p>In short: hit the demon with Darklight or holy water using a style it is not praying against to lower the shield for 60 seconds. Every further qualifying hit restarts that 60 seconds. A demon that dies resets to an active shield for its next spawn.</p>
+</section>
+
+<section class="article-section" id="max-hits" aria-labelledby="max-hits-heading">
+  <h2 id="max-hits-heading">Maximum hit caps</h2>
+  <p><code>sendImpact</code> caps the demon's outgoing hits before they land. The cap is 18 for melee and 26 for ranged and magic. When the estimated hit is above the cap, the handler replaces it with <code>RandomFunction.random(max - 5)</code>. <code>RandomFunction.random(n)</code> returns an integer from 0 to n-1, so the replacement is 0 to 20 for ranged and magic and 0 to 12 for melee.</p>
+  <div class="table-scroll">
+    <table class="wiki-table">
+      <caption>Outgoing hit caps in <code>TormentedDemonNPC.sendImpact</code>.</caption>
+      <thead>
+        <tr><th scope="col">Attack style</th><th scope="col" class="num">Cap</th><th scope="col">Value when the estimated hit is above the cap</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>Melee</td><td class="num">18</td><td><code>RandomFunction.random(13)</code>: 0 to 12</td></tr>
+        <tr><td>Ranged</td><td class="num">26</td><td><code>RandomFunction.random(21)</code>: 0 to 20</td></tr>
+        <tr><td>Magic</td><td class="num">26</td><td><code>RandomFunction.random(21)</code>: 0 to 20</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>The cap applies to the demon's attacks against players. Player damage against the demon is limited by the normal combat calculation, the protection prayer and, while active, the fire shield's 25% multiplier. For the general rules, see <a href="combat-mechanics.html">Combat mechanics and NPC flags</a>.</p>
+</section>
+
+<section class="article-section" id="drops" aria-labelledby="drops-heading">
+  <h2 id="drops-heading">Drops</h2>
+  <p>All 18 Tormented demon IDs share one drop table in <code>drop_tables.json</code>. The table has a guaranteed section, one weighted main roll and one weighted charm roll. There is no separate tertiary section in this table. Main entries total weight 1,024.0 and charm entries total weight 100.0; a <code>Nothing</code> result counts in the weight but produces no item. The demon is not on the drop announcement list, so these drops do not use the shared boss-drop broadcast.</p>
+  <div class="table-scroll">
+    <table class="wiki-table">
+      <caption>Tormented demon drops from <code>drop_tables.json</code>, with chances calculated from the section weight totals.</caption>
+      <thead>
+        <tr><th scope="col">Drop</th><th scope="col" class="num">Quantity</th><th scope="col">Chance</th><th scope="col">Section</th><th scope="col">Notes</th></tr>
+      </thead>
+      <tbody>
+        <tr><th scope="row"><img class="item-icon" src="assets/item-icons/592.png" alt="" width="38" height="34" loading="lazy">Ashes</th><td class="num">1</td><td>Always</td><td>Guaranteed</td><td>Always dropped</td></tr>
+        <tr><th scope="row"><img class="item-icon" src="assets/item-icons/995.png" alt="" width="38" height="34" loading="lazy">Coins</th><td class="num">11000&ndash;13000</td><td>21.1% (1 in 4.74)</td><td>Main</td><td></td></tr>
+        <tr><th scope="row">Herb drop table</th><td class="num">8&ndash;10</td><td>14.1% (1 in 7.11)</td><td>Main</td><td>Herb drop table slot.</td></tr>
+        <tr><th scope="row">Uncommon seed drop table</th><td class="num">4&ndash;10</td><td>14.1% (1 in 7.11)</td><td>Main</td><td>Uncommon seed drop table slot.</td></tr>
+        <tr><th scope="row"><img class="item-icon" src="assets/item-icons/1371.png" alt="" width="38" height="34" loading="lazy">Adamant battleaxe</th><td class="num">1</td><td>9.38% (1 in 10.7)</td><td>Main</td><td></td></tr>
+        <tr><th scope="row">Gem drop table</th><td class="num">1</td><td>6.25% (1 in 16.0)</td><td>Main</td><td>Gem drop table slot.</td></tr>
+        <tr><th scope="row"><img class="item-icon" src="assets/item-icons/565.png" alt="" width="38" height="34" loading="lazy">Blood rune</th><td class="num">10&ndash;20</td><td>4.69% (1 in 21.3)</td><td>Main</td><td></td></tr>
+        <tr><th scope="row"><img class="item-icon" src="assets/item-icons/4699.png" alt="" width="38" height="34" loading="lazy">Lava rune</th><td class="num">20&ndash;40</td><td>4.69% (1 in 21.3)</td><td>Main</td><td></td></tr>
+        <tr><th scope="row">Rare drop table</th><td class="num">1</td><td>3.12% (1 in 32.0)</td><td>Main</td><td>Rare drop table slot: rolls the shared rare drop table.</td></tr>
+        <tr><th scope="row"><img class="item-icon" src="assets/item-icons/2361.png" alt="" width="38" height="34" loading="lazy">Adamantite bar</th><td class="num">3&ndash;5</td><td>2.34% (1 in 42.7)</td><td>Main</td><td></td></tr>
+        <tr><th scope="row"><img class="item-icon" src="assets/item-icons/560.png" alt="" width="38" height="34" loading="lazy">Death rune</th><td class="num">20&ndash;40</td><td>2.34% (1 in 42.7)</td><td>Main</td><td></td></tr>
+        <tr><th scope="row"><img class="item-icon" src="assets/item-icons/1442.png" alt="" width="38" height="34" loading="lazy">Fire talisman</th><td class="num">2&ndash;5</td><td>2.34% (1 in 42.7)</td><td>Main</td><td></td></tr>
+        <tr><th scope="row"><img class="item-icon" src="assets/item-icons/1432.png" alt="" width="38" height="34" loading="lazy">Rune mace</th><td class="num">1</td><td>2.34% (1 in 42.7)</td><td>Main</td><td></td></tr>
+        <tr><th scope="row"><img class="item-icon" src="assets/item-icons/1289.png" alt="" width="38" height="34" loading="lazy">Rune sword</th><td class="num">1</td><td>2.34% (1 in 42.7)</td><td>Main</td><td></td></tr>
+        <tr><th scope="row"><img class="item-icon" src="assets/item-icons/1601.png" alt="" width="38" height="34" loading="lazy">Diamond</th><td class="num">3&ndash;5</td><td>1.56% (1 in 64.0)</td><td>Main</td><td></td></tr>
+        <tr><th scope="row"><img class="item-icon" src="assets/item-icons/563.png" alt="" width="38" height="34" loading="lazy">Law rune</th><td class="num">20&ndash;40</td><td>1.56% (1 in 64.0)</td><td>Main</td><td></td></tr>
+        <tr><th scope="row"><img class="item-icon" src="assets/item-icons/385.png" alt="" width="38" height="34" loading="lazy">Shark</th><td class="num">5&ndash;15</td><td>1.56% (1 in 64.0)</td><td>Main</td><td></td></tr>
+        <tr><th scope="row"><img class="item-icon" src="assets/item-icons/163.png" alt="" width="38" height="34" loading="lazy">Super defence(3)</th><td class="num">1&ndash;6</td><td>1.56% (1 in 64.0)</td><td>Main</td><td></td></tr>
+        <tr><th scope="row"><img class="item-icon" src="assets/item-icons/139.png" alt="" width="38" height="34" loading="lazy">Prayer potion(3)</th><td class="num">1&ndash;3</td><td>0.781% (1 in 128)</td><td>Main</td><td></td></tr>
+        <tr><th scope="row"><img class="item-icon" src="assets/item-icons/1113.png" alt="" width="38" height="34" loading="lazy">Rune chainbody</th><td class="num">1</td><td>0.781% (1 in 128)</td><td>Main</td><td></td></tr>
+        <tr><th scope="row"><img class="item-icon" src="assets/item-icons/1303.png" alt="" width="38" height="34" loading="lazy">Rune longsword</th><td class="num">1</td><td>0.781% (1 in 128)</td><td>Main</td><td></td></tr>
+        <tr><th scope="row"><img class="item-icon" src="assets/item-icons/1147.png" alt="" width="38" height="34" loading="lazy">Rune med helm</th><td class="num">1</td><td>0.781% (1 in 128)</td><td>Main</td><td></td></tr>
+        <tr><th scope="row"><img class="item-icon" src="assets/item-icons/1185.png" alt="" width="38" height="34" loading="lazy">Rune sq shield</th><td class="num">1</td><td>0.781% (1 in 128)</td><td>Main</td><td></td></tr>
+        <tr><th scope="row"><img class="item-icon" src="assets/item-icons/14484.png" alt="" width="38" height="34" loading="lazy">Dragon claws</th><td class="num">1</td><td>0.391% (1 in 256)</td><td>Main</td><td></td></tr>
+        <tr><th scope="row">Nothing</th><td class="num">1</td><td>0.098% (1 in 1,024)</td><td>Main</td><td>Nothing: the roll produces no item.</td></tr>
+        <tr><th scope="row"><img class="item-icon" src="assets/item-icons/14472.png" alt="" width="38" height="34" loading="lazy">Ruined dragon armour lump</th><td class="num">1</td><td>0.098% (1 in 1,024)</td><td>Main</td><td></td></tr>
+        <tr><th scope="row"><img class="item-icon" src="assets/item-icons/14476.png" alt="" width="38" height="34" loading="lazy">Ruined dragon armour shard</th><td class="num">1</td><td>0.098% (1 in 1,024)</td><td>Main</td><td></td></tr>
+        <tr><th scope="row"><img class="item-icon" src="assets/item-icons/14474.png" alt="" width="38" height="34" loading="lazy">Ruined dragon armour slice</th><td class="num">1</td><td>0.098% (1 in 1,024)</td><td>Main</td><td></td></tr>
+        <tr><th scope="row"><img class="item-icon" src="assets/item-icons/12163.png" alt="" width="38" height="34" loading="lazy">Blue charm</th><td class="num">3</td><td>36.6% (1 in 2.73)</td><td>Charm</td><td></td></tr>
+        <tr><th scope="row"><img class="item-icon" src="assets/item-icons/12160.png" alt="" width="38" height="34" loading="lazy">Crimson charm</th><td class="num">3</td><td>20.8% (1 in 4.81)</td><td>Charm</td><td></td></tr>
+        <tr><th scope="row"><img class="item-icon" src="assets/item-icons/12158.png" alt="" width="38" height="34" loading="lazy">Gold charm</th><td class="num">3</td><td>20.7% (1 in 4.83)</td><td>Charm</td><td></td></tr>
+        <tr><th scope="row">Nothing</th><td class="num">3</td><td>11.1% (1 in 9.04)</td><td>Charm</td><td>Nothing: the roll produces no item.</td></tr>
+        <tr><th scope="row"><img class="item-icon" src="assets/item-icons/12159.png" alt="" width="38" height="34" loading="lazy">Green charm</th><td class="num">3</td><td>10.8% (1 in 9.23)</td><td>Charm</td><td></td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>All 18 IDs share this table. The rare entries are Dragon claws at 4/1024 of the main roll, and the three ruined dragon armour pieces at 1/1024 each. The herb, seed, gem and rare drop table slots roll their own shared tables; see <a href="drops.html">Monster drops</a> and the searchable <a href="drop-tables.html">Drop table lookup</a>.</p>
+</section>
+
+<section class="article-section" id="kill-counter" aria-labelledby="kill-counter-heading">
+  <h2 id="kill-counter-heading">Boss kill counter</h2>
+  <p><code>BossKillCounter.kt</code> has one <code>TORMENTED_DEMON</code> entry that lists all 18 IDs from 8349 to 8366. <code>TormentedDemonNPC.finalizeDeath</code> calls <code>BossKillCounter.addToBossKillCount</code> with the current ID, so any form counts toward the same boss kill count. Tormented demon is not in <code>NPCDropTables.MESSAGE_NPCS</code>, so its drops are not announced through the shared boss broadcast list. For the other tracked bosses, see <a href="bosses.html">Bosses</a>.</p>
+</section>
+
+<section class="article-section" id="source-notes" aria-labelledby="source-notes-heading">
+  <h2 id="source-notes-heading">Source notes</h2>
+  <ul>
+    <li><code>2009scape-master/Server/src/main/content/region/misthalin/lumbridge/handlers/TormentedDemonNPC.java</code> &mdash; registered IDs, form tables, protection and attack style swapping, 31-damage threshold, 15-second timer, fire shield, Darklight and holy water handling, hit caps, messages, graphics, death reset and kill counter call.</li>
+    <li><code>2009scape-master/Server/src/main/content/region/misthalin/lumbridge/handlers/TormentedDemonArea.kt</code> &mdash; region 10329 borders and the <code>CANNON</code> and <code>RANDOM_EVENTS</code> restrictions.</li>
+    <li><code>2009scape-master/Server/data/configs/npc_configs.json</code> &mdash; 18 entries for IDs 8349 to 8366: lifepoints, combat stats, attack speed, respawn delay, bonuses, aggression, poison immunity, movement radius, Slayer experience field and the attack and protection style pairs.</li>
+    <li><code>2009scape-master/Server/data/configs/npc_spawns.json</code> &mdash; six static spawn points on IDs 8349 and 8358.</li>
+    <li><code>2009scape-master/Server/data/configs/drop_tables.json</code> &mdash; one shared drop table for all 18 IDs, with guaranteed, main and charm sections.</li>
+    <li><code>2009scape-master/Server/src/main/content/data/BossKillCounter.kt</code> &mdash; the <code>TORMENTED_DEMON</code> kill-counter entry with all 18 IDs.</li>
+    <li><code>2009scape-master/Server/src/main/core/game/system/config/NPCConfigParser.kt</code> and <code>core/game/node/entity/combat/CombatStyle.java</code> &mdash; numeric style mapping and the order melee, ranged, magic.</li>
+    <li><code>2009scape-master/Server/src/main/core/game/node/entity/Entity.java</code> and <code>core/game/node/entity/npc/NPC.java</code> &mdash; protection prayer check and formatted hit calculation.</li>
+    <li><code>2009scape-master/Server/src/main/core/tools/RandomFunction.java</code> &mdash; <code>random(n)</code> returns 0 to n-1.</li>
+    <li>Existing 9Lite Wiki pages: <a href="demons.html">Demons</a>, <a href="bosses.html">Bosses</a>, <a href="monster-variants.html">Monster variants</a>, <a href="combat-stats.html">Monster combat stats</a>, <a href="drop-tables.html">Drop table lookup</a>, <a href="spawns.html">Monster spawns and respawns</a> and <a href="lumbridge.html">Lumbridge</a>.</li>
+  </ul>
+</section>
+
+<nav class="equipment-nav bestiary-nav" aria-label="Bestiary pages">
+  <h2>Bestiary pages</h2>
+  <ul>
+    <li><a href="bestiary.html">Bestiary</a></li>
+    <li><a href="bosses.html">Bosses</a></li>
+    <li><a href="demons.html">Demons</a></li>
+    <li><a href="monster-variants.html">Monster variants</a></li>
+    <li><a href="drop-tables.html">Drop table lookup</a></li>
+  </ul>
+</nav>
+</article>
+        <div data-shell="footer"></div>
+      </main>
+    </div>
+  </div>
+
+  <div data-shell="dialogs"></div>
+
+  <script src="assets/shell.js?v=20261220a"></script>
+  <script src="assets/articles.js?v=20261220a"></script>
+  <script src="assets/search-index.js?v=20261220a"></script>
+  <script src="assets/page-meta.js?v=20261220a"></script>
+  <script src="script.js?v=20261220a"></script>
+</body>
+</html>

@@ -1,7 +1,18 @@
 # Jungle Potion
-# Varp 175 is the quest's progress config, written as the quest's stage: 0 not started, 1 to 11 in progress, 12 complete.
+# Varp 175 holds the quest's own stage: 0 not started, 1 to 11 in progress, 12
+# complete (JunglePotion.kt: super(..., 175, 0, 1, 12); updateVarps writes the
+# internal stage to varp 175 after the config values).
 start: 2808,3086,0
 requirements: none
+requirement: None
+required-item: Clean snake weed
+required-item: Clean ardrigal
+required-item: Clean sito foil
+required-item: Clean volencia moss
+required-item: Clean rogue's purse
+reward: 1 Quest Point
+reward: 775 Herblore XP
+watch: varp 175
 
 step: Talk to Trufitus in the main hut in Tai Bwo Wannai.
 at: 2808,3086,0
@@ -29,14 +40,15 @@ items: Clean volencia moss
 line: I need to pick some fresh Volencia Moss for Trufitus
 stage: 7
 ---
-step: Enter the cave east of Tai Bwo Wannai and search the fungus-covered cavern wall for a rogue's purse, clean it, and give it to Trufitus.
+step: Enter the cave in the northern cliffs north-east of Tai Bwo Wannai and search the fungus-covered cavern wall for a rogue's purse, then clean it.
 at: 2830,9523,0
 items: Clean rogue's purse
 line: I need to pick some fresh Rogues Purse for Trufitus
 stage: 9
 ---
-step: Talk to Trufitus again to finish the quest.
+step: Give the cleaned rogue's purse to Trufitus to finish the quest.
 at: 2808,3086,0
 npc: Trufitus
-line: I should speak to Trufitus
-stage: 11
+items: Clean rogue's purse
+line: I need to give the Rogues Purse to Trufitus
+stage: 12

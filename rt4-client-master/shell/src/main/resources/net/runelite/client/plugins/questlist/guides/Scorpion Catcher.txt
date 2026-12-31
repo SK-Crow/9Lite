@@ -1,6 +1,13 @@
 # Scorpion Catcher
 start: 2704,3405,3
 requirements: Level 31 Prayer.
+requirement: Level 31 Prayer
+required-item: Scorpion cage
+reward: 1 Quest Point
+reward: 6,625 Strength XP
+# Varp 76 is the quest's own config (ScorpionCatcher.kt: super(..., 76, 0, 1, 6)):
+# 0 not started, 1 in progress, 6 done. The caught scorpions are saved as attributes.
+watch: varp 76
 
 step: Talk to Thormac in the Sorcerer's Tower south-west of Catherby and take his scorpion cage.
 at: 2704,3405,3
@@ -19,16 +26,20 @@ at: 2877,9797,0
 items: Scorpion cage
 line: the first kharid scorpion is in a secret room near some
 ---
-step: Return to the Seer for the location of the second scorpion.
+step: Return to the Seer. He tells you where the other two scorpions are: one in a village of warriors in the east and one in an upstairs room with brown clothing on a table.
 at: 2709,3485,0
 npc: Seer
 line: i should go back to the seer and ask about the other
 ---
-step: Talk to Peksa in the Barbarian Village, then catch the second scorpion at the Barbarian Outpost.
+step: Talk to Peksa in the Barbarian Village about the scorpion.
 at: 3076,3429,0
 npc: Peksa
-items: Scorpion cage
 line: the second kharid scorpion has been in a village of
+---
+step: Catch the second scorpion at the Barbarian Outpost, where Peksa sent it to his brother.
+at: 2552,3570,0
+items: Scorpion cage
+line: i spoke with peksa who said he sent it to his brother
 ---
 step: Catch the third scorpion in the upstairs room of the Monastery, on the table with brown clothing.
 at: 3058,3488,1
@@ -38,3 +49,4 @@ step: Take all three scorpions in the cage back to Thormac for the reward.
 at: 2704,3405,3
 npc: Thormac
 line: i need to take the kharid scorpions to thormac
+stage: 6

@@ -3,7 +3,7 @@ title: TzHaar and Fight Caves - 9Lite Wiki
 description: TzHaar city monsters, TzHaar-Ket, TzHaar-Xil, Tz-Kih, Tok-Xil, Ket-Zek, Yt-MejKot and TzTok-Jad in 2009Scape.
 category: Monster
 tab: bestiary.html
-modified: 2026-12-20
+modified: 2026-12-30
 -->
 <nav class="breadcrumb" aria-label="Breadcrumb">
           <a href="index.html">Main Page</a>
@@ -448,7 +448,7 @@ modified: 2026-12-20
   <h2 id="other-content-heading">Other TzHaar content</h2>
   <p><strong>Spirit Tz-Kih.</strong> The cache definition 7362 is a level 36 attackable NPC with 31 lifepoints, level 22 in all five combat stats, attack speed 3 and a config Magic combat style. It is the Spirit Tz-Kih Summoning familiar, handled by <code>SpiritTzKihNPC.java</code> with IDs 7361 and 7362, not a Fight Caves wave monster. The family table includes it because the cache name matches the TzHaar group.</p>
   <p><strong>TokTz-Ket-Dill.</strong> IDs 7770 and 7771 use the name TokTz-Ket-Dill and have an Attack option at combat level 100. <code>Quests.kt</code> contains a <code>TOKTZ_KET_DILL</code> quest entry. <code>npc_configs.json</code> has no combat stat fields for these two IDs, so the data pack uses the <code>NPC.initConfig</code> default of 50 for each stat, including 50 lifepoints. They are not part of <code>TzhaarFightCavesPlugin</code> or <code>TzhaarFightCaveNPC</code>.</p>
-  <p><strong>Fight Pits.</strong> The Fight Pits are a separate player-versus-player activity entered through scenery 9369, not the Fight Caves. <code>TzhaarFightPitsPlugin</code> runs a pulse every 100 ticks to count minutes: a game session starts at 3 minutes when at least two players are waiting, "FIGHT!" is sent at 4 minutes, and later stages spawn Tz-Kih (2734) and Tok-Xil (2739) NPCs against the remaining players. When one player remains, that player becomes the champion and receives the pooled TokKul reward; the pool is increased by each participant's combat level when the battle starts, and a player wearing a Fire cape in the cape slot receives twice the TokKul. This is handled separately from the TzHaar city drop tables and the Fight Caves rewards.</p>
+  <p><strong><a href="fight-pits.html">Fight Pits</a>.</strong> The Fight Pits are a separate player-versus-player activity entered through scenery 9369, not the Fight Caves. The <a href="fight-pits.html">Fight Pits page</a> covers the lobby, timers, waves, champion and TokKul reward. <code>TzhaarFightPitsPlugin</code> runs a pulse every 100 ticks to count minutes: a game session starts at 3 minutes when at least two players are waiting, "FIGHT!" is sent at 4 minutes, and later stages spawn Tz-Kih (2734) and Tok-Xil (2739) NPCs against the remaining players. When one player remains, that player becomes the champion and receives the pooled TokKul reward; the pool is increased by each participant's combat level when the battle starts, and a player wearing a Fire cape in the cape slot receives twice the TokKul. This is handled separately from the TzHaar city drop tables and the Fight Caves rewards.</p>
   <p>The city zone in <code>TzhaarZone.java</code> covers the rectangle (2369, 5054) to (2549, 5188) and applies the <code>CANNON</code> restriction. The TzHaar city entries 31284 and 9359 in <code>TzhaarListeners.kt</code> teleport to other locations, while scenery 9356 starts the Fight Caves and 9369 starts the Fight Pits.</p>
 </section>
 

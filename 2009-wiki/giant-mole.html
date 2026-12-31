@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Giant Mole - 9Lite Wiki</title>
+  <meta name="description" content="Giant Mole in 2009Scape: stats, access to the tunnels under Falador Park, digging mechanics, drops and Falador diary ties.">
+  <meta name="wiki-category" content="Monster">
+  <meta name="wiki-modified" content="2026-12-30">
+  <meta name="wiki-verified" content="2026-12-30">
+  <link rel="canonical" href="https://sk-crow.github.io/9Lite/giant-mole.html">
+  <meta name="theme-color" content="#c0a886">
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+  <link rel="stylesheet" href="styles.css?v=20261220a">
+</head>
+<body data-tab="bestiary.html">
+  <a class="skip-link" href="#main-content">Skip to content</a>
+
+  <div data-shell="sprite"></div>
+  <div data-shell="mobile-bar"></div>
+  <div class="sidebar-scrim" id="sidebar-scrim" data-close-sidebar></div>
+
+  <div class="site-frame">
+    <div data-shell="sidebar"></div>
+    <div class="wiki-column">
+      <div data-shell="topbar"></div>
+
+      <main class="page-card article-page" id="main-content">
+<nav class="breadcrumb" aria-label="Breadcrumb">
+          <a href="index.html">Main Page</a>
+          <span class="sep" aria-hidden="true">/</span>
+          <a href="bestiary.html">Bestiary</a>
+          <span class="sep" aria-hidden="true">/</span>
+          <span aria-current="page">Giant Mole</span>
+        </nav>
+        <article class="wiki-article">
+<header class="article-header">
+  <p class="article-kicker">Bestiary boss</p>
+  <h1>Giant Mole</h1>
+  <p class="article-meta">Last modified <time datetime="2026-12-30">30 December 2026</time> &bull; Based on the 2009Scape server and 9Lite client source code</p>
+</header>
+
+<aside class="article-side" aria-label="Giant Mole quick facts">
+  <section class="quick-facts" aria-labelledby="facts-heading">
+    <h2 id="facts-heading">Quick facts</h2>
+    <dl>
+      <div><dt>Combat level</dt><dd>230</dd></div>
+      <div><dt>Lifepoints</dt><dd>200</dd></div>
+      <div><dt>Fightable variant</dt><dd>1 (NPC ID 3340)</dd></div>
+      <div><dt>Attack speed</dt><dd>4 ticks</dd></div>
+      <div><dt>Respawn delay</dt><dd>56 ticks</dd></div>
+      <div><dt>Aggressive</dt><dd>No (the config does not set the flag)</dd></div>
+      <div><dt>Static spawn</dt><dd>1759, 5182, plane 0</dd></div>
+      <div><dt>Lair entrance</dt><dd>Falador Park, six dig tiles</dd></div>
+      <div><dt>Boss kill counter</dt><dd>Giant Mole (NPC 3340)</dd></div>
+      <div><dt>Drop table</dt><dd>Guaranteed, main and charm sections</dd></div>
+    </dl>
+  </section>
+</aside>
+
+<div class="article-intro">
+  <p class="article-lead">The Giant Mole is the large mole boss in the tunnel network under Falador Park. In 2009Scape it is NPC ID 3340, with combat level 230 from its cache definition and 200 lifepoints from <code>npc_configs.json</code>. It digs away to other parts of its lair during the fight and can throw mud that extinguishes an open light source.</p>
+  <p class="article-note">All numbers on this page come from the server cache, <code>npc_configs.json</code>, <code>npc_spawns.json</code>, <code>drop_tables.json</code> and the Giant Mole handler classes. Where the source does not define a behaviour, such as a fixed maximum hit or a mole locator, this page does not invent one.</p>
+</div>
+
+<nav class="toc" aria-labelledby="toc-heading">
+  <h2 id="toc-heading">Contents</h2>
+  <ul>
+    <li><a href="#overview">Overview</a></li>
+    <li><a href="#stats">Combat stats</a></li>
+    <li><a href="#lair">Lair and access</a></li>
+    <li><a href="#digging">Digging mechanics</a></li>
+    <li><a href="#combat">Combat mechanics</a></li>
+    <li><a href="#drops">Drops</a></li>
+    <li><a href="#wyson-and-diary">Wyson and the Falador diary</a></li>
+    <li><a href="#source-notes">Source notes</a></li>
+  </ul>
+</nav>
+
+<section class="article-section" id="overview" aria-labelledby="overview-heading">
+  <h2 id="overview-heading">Overview</h2>
+  <p>The Giant Mole appears once in the server cache as a fightable monster: NPC ID 3340, combat level 230. <code>GiantMoleNPC.java</code> registers the custom class for that ID with the <code>@Initializable</code> annotation. The class has no custom combat swing handler; it adds movement, digging, mud splatter, lair entry and the boss kill count.</p>
+  <p>The <code>npc_configs.json</code> entry supplies the combat values: 200 lifepoints, 200 Attack, Strength and Defence, 200 Magic and 1 Ranged. It also sets attack speed to 4 ticks and respawn delay to 56 ticks. The NPC is not marked aggressive in the config, and <code>GiantMoleNPC.java</code> does not call <code>setAggressive</code> or <code>configureBossData</code>, so it does not start fights on its own.</p>
+  <p>For the wider name grouping, see <a href="giants.html">Giants</a>. For the boss index, see <a href="bosses.html">Bosses</a>.</p>
+</section>
+
+<section class="article-section" id="stats" aria-labelledby="stats-heading">
+  <h2 id="stats-heading">Combat stats</h2>
+  <p>The cache NPC definition supplies the combat level of 230. The <code>bonuses</code> field is a raw 15-value array stored by <code>Properties.setBonuses</code>; its values for ID 3340 are <code>0,0,0,0,0,60,80,100,80,60,0,0,0,0,0</code>.</p>
+  <div class="table-scroll">
+    <table class="wiki-table">
+      <caption>Giant Mole values from the cache and <code>npc_configs.json</code>.</caption>
+      <thead>
+        <tr>
+          <th scope="col">Field</th>
+          <th scope="col">Value</th>
+          <th scope="col">Source note</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><th scope="row">Combat level</th><td class="num">230</td><td>Cache NPC definition.</td></tr>
+        <tr><th scope="row">Lifepoints</th><td class="num">200</td><td><code>lifepoints</code> config value.</td></tr>
+        <tr><th scope="row">Attack / Strength / Defence</th><td class="num">200 / 200 / 200</td><td>Config levels.</td></tr>
+        <tr><th scope="row">Ranged / Magic</th><td class="num">1 / 200</td><td>Config levels.</td></tr>
+        <tr><th scope="row">Attack speed</th><td class="num">4 ticks</td><td><code>attack_speed</code> config value.</td></tr>
+        <tr><th scope="row">Respawn delay</th><td class="num">56 ticks</td><td><code>respawn_delay</code> config value.</td></tr>
+        <tr><th scope="row">Aggressive</th><td>No</td><td>The <code>aggressive</code> config field is absent and defaults to false; the class does not set it.</td></tr>
+        <tr><th scope="row">Combat style / protect style</th><td>Not set</td><td>Neither config field is present for ID 3340.</td></tr>
+        <tr><th scope="row">Poisonous / poison immune</th><td>No / No</td><td>Both config flags are absent and default to false.</td></tr>
+        <tr><th scope="row">Walk radius</th><td class="num">128</td><td><code>GiantMoleNPC.init()</code> sets walking on and <code>walkRadius</code> to 128.</td></tr>
+        <tr><th scope="row">Safespot flag</th><td>Null</td><td><code>safespot</code> config value is null.</td></tr>
+        <tr><th scope="row">Raw bonuses array</th><td>0,0,0,0,0,60,80,100,80,60,0,0,0,0,0</td><td>The 15 raw values in <code>bonuses</code>.</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="table-note">The config also stores <code>weakness</code> as 7, but the server combat code does not read the NPC <code>weakness</code> field, so it has no gameplay effect. Melee, magic and ranged animations are all set to 3312. Death animation is 3310 and defence animation is 3311.</p>
+</section>
+
+<section class="article-section" id="lair" aria-labelledby="lair-heading">
+  <h2 id="lair-heading">Lair and access</h2>
+  <p>The mole lives in a cave region under Falador Park. The static spawn row for ID 3340 in <code>npc_spawns.json</code> is <code>{1759,5182,0,1,0}-</code>: x 1759, y 5182, plane 0. The cave covers the area around the twelve dig locations listed below.</p>
+  <p>To enter, dig with a spade on any of six tiles in Falador Park. <code>GiantMoleNPC.newInstance</code> registers a <code>DigAction</code> for these locations:</p>
+  <ul>
+    <li>3005, 3376</li>
+    <li>2999, 3375</li>
+    <li>2996, 3377</li>
+    <li>2989, 3378</li>
+    <li>2984, 3387</li>
+    <li>2987, 3387</li>
+  </ul>
+  <p>The dig action checks for an active light source or the active <code>SkillcapePerks.CONSTANT_GLOW</code> skillcape perk. If the player has neither, it sends &ldquo;It's going to be dark down there, I should bring a light source.&rdquo; and stops. Otherwise it opens interface 568.</p>
+  <p>Interface 568 is the entry prompt. The handler in <code>GiantMoleNPC.newInstance</code> watches for button 17. Button 17 teleports the player to 1752, 5237, 0, plays sound 1384 and sends &ldquo;You seem to have dropped down into a network of mole tunnels.&rdquo; It also marks the Falador Easy diary task for entering the mole's lair. Any other button closes the interface without a teleport.</p>
+  <p>To leave the caves, use the <code>climb</code> option on scenery object 12230. The handler plays animation 828, locks the player for 2 ticks and teleports the player to 2985, 3316, 0 in Falador Park.</p>
+</section>
+
+<section class="article-section" id="digging" aria-labelledby="digging-heading">
+  <h2 id="digging-heading">Digging mechanics</h2>
+  <p>The mole can dig away to another spot in its lair during combat. Each time the mole takes an impact, <code>onImpact</code> checks these conditions before normal impact handling:</p>
+  <ul>
+    <li>The mole is not interaction-locked.</li>
+    <li><code>RandomFunction.randomize(100)</code> returns a value below 24, a 24 in 100 chance.</li>
+    <li>The mole is in combat.</li>
+    <li>Its lifepoints are below 100 and above 5.</li>
+  </ul>
+  <p>When all four conditions are true, the mole calls <code>dig()</code> and skips the normal impact call for that hit. The dig action locks the mole for 5 ticks, locks its movement for 5 ticks, stops its combat pulse and resets its walking queue. It faces one of the four directions at random and picks a destination from the twelve dig locations. If the first pick is already within range of the mole's current tile, it uses the next location in the array instead.</p>
+  <div class="table-scroll">
+    <table class="wiki-table compact-table">
+      <caption>The twelve Giant Mole dig locations in <code>GiantMoleNPC.DIG_LOCATIONS</code>, all on plane 0.</caption>
+      <thead><tr><th scope="col">Tile</th><th scope="col">Note in source</th></tr></thead>
+      <tbody>
+        <tr><td class="num">1760, 5183</td><td>Center</td></tr>
+        <tr><td class="num">1736, 5223</td><td>Top left</td></tr>
+        <tr><td class="num">1777, 5235</td><td>Top right</td></tr>
+        <tr><td class="num">1739, 5150</td><td></td></tr>
+        <tr><td class="num">1769, 5148</td><td></td></tr>
+        <tr><td class="num">1750, 5195</td><td></td></tr>
+        <tr><td class="num">1778, 5207</td><td></td></tr>
+        <tr><td class="num">1772, 5199</td><td></td></tr>
+        <tr><td class="num">1774, 5173</td><td></td></tr>
+        <tr><td class="num">1760, 5162</td><td></td></tr>
+        <tr><td class="num">1753, 5151</td><td></td></tr>
+        <tr><td class="num">1739, 5152</td><td></td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>The digging sequence runs over five pulses. It shows animation 3314 and graphic 572 when going underground, then teleports the mole to the chosen destination on pulse 3, shows animation 3315 and graphic 573 as it digs up on pulse 4, and clears the digging flag.</p>
+  <p>While the digging flag is set, <code>isAttackable</code> returns false. Players cannot attack the mole during the dig and teleport sequence. The mole also shows dust graphic 571 on each of the nine tiles around its hole.</p>
+  <h3>Mud splatter</h3>
+  <p>On pulse 1 of the dig sequence, the code tosses a coin. On a true result it calls <code>splatterMud</code> at the hole. The splatter sends interface 548 child 77 to nearby players, then checks their active light source. If the source is open, it replaces the lit item in the inventory with its unlit form and sends &ldquo;Your &lt;light&gt; seems to have been extinguished by the mud.&rdquo;. It then calls <code>DarkZone.checkDarkArea</code>. The splatter also fires between one and three mud projectiles (graphic 570) at random nearby tiles.</p>
+  <p>The 2009Scape server source has no mole locator item or locator function. <code>item_configs.json</code> has only Mole claw (7416, plus duplicate ID 7417) and Mole skin (7418, plus duplicate ID 7419); neither item locates the mole.</p>
+</section>
+
+<section class="article-section" id="combat" aria-labelledby="combat-heading">
+  <h2 id="combat-heading">Combat mechanics</h2>
+  <p><code>GiantMoleNPC</code> extends <code>AbstractNPC</code> and does not override <code>getSwingHandlerOverride</code> or install a custom combat handler. Its attacks use the standard NPC combat calculation. The handler does not define a fixed maximum hit, so the page does not quote one; the config sets Attack, Strength, Defence and Magic to 200 and Ranged to 1, and attack speed to 4 ticks.</p>
+  <p>The class overrides <code>onImpact</code> to run the dig check described above. Otherwise it calls <code>super.onImpact</code>. It also overrides <code>isAttackable</code> to block attacks while digging. There are no other special attacks, prayer swaps or phase changes in <code>GiantMoleNPC.java</code>.</p>
+  <p>For the general rules behind accuracy, defence and hits, see <a href="combat-mechanics.html">Combat mechanics and NPC flags</a> and <a href="combat-stats.html">Monster combat stats</a>. For per-definition numbers, see <a href="monster-variants.html">Monster variants</a>.</p>
+</section>
+
+<section class="article-section" id="drops" aria-labelledby="drops-heading">
+  <h2 id="drops-heading">Drops</h2>
+  <p>The drop table for ID 3340 has three sections. Guaranteed entries always drop. The main and charm sections each make one weighted roll per kill, and the chance of an entry is its weight divided by the total weight of its section. The guaranteed entries are excluded from the weighted total. A roll on <code>Nothing</code> counts in the weights but produces no item. The main section has a total weight of 768; the charm section has a total weight of 100.</p>
+  <p>The main section includes the shared hard clue scroll slot and the rare drop table slot. In <code>WeightBasedTable.kt</code>, <code>SLOT_CLUE_HARD</code> is defined as <code>Items.GRANITE_LOBSTER_POUCH_12070</code>, so drop table ID 12070 is the hard clue scroll token, not a granite lobster pouch drop. The rare drop table slot rolls the shared rare drop table.</p>
+  <div class="equip-table-tools" data-equipment-tools="giant-mole-drops">
+    <label for="bestiary-filter-giant-mole-drops">Filter these drops</label>
+    <input type="search" id="bestiary-filter-giant-mole-drops" data-equipment-filter="giant-mole-drops" placeholder="Search by item, section or chance" autocomplete="off">
+    <span class="equip-table-count" data-equipment-count="giant-mole-drops" aria-live="polite">Showing all 30 drop entries.</span>
+  </div>
+  <div class="table-scroll equip-table-scroll" tabindex="0" role="region" aria-label="Drop table entries for the Giant Mole, with chances calculated from drop_tables.json weights.">
+    <table class="wiki-table equipment-table bestiary-table drop-table compact-table" id="bestiary-table-giant-mole-drops" data-equipment-table="giant-mole-drops" data-equipment-noun="drop entries">
+      <caption>Drop table entries for the Giant Mole, with chances calculated from <code>drop_tables.json</code> weights.</caption>
+      <thead>
+        <tr>
+          <th scope="col">Drop</th>
+          <th scope="col" class="num">Quantity</th>
+          <th scope="col">Chance</th>
+          <th scope="col">Section</th>
+          <th scope="col">Notes</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td><img class="item-icon" src="assets/item-icons/532.png" alt="" width="38" height="34" loading="lazy">Big bones</td><td class="num">1</td><td>Always</td><td>Guaranteed</td><td>Always dropped</td></tr>
+        <tr><td><img class="item-icon" src="assets/item-icons/7416.png" alt="" width="38" height="34" loading="lazy">Mole claw</td><td class="num">1</td><td>Always</td><td>Guaranteed</td><td>Always dropped</td></tr>
+        <tr><td><img class="item-icon" src="assets/item-icons/7418.png" alt="" width="38" height="34" loading="lazy">Mole skin</td><td class="num">1–3</td><td>Always</td><td>Guaranteed</td><td>Always dropped</td></tr>
+        <tr><td><img class="item-icon" src="assets/item-icons/1301.png" alt="" width="38" height="34" loading="lazy">Adamant longsword</td><td class="num">1</td><td>6.51% (1 in 15.4)</td><td>Main</td><td></td></tr>
+        <tr><td><img class="item-icon" src="assets/item-icons/556.png" alt="" width="38" height="34" loading="lazy">Air rune</td><td class="num">105</td><td>6.51% (1 in 15.4)</td><td>Main</td><td></td></tr>
+        <tr><td><img class="item-icon" src="assets/item-icons/1725.png" alt="" width="38" height="34" loading="lazy">Amulet of strength</td><td class="num">1</td><td>6.51% (1 in 15.4)</td><td>Main</td><td></td></tr>
+        <tr><td><img class="item-icon" src="assets/item-icons/565.png" alt="" width="38" height="34" loading="lazy">Blood rune</td><td class="num">15</td><td>6.51% (1 in 15.4)</td><td>Main</td><td></td></tr>
+        <tr><td><img class="item-icon" src="assets/item-icons/560.png" alt="" width="38" height="34" loading="lazy">Death rune</td><td class="num">7</td><td>6.51% (1 in 15.4)</td><td>Main</td><td></td></tr>
+        <tr><td><img class="item-icon" src="assets/item-icons/554.png" alt="" width="38" height="34" loading="lazy">Fire rune</td><td class="num">105</td><td>6.51% (1 in 15.4)</td><td>Main</td><td></td></tr>
+        <tr><td><img class="item-icon" src="assets/item-icons/1315.png" alt="" width="38" height="34" loading="lazy">Mithril 2h sword</td><td class="num">1</td><td>6.51% (1 in 15.4)</td><td>Main</td><td></td></tr>
+        <tr><td><img class="item-icon" src="assets/item-icons/1355.png" alt="" width="38" height="34" loading="lazy">Mithril axe</td><td class="num">1</td><td>6.51% (1 in 15.4)</td><td>Main</td><td></td></tr>
+        <tr><td><img class="item-icon" src="assets/item-icons/2359.png" alt="" width="38" height="34" loading="lazy">Mithril bar</td><td class="num">1</td><td>6.51% (1 in 15.4)</td><td>Main</td><td></td></tr>
+        <tr><td><img class="item-icon" src="assets/item-icons/1369.png" alt="" width="38" height="34" loading="lazy">Mithril battleaxe</td><td class="num">1</td><td>6.51% (1 in 15.4)</td><td>Main</td><td></td></tr>
+        <tr><td><img class="item-icon" src="assets/item-icons/1121.png" alt="" width="38" height="34" loading="lazy">Mithril platebody</td><td class="num">1</td><td>6.51% (1 in 15.4)</td><td>Main</td><td></td></tr>
+        <tr><td><img class="item-icon" src="assets/item-icons/884.png" alt="" width="38" height="34" loading="lazy">Iron arrow</td><td class="num">690</td><td>3.26% (1 in 30.7)</td><td>Main</td><td></td></tr>
+        <tr><td><img class="item-icon" src="assets/item-icons/440.png" alt="" width="38" height="34" loading="lazy">Iron ore</td><td class="num">100</td><td>3.26% (1 in 30.7)</td><td>Main</td><td></td></tr>
+        <tr><td><img class="item-icon" src="assets/item-icons/563.png" alt="" width="38" height="34" loading="lazy">Law rune</td><td class="num">15</td><td>3.26% (1 in 30.7)</td><td>Main</td><td></td></tr>
+        <tr><td><img class="item-icon" src="assets/item-icons/407.png" alt="" width="38" height="34" loading="lazy">Oyster</td><td class="num">1</td><td>3.26% (1 in 30.7)</td><td>Main</td><td></td></tr>
+        <tr><td>Rare drop table</td><td class="num">1</td><td>3.26% (1 in 30.7)</td><td>Main</td><td>Rare drop table slot: rolls the shared rare drop table.</td></tr>
+        <tr><td><img class="item-icon" src="assets/item-icons/1147.png" alt="" width="38" height="34" loading="lazy">Rune med helm</td><td class="num">1</td><td>3.26% (1 in 30.7)</td><td>Main</td><td></td></tr>
+        <tr><td><img class="item-icon" src="assets/item-icons/385.png" alt="" width="38" height="34" loading="lazy">Shark</td><td class="num">4</td><td>3.26% (1 in 30.7)</td><td>Main</td><td></td></tr>
+        <tr><td><img class="item-icon" src="assets/item-icons/1515.png" alt="" width="38" height="34" loading="lazy">Yew logs</td><td class="num">100</td><td>3.26% (1 in 30.7)</td><td>Main</td><td></td></tr>
+        <tr><td><img class="item-icon" src="assets/item-icons/2677.png" alt="" width="38" height="34" loading="lazy">Clue scroll (hard)</td><td class="num">1</td><td>0.781% (1 in 128)</td><td>Main</td><td>Clue scroll slot: gives a random hard clue scroll.</td></tr>
+        <tr><td><img class="item-icon" src="assets/item-icons/10977.png" alt="" width="38" height="34" loading="lazy">Curved bone</td><td class="num">1</td><td>0.781% (1 in 128)</td><td>Main</td><td></td></tr>
+        <tr><td><img class="item-icon" src="assets/item-icons/10976.png" alt="" width="38" height="34" loading="lazy">Long bone</td><td class="num">1</td><td>0.781% (1 in 128)</td><td>Main</td><td></td></tr>
+        <tr><td>Nothing</td><td class="num">2</td><td>71.1% (1 in 1.41)</td><td>Charm</td><td>Nothing: the roll produces no item.</td></tr>
+        <tr><td><img class="item-icon" src="assets/item-icons/12159.png" alt="" width="38" height="34" loading="lazy">Green charm</td><td class="num">2</td><td>11.3% (1 in 8.85)</td><td>Charm</td><td></td></tr>
+        <tr><td><img class="item-icon" src="assets/item-icons/12158.png" alt="" width="38" height="34" loading="lazy">Gold charm</td><td class="num">2</td><td>8.50% (1 in 11.8)</td><td>Charm</td><td></td></tr>
+        <tr><td><img class="item-icon" src="assets/item-icons/12160.png" alt="" width="38" height="34" loading="lazy">Crimson charm</td><td class="num">2</td><td>6.43% (1 in 15.6)</td><td>Charm</td><td></td></tr>
+        <tr><td><img class="item-icon" src="assets/item-icons/12163.png" alt="" width="38" height="34" loading="lazy">Blue charm</td><td class="num">2</td><td>2.64% (1 in 37.8)</td><td>Charm</td><td></td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>The table lists all 30 converted drop entries. For the section and weight rules, see <a href="drops.html">Monster drops</a> and the searchable <a href="drop-tables.html">Drop table lookup</a>.</p>
+</section>
+
+<section class="article-section" id="wyson-and-diary" aria-labelledby="wyson-and-diary-heading">
+  <h2 id="wyson-and-diary-heading">Wyson and the Falador diary</h2>
+  <p>Wyson the gardener (NPC ID 36) stands in Falador Park. If you carry mole parts, he offers to trade them for bird nests:</p>
+  <ul>
+    <li><strong>Mole claw:</strong> each claw trades for one random bird nest.</li>
+    <li><strong>Mole skin:</strong> each skin trades for one random bird nest. If the Falador Hard diary is complete, each skin also gives one white lily seed (item 14589).</li>
+  </ul>
+  <p>Wyson trades all mole claws or all mole skins in your inventory at once. He also sells woad leaves: 15 coins gives one leaf, and 20 coins gives two leaves. The Falador Squire dialogue points players to Wyson for the seeds unlocked by the Falador shield.</p>
+  <p>The Falador Achievement Diary has two links to the Giant Mole:</p>
+  <ul>
+    <li><strong>Easy diary, task 6:</strong> enter the mole's lair under Falador Park. The entry handler marks this task (Falador diary, Easy, index 5) when button 17 of interface 568 teleports you into the tunnels, if the task is not already complete.</li>
+    <li><strong>Hard diary:</strong> completing it adds one white lily seed to each mole skin trade with Wyson.</li>
+  </ul>
+  <p>See <a href="achievement-diaries.html#falador-diary">Achievement Diaries</a> for the full Falador task list and <a href="falador.html">Falador</a> for the park and city.</p>
+  <h3>Boss kill count and drop announcements</h3>
+  <p><code>GiantMoleNPC.finalizeDeath</code> calls <code>BossKillCounter.addToBossKillCount(player, this.getId())</code> when a player kills the mole. <code>BossKillCounter.kt</code> maps NPC 3340 to the <code>GIANT_MOLE</code> entry named &ldquo;Giant Mole&rdquo;. NPC 3340 is also in <code>NPCDropTables.MESSAGE_NPCS</code>, so eligible drops are announced to players within 10 tiles of the killer.</p>
+</section>
+
+<section class="article-section" id="source-notes" aria-labelledby="source-notes-heading">
+  <h2 id="source-notes-heading">Source notes</h2>
+  <p>This page is based on these 2009Scape server files:</p>
+  <ul>
+    <li><code>2009scape-master/Server/src/main/content/region/asgarnia/falador/handlers/GiantMoleNPC.java</code> &mdash; NPC registration, dig trigger, twelve dig locations, dig sequence, mud splatter, lair entry interface 568, exit object 12230, spawn and kill count.</li>
+    <li><code>2009scape-master/Server/src/main/content/region/asgarnia/falador/dialogue/WysonTheGardenerDialogue.kt</code> &mdash; mole claw and mole skin trades, bird nests, white lily seed with the Hard diary, woad leaves.</li>
+    <li><code>2009scape-master/Server/src/main/content/region/asgarnia/falador/diary/FaladorAchievementDiary.kt</code> &mdash; Falador Easy task for entering the mole's lair.</li>
+    <li><code>2009scape-master/Server/src/main/content/region/asgarnia/falador/dialogue/FaladorSquireDialogue.java</code> &mdash; Squire mentions Wyson and the giant mole beneath Falador Park.</li>
+    <li><code>2009scape-master/Server/data/configs/npc_configs.json</code>, <code>npc_spawns.json</code> and <code>drop_tables.json</code> &mdash; NPC 3340 stats, spawn tile and drop table.</li>
+    <li><code>2009scape-master/Server/src/main/core/game/node/entity/npc/NPC.java</code> and <code>AbstractNPC.java</code> &mdash; default aggressive flag and standard combat path.</li>
+    <li><code>2009scape-master/Server/src/main/content/data/BossKillCounter.kt</code> and <code>2009scape-master/Server/src/main/core/game/node/entity/npc/drop/NPCDropTables.java</code> &mdash; Giant Mole kill counter entry and drop announcement list.</li>
+    <li><code>2009scape-master/Server/src/main/core/api/utils/WeightBasedTable.kt</code> &mdash; hard clue scroll slot token <code>SLOT_CLUE_HARD</code>.</li>
+    <li><code>2009scape-master/Server/src/main/core/tools/RandomFunction.java</code> &mdash; <code>randomize(100)</code> returns a value from 0 to 99.</li>
+  </ul>
+</section>
+
+<nav class="equipment-nav bestiary-nav" aria-label="Bestiary pages">
+  <h2>Bestiary pages</h2>
+  <ul>
+    <li><a href="bestiary.html">Bestiary</a></li>
+    <li><a href="combat-stats.html">Monster combat stats</a></li>
+    <li><a href="combat-mechanics.html">Combat mechanics and NPC flags</a></li>
+    <li><a href="monster-variants.html">Monster variants</a></li>
+    <li><a href="drops.html">Monster drops</a></li>
+    <li><a href="drop-tables.html">Drop table lookup</a></li>
+    <li><a href="spawns.html">Monster spawns and respawns</a></li>
+    <li><a href="bosses.html">Bosses</a></li>
+    <li><a href="giants.html">Giants</a></li>
+    <li><a href="achievement-diaries.html">Achievement Diaries</a></li>
+    <li><a href="falador.html">Falador</a></li>
+  </ul>
+</nav>
+        </article>
+        <div data-shell="footer"></div>
+      </main>
+    </div>
+  </div>
+
+  <div data-shell="dialogs"></div>
+
+  <script src="assets/shell.js?v=20261220a"></script>
+  <script src="assets/articles.js?v=20261220a"></script>
+  <script src="assets/search-index.js?v=20261220a"></script>
+  <script src="assets/page-meta.js?v=20261220a"></script>
+  <script src="script.js?v=20261220a"></script>
+</body>
+</html>

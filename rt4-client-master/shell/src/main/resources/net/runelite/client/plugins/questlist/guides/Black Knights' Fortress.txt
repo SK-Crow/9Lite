@@ -1,7 +1,17 @@
 # Black Knights' Fortress
-# The server sends three values for this quest - 0 not started, 1 in progress, and the complete value - never the step it is on. So the guide can move from step 1 to step 2 once the quest starts, and to the end when it is complete, and no further.
+# varp 130 values 0/1/4 (BlackKnightsFortress.java: super(..., 130, 0, 1, 4)).
+# The server keeps stages 10/20/30/100 to itself, so the client sees only
+# 0 not started, 1 in progress and 4 done.
 start: 2962,3337,2
 requirements: 12 Quest Points
+requirement: 12 Quest Points
+required-item: Bronze med helm
+required-item: Iron chainbody
+required-item: Cabbage
+recommended: Combat to fight level 33 knights, and 26 Smithing helps make the disguise.
+reward: 3 Quest Points
+reward: 2500 Coins
+watch: varp 130
 
 step: Talk to Sir Amik Varze in Falador Castle.
 at: 2962,3337,2
@@ -13,17 +23,18 @@ items: Bronze med helm, Iron chainbody
 line: I need to disguise myself to gain entry to the Black
 stage: 1
 ---
-step: Take a cabbage from the patch near the fortress.
+step: Take a normal cabbage from a vegetable patch. Do not use a Draynor Manor cabbage from the manor grounds: the witch's special Draynor Manor cabbage is the wrong sort and will not sabotage the potion.
 items: Cabbage
 ---
-step: Enter the fortress on Ice Mountain through the east door and climb the ladder.
+step: Enter the fortress on Ice Mountain through the south door and climb the ladder.
 ---
 step: Listen at the grill on the top floor to hear the witch and the captain.
 ---
-step: Go down to the witch's room and use the cabbage on the potion.
+step: Return to the fortress entrance and go through the east door into the dining room: tell the guard you don't care and you are going in anyway. Run north and climb the ladder, run east then south and push the wall, then use the cabbage on the hole in the floor above the witch's cauldron.
 items: Cabbage
 line: destroyed with a normal cabbage
 ---
 step: Return to Sir Amik Varze for the reward.
 at: 2962,3337,2
 line: Now that I have sabotaged the witch's potion
+stage: 4

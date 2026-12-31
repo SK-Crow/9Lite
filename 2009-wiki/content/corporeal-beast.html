@@ -1,0 +1,350 @@
+<!--meta
+title: Corporeal Beast - 9Lite Wiki
+description: Corporeal Beast in 2009Scape: combat stats, cave access, damage halving, dark energy core, stomp and magic attacks, drops and kill counter.
+category: Monster
+tab: bestiary.html
+modified: 2026-12-30
+-->
+<nav class="breadcrumb" aria-label="Breadcrumb">
+  <a href="index.html">Main Page</a>
+  <span class="sep" aria-hidden="true">/</span>
+  <a href="bestiary.html">Bestiary</a>
+  <span class="sep" aria-hidden="true">/</span>
+  <span aria-current="page">Corporeal Beast</span>
+</nav>
+
+<article class="wiki-article">
+<header class="article-header">
+  <p class="article-kicker">Bestiary boss</p>
+  <h1>Corporeal Beast</h1>
+  <p class="article-meta">Last modified <time datetime="2026-12-30">30 December 2026</time> &bull; Based on the 2009Scape server and 9Lite client source code</p>
+</header>
+
+<aside class="article-side" aria-label="Corporeal Beast quick facts">
+  <section class="quick-facts" aria-labelledby="facts-heading">
+    <h2 id="facts-heading">Quick facts</h2>
+    <dl>
+      <div><dt>Combat level</dt><dd>785</dd></div>
+      <div><dt>Lifepoints</dt><dd>2,000</dd></div>
+      <div><dt>NPC ID</dt><dd>8133</dd></div>
+      <div><dt>Attack speed</dt><dd>6 ticks</dd></div>
+      <div><dt>Respawn delay</dt><dd>80 ticks</dd></div>
+      <div><dt>Cave area</dt><dd>2974, 4369 to 3007, 4400</dd></div>
+      <div><dt>Dark energy core</dt><dd>NPC 8127</dd></div>
+      <div><dt>Damage cap from players</dt><dd>100 per hit</dd></div>
+      <div><dt>Boss kill counter</dt><dd>Tracked</dd></div>
+    </dl>
+  </section>
+</aside>
+
+<div class="article-intro">
+  <p class="article-lead">The Corporeal Beast is the highest-level boss in the 2009Scape server cache. It has combat level 785, 2,000 lifepoints and a custom combat handler that halves most melee and ranged damage, fires five different attacks, stomps players under its body and can summon a dark energy core. It lives in a cave in the Wilderness.</p>
+  <p class="article-note">Every number on this page comes from the server cache, <code>npc_configs.json</code>, <code>drop_tables.json</code> and the Corporeal Beast handler classes. Where the source does not define a rule, this page does not add one.</p>
+</div>
+
+<nav class="toc" aria-labelledby="toc-heading">
+  <h2 id="toc-heading">Contents</h2>
+  <ul>
+    <li><a href="#overview">Overview</a></li>
+    <li><a href="#stats">Combat stats</a></li>
+    <li><a href="#location">Location and access</a></li>
+    <li><a href="#mechanics">Combat mechanics</a></li>
+    <li><a href="#drops">Drops</a></li>
+    <li><a href="#tracking">Kill counter and announcements</a></li>
+    <li><a href="#related">Related pages</a></li>
+    <li><a href="#source-notes">Source notes</a></li>
+  </ul>
+</nav>
+
+<section class="article-section" id="overview" aria-labelledby="overview-heading">
+  <h2 id="overview-heading">Overview</h2>
+  <p>The Corporeal Beast has one fightable definition, NPC ID 8133. The server cache gives it combat level 785, the highest combat level in the cache. Its examine text is &ldquo;A vision of supernatural horror.&rdquo; <code>CorporealBeastNPC</code> registers ID 8133 as an <code>NPCBehavior</code> and replaces the default swing handler with its own <code>MultiSwingHandler</code>. On creation it calls <code>configureBossData()</code>, which makes the NPC walkable, sets a combat timeout of 2, sets the aggressive chance ratio to 6, disables aggression tolerance, enables target switching and sets the aggressive radius and walk radius to 64.</p>
+  <p>The Beast is not a normal monster with one attack style. It has two melee attacks, three magic attacks and a stomp. Its handler also checks each hit against its own damage rules, including a 100-damage cap and a roll for the dark energy core. It is the only source of the base spirit shield, holy elixir and the four spirit shield sigils. The <a href="bosses.html">Bosses</a> page lists it as the highest-level entry in the curated boss list; that list is an editorial grouping, not an NPC flag.</p>
+</section>
+
+<section class="article-section" id="stats" aria-labelledby="stats-heading">
+  <h2 id="stats-heading">Combat stats</h2>
+  <p>The combat level comes from the server cache NPC definition. The remaining combat values come from the entry for ID 8133 in <code>npc_configs.json</code>. The entry sets every skill explicitly, so the <code>NPC.initConfig</code> fallback of <code>floor(combat level / 2)</code> does not change them.</p>
+  <div class="table-scroll">
+    <table class="wiki-table">
+      <caption>Corporeal Beast values from the server cache and <code>npc_configs.json</code>.</caption>
+      <thead>
+        <tr>
+          <th scope="col">Field</th>
+          <th scope="col">Value</th>
+          <th scope="col">Source note</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><th scope="row">NPC ID</th><td class="num">8133</td><td>The only fightable Corporeal Beast definition in the cache.</td></tr>
+        <tr><th scope="row">Combat level</th><td class="num">785</td><td>Cache NPC definition.</td></tr>
+        <tr><th scope="row">Lifepoints</th><td class="num">2,000</td><td><code>lifepoints</code> config value.</td></tr>
+        <tr><th scope="row">Attack / Strength</th><td class="num">320 / 320</td><td>Config levels.</td></tr>
+        <tr><th scope="row">Defence</th><td class="num">310</td><td>Config level.</td></tr>
+        <tr><th scope="row">Magic</th><td class="num">350</td><td>Config level.</td></tr>
+        <tr><th scope="row">Ranged</th><td class="num">150</td><td>Config level.</td></tr>
+        <tr><th scope="row">Attack speed</th><td class="num">6 ticks</td><td><code>attack_speed</code> config value.</td></tr>
+        <tr><th scope="row">Respawn delay</th><td class="num">80 ticks</td><td><code>respawn_delay</code> config value.</td></tr>
+        <tr><th scope="row">Aggressive</th><td>Yes</td><td><code>aggressive</code> is true; <code>configureBossData()</code> also applies boss aggression settings.</td></tr>
+        <tr><th scope="row">Poison immune</th><td>Yes</td><td><code>poison_immune</code> is true.</td></tr>
+        <tr><th scope="row">Aggressive radius</th><td class="num">64</td><td><code>agg_radius</code> config value; <code>configureBossData()</code> also sets the radius to 64.</td></tr>
+        <tr><th scope="row">Movement radius</th><td class="num">64</td><td><code>movement_radius</code> config value.</td></tr>
+        <tr><th scope="row">Raw bonuses array</th><td>50,50,50,0,0,25,200,100,150,230,0,0,0,0,0</td><td>The 15 raw values in <code>bonuses</code>.</td></tr>
+        <tr><th scope="row">Static spawns</th><td class="num">1</td><td><code>npc_spawns.json</code> row <code>{2993,4380,2,1,0}-</code> for NPC 8133.</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>The config does not set a combat style or a protect style, so the NPC definition does not mark a weakness or a protection prayer. The <a href="combat-stats.html">Monster combat stats</a> page explains the config fields and the fallback rules. The <a href="spawns.html">Monster spawns and respawns</a> page explains the static spawn format.</p>
+</section>
+
+<section class="article-section" id="location" aria-labelledby="location-heading">
+  <h2 id="location-heading">Location and access</h2>
+  <p>The Corporeal Beast lives in a cave in the Wilderness. <code>CorpAreaController</code> defines the cave border as 2974, 4369 to 3007, 4400. The area has two zone restrictions: <code>GRAVES</code>, so a player who dies in the cave does not leave a grave, and <code>RANDOM_EVENTS</code>, so random events do not start inside. The static spawn row for ID 8133 is <code>{2993,4380,2,1,0}-</code> in <code>npc_spawns.json</code>.</p>
+  <p>The cave mouth uses scenery objects 37929 and 38811. In <code>WildernessPlugin</code>, both use the <code>go-through</code> option:</p>
+  <ul>
+    <li>When the player is west of the object (<code>x</code> less than the object's <code>x</code>), the game opens warning interface 650.</li>
+    <li>When the player is on the east side, the game teleports the player 4 tiles west to leave the cave.</li>
+  </ul>
+  <p><code>CorporealBeastWarningInterface</code> handles interface 650. Button 17 checks <code>hasRequirement(player, Quests.SUMMERS_END)</code>. If the check passes and the player's <code>corp-beast-cave-delay</code> attribute has expired, it teleports the player 4 tiles east into the cave, closes the interface and sets a 5-tick delay. If the delay is still active, it only closes the interface. Any other event on interface 650 also closes it without a teleport.</p>
+  <div class="info-callout"><strong>Summer's End:</strong> the warning checks completion of <a href="summers-end.html">Summer's End</a>. <code>Quests.kt</code> contains the <code>SUMMERS_END</code> entry, but the server source has no quest class for it, so the quest is not built yet. The requirement list in <code>Requirement.kt</code> records Firemaking 47, Hunter 35, Mining 45, Prayer 55, Summoning 23, Woodcutting 37 and Spirit of Summer. In this codebase the requirement check cannot be met by normal play because the quest has no quest class, so the warning gate stays closed for a normal player.</div>
+  <p><code>CorpAreaController</code> also controls familiars and resets the fight. When a player enters the cave, the player is added to the active player list and any existing familiar is called. A familiar that enters gets a <code>corp-time-remaining</code> value of 200 ticks (10 seconds). When that timer reaches 0 while the familiar is inside the border, the Beast devours the familiar, heals for one quarter of the familiar's maximum lifepoints and sends the owner the message &ldquo;The Beast devoured your familiar!&rdquo;. When no players are left in the cave, the controller restores the Beast to its maximum lifepoints and clears any dark energy core. The <a href="the-wilderness.html">Wilderness</a> page also lists the cave area and the familiar rule.</p>
+</section>
+
+<section class="article-section" id="mechanics" aria-labelledby="mechanics-heading">
+  <h2 id="mechanics-heading">Combat mechanics</h2>
+  <p>The Corporeal Beast's handler changes both the damage it takes and the damage it deals. Attack speed is 6 ticks, and every attack, magic spell, stomp and dark core hit is handled through the custom code in <code>CorporealBeastNPC.java</code> and <code>DarkEnergyCoreNPC.java</code>.</p>
+
+  <h3>Damage the Beast takes</h3>
+  <ul>
+    <li><strong>Spears and hastae bypass the halving.</strong> In <code>beforeDamageReceived</code>, a melee or ranged hit is halved when the equipped weapon's name does not contain &ldquo;spear&rdquo; or &ldquo;hasta&rdquo; (case-insensitive). Both the main hit and the secondary hit are halved if they are positive. Magic hits are not halved.</li>
+    <li><strong>Damage cap.</strong> After the halving check, any main or secondary hit above 100 is reduced to 100.</li>
+    <li><strong>Dark core trigger.</strong> If the (possibly halved) main hit is 32 or more, the handler sets <code>forceCoreRoll</code>. That forces a dark core roll on the Beast's next swing, even if its lifepoints are above the normal core threshold.</li>
+  </ul>
+  <p>The weapon name check reads the equipped weapon's display name. The source does not use a weapon category flag for this rule. See <a href="melee.html">Melee</a> and <a href="ranged.html">Ranged</a> for the weapons that qualify.</p>
+
+  <h3>Beast attacks</h3>
+  <p>The combat handler is a <code>MultiSwingHandler</code> with five <code>SwitchAttack</code> entries. Each swing uses the attack chosen for it; after the swing the handler picks the next attack at random from the five entries. The first swing uses the first entry, the crush attack. If a melee attack is selected while the target is not in melee range, the handler switches to the first non-melee attack in the list (the magic drain attack). Magic attacks add distance-based delay ticks.</p>
+  <div class="table-scroll">
+    <table class="wiki-table">
+      <caption>The five Corporeal Beast attacks in <code>CorporealBeastNPC.CombatHandler</code>.</caption>
+      <thead>
+        <tr>
+          <th scope="col">Attack</th>
+          <th scope="col">Style</th>
+          <th scope="col" class="num">Max hit</th>
+          <th scope="col">Animation / projectile</th>
+          <th scope="col">Effect</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <th scope="row">Crush</th>
+          <td>Melee</td>
+          <td class="num">51</td>
+          <td>Animation 10057</td>
+          <td>Standard melee attack. The handler swaps it for the magic drain attack when the target is out of melee range.</td>
+        </tr>
+        <tr>
+          <th scope="row">Slash</th>
+          <td>Melee</td>
+          <td class="num">51</td>
+          <td>Animation 10058</td>
+          <td>Standard melee attack.</td>
+        </tr>
+        <tr>
+          <th scope="row">Magic drain</th>
+          <td>Magic</td>
+          <td class="num">55</td>
+          <td>Animation 10410, projectile 1823</td>
+          <td>Uses the normal protection-prayer calculation, so Protect from Magic blocks it. On a positive hit it drains Prayer, Magic or Summoning by 1 to 6 levels. If that skill is already below 1 (or Prayer points are below 1), it drains Hitpoints by the same amount instead and sends &ldquo;Your Hitpoints have been slightly drained!&rdquo;. Otherwise it sends &ldquo;Your &lt;skill&gt; has been slightly drained!&rdquo;.</td>
+        </tr>
+        <tr>
+          <th scope="row">Location magic</th>
+          <td>Magic</td>
+          <td class="num">42</td>
+          <td>Animation 10410, projectile 1824</td>
+          <td>Targets the victim's tile. A player on that tile takes a hit of 0 to 41 if accurate. Two ticks later, 4 to 6 extra tiles within 2 tiles of the target tile each show graphic 1806 and hit players standing on them. Protect from Magic reduces each hit to 60% of the roll, not to zero.</td>
+        </tr>
+        <tr>
+          <th scope="row">Prayer-piercing magic</th>
+          <td>Magic</td>
+          <td class="num">65</td>
+          <td>Animation 10410, projectile 1825</td>
+          <td>Skips the normal protection-prayer calculation in <code>getFormattedHit</code>. Protect from Magic still reduces the hit to 60%, so it is not blocked completely.</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+  <p>The two melee attacks have a maximum hit of 51. The magic attacks have maximum hits of 55, 42 and 65. The location attack fires at the tile where the victim stood when the attack began, then spreads on a 2-tick pulse. The magic drain roll picks one of three skills at random and drains <code>1 + RandomFunction.random(6)</code>, which is 1 to 6 levels.</p>
+
+  <h3>Stomp attack</h3>
+  <p>Before each normal swing, <code>doStompAttack</code> checks whether any player is standing on a tile inside the Beast's footprint (from its location to its location plus its size on both axes, within 5 tiles of the Beast). If so, the Beast plays animation 10496 and graphic 1834 and hits every such player with <code>RandomFunction.random(52)</code>, a roll from 0 to 51. The stomp is a manual hit and uses the Beast as the attacker; the handler does not apply protection-prayer reduction to it. The stomp uses the Beast's turn and sets its next attack to its normal attack speed.</p>
+
+  <h3>Dark energy core</h3>
+  <p>The dark energy core is NPC ID 8127, named &ldquo;Dark energy core&rdquo;. It has no combat stats in <code>npc_configs.json</code>, and <code>DarkEnergyCoreNPC.canStartCombat</code> returns false. It is a scripted hazard that fights for the Beast.</p>
+  <ul>
+    <li><strong>Spawn roll.</strong> On each swing, if the Beast's lifepoints are below <code>maximum lifepoints &times; (0.3 + 0.05 &times; number of local players)</code>, or if <code>forceCoreRoll</code> is set, the handler rolls for a core. The roll is a 1 in 8 chance (<code>RandomFunction.roll(8)</code>). No roll is attempted while a live core already exists.</li>
+    <li><strong>Placement.</strong> The core appears on a tile within 3 tiles of the victim, with projectile 1828, and initialises 2 ticks later.</li>
+    <li><strong>Life drain.</strong> Every 2 ticks, every player within 1 tile of the core takes a hit of <code>5 + RandomFunction.random(6)</code> (5 to 10 damage). The Beast heals for the same amount. The hit sends the player &ldquo;The dark core creature steals some life from you for its master.&rdquo;</li>
+    <li><strong>Jumping.</strong> If no player is within 1 tile, the core counts failed checks. After 3 failed checks, if the Beast's current combat victim is within 8 tiles and a path can be found, the core jumps to the victim's tile. It turns invisible, sends projectile 1828 and teleports after 2 ticks, then turns visible again.</li>
+    <li><strong>Pause and cleanup.</strong> The core skips its action while stunned or invisible. The handler also returns early while the core is poisoned, except when <code>ticks % 100 == 0</code> or <code>fails</code> is not zero. The core is cleared when the Beast dies and when the cave has no players left.</li>
+  </ul>
+  <p>The threshold starts at 600 lifepoints with one local player, 800 with two players, 1,000 with three and so on, up to the 2,000-lifepoint maximum. The core's own drop table contains only a guaranteed Ashes drop; its table has no main or charm section, and the core has no combat handler. For the general protection-prayer rules, see <a href="prayer.html">Prayer</a>; for damage rolls and hit rules, see <a href="combat-mechanics.html">Combat mechanics and NPC flags</a>.</p>
+</section>
+
+<section class="article-section" id="drops" aria-labelledby="drops-heading">
+  <h2 id="drops-heading">Drops</h2>
+  <p>The drop table for NPC 8133 has no guaranteed or tertiary entries. Its main section has 38 entries with a total weight of 512, and its charm section has 5 entries with a total weight of 100. Each section rolls once per kill, and an entry's chance is its weight divided by the section total. The table below lists the key drops and the full charm section. For every main entry and quantity range, use the searchable <a href="drop-tables.html">Drop table lookup</a>.</p>
+  <div class="table-scroll">
+    <table class="wiki-table drop-table">
+      <caption>Key Corporeal Beast drops, with chances calculated from <code>drop_tables.json</code> weights.</caption>
+      <thead>
+        <tr>
+          <th scope="col">Drop</th>
+          <th scope="col" class="num">Quantity</th>
+          <th scope="col">Chance</th>
+          <th scope="col">Section</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><img class="item-icon" src="assets/item-icons/13734.png" alt="" width="38" height="34" loading="lazy">Spirit shield</td>
+          <td class="num">1</td>
+          <td>1.56% (1 in 64)</td>
+          <td>Main</td>
+        </tr>
+        <tr>
+          <td>Rare drop table</td>
+          <td class="num">1</td>
+          <td>1.56% (1 in 64)</td>
+          <td>Main</td>
+        </tr>
+        <tr>
+          <td><img class="item-icon" src="assets/item-icons/13754.png" alt="" width="38" height="34" loading="lazy">Holy elixir</td>
+          <td class="num">1</td>
+          <td>0.586% (1 in 171)</td>
+          <td>Main</td>
+        </tr>
+        <tr>
+          <td><img class="item-icon" src="assets/item-icons/11133.png" alt="" width="38" height="34" loading="lazy">Regen bracelet</td>
+          <td class="num">1</td>
+          <td>0.586% (1 in 171)</td>
+          <td>Main</td>
+        </tr>
+        <tr>
+          <td><img class="item-icon" src="assets/item-icons/13752.png" alt="" width="38" height="34" loading="lazy">Spectral sigil</td>
+          <td class="num">1</td>
+          <td>0.078% (1 in 1,280)</td>
+          <td>Main</td>
+        </tr>
+        <tr>
+          <td><img class="item-icon" src="assets/item-icons/13746.png" alt="" width="38" height="34" loading="lazy">Arcane sigil</td>
+          <td class="num">1</td>
+          <td>0.039% (1 in 2,560)</td>
+          <td>Main</td>
+        </tr>
+        <tr>
+          <td><img class="item-icon" src="assets/item-icons/13748.png" alt="" width="38" height="34" loading="lazy">Divine sigil</td>
+          <td class="num">1</td>
+          <td>0.039% (1 in 2,560)</td>
+          <td>Main</td>
+        </tr>
+        <tr>
+          <td><img class="item-icon" src="assets/item-icons/13750.png" alt="" width="38" height="34" loading="lazy">Elysian sigil</td>
+          <td class="num">1</td>
+          <td>0.039% (1 in 2,560)</td>
+          <td>Main</td>
+        </tr>
+        <tr>
+          <td><img class="item-icon" src="assets/item-icons/566.png" alt="" width="38" height="34" loading="lazy">Soul rune</td>
+          <td class="num">250</td>
+          <td>6.25% (1 in 16)</td>
+          <td>Main</td>
+        </tr>
+        <tr>
+          <td><img class="item-icon" src="assets/item-icons/9144.png" alt="" width="38" height="34" loading="lazy">Rune bolts</td>
+          <td class="num">250</td>
+          <td>4.69% (1 in 21.3)</td>
+          <td>Main</td>
+        </tr>
+        <tr>
+          <td><img class="item-icon" src="assets/item-icons/995.png" alt="" width="38" height="34" loading="lazy">Coins</td>
+          <td class="num">20,000&ndash;50,000</td>
+          <td>2.34% (1 in 42.7)</td>
+          <td>Main</td>
+        </tr>
+        <tr>
+          <td>Blue charm</td>
+          <td class="num">13</td>
+          <td>40.5% (1 in 2.47)</td>
+          <td>Charm</td>
+        </tr>
+        <tr>
+          <td>Gold charm</td>
+          <td class="num">13</td>
+          <td>22.3% (1 in 4.49)</td>
+          <td>Charm</td>
+        </tr>
+        <tr>
+          <td>Crimson charm</td>
+          <td class="num">13</td>
+          <td>22.1% (1 in 4.53)</td>
+          <td>Charm</td>
+        </tr>
+        <tr>
+          <td>Green charm</td>
+          <td class="num">13</td>
+          <td>12.0% (1 in 8.32)</td>
+          <td>Charm</td>
+        </tr>
+        <tr>
+          <td>Nothing</td>
+          <td class="num">13</td>
+          <td>3.15% (1 in 31.8)</td>
+          <td>Charm</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="table-note">Chance is the entry weight divided by the total weight of its section. The charm section always rolls once and every charm entry, including Nothing, uses quantity 13. The Nothing row produces no item.</p>
+  <p>The other main-section drops include runes, supplies and skilling items. Examples: Death rune 300 at 4.30% (1 in 23.3), pure essence 2,500 and raw shark 70 at 4.10% each, Onyx bolts (e) 175 and tuna potato 30 at 3.91% each, Mystic robe top, Mystic robe bottom, green dragonhide 100 and adamantite bar 35 at 3.52% each, and the four Mystic staves (fire, water, air and earth), coins 20,000 to 50,000, runite ore 20, teak plank 100, mahogany logs 150 and magic logs 75 at 2.34% each. White berries and desert goat horn are both main drops with quantity 120 at 3.32% each. See <a href="herblore.html">Herblore</a> for white berries and <a href="drops.html">Monster drops</a> for the general roll rules.</p>
+  <p>The four sigils, the base spirit shield and the holy elixir are the ingredients for the spirit shield line. The base spirit shield requires Defence 40 and Prayer 55, and all spirit shields require <a href="summers-end.html">Summer's End</a> to equip in <code>ItemQuestRequirementListener</code>. Summer's End is not built yet, so normal play cannot meet that equip check in the current source. For shield stats and the blessing and sigil steps, see <a href="shield-slot.html">Shield slot</a>, <a href="equipment-sets.html">Equipment sets</a> and <a href="prayer.html">Prayer</a>.</p>
+</section>
+
+<section class="article-section" id="tracking" aria-labelledby="tracking-heading">
+  <h2 id="tracking-heading">Kill counter and announcements</h2>
+  <p><code>CorporealBeastNPC.onDeathFinished</code> calls <code>BossKillCounter.addToBossKillCount</code> for NPC 8133. The <code>BossKillCounter</code> enum tracks it under <code>CORPOREAL_BEAST</code> with the name &ldquo;Corporeal Beast&rdquo;. The player sees &ldquo;Your Corporeal Beast killcount is now: N.&rdquo; in red. The same method clears any remaining dark energy core.</p>
+  <p>NPC 8133 is in <code>NPCDropTables.MESSAGE_NPCS</code>, so its drops use the shared drop announcement. <code>sendDropMessage</code> shows the drop to players within 10 tiles of the killer, and it skips any item whose name contains &ldquo;bone&rdquo; or &ldquo;ashes&rdquo;. The Corporeal Beast table has no bones or ashes, so its drops are eligible for that message. The <a href="bosses.html">Bosses</a> page explains how the kill counter and announcement list differ.</p>
+</section>
+
+<section class="article-section" id="related" aria-labelledby="related-heading">
+  <h2 id="related-heading">Related pages</h2>
+  <ul>
+    <li><a href="bosses.html">Bosses</a> &mdash; the full curated boss list and tracking rules.</li>
+    <li><a href="bestiary.html">Bestiary</a> &mdash; monster families and stat tables.</li>
+    <li><a href="the-wilderness.html">The Wilderness</a> &mdash; the region that holds the cave.</li>
+    <li><a href="drop-tables.html">Drop table lookup</a> &mdash; every drop entry for NPC 8133.</li>
+    <li><a href="shield-slot.html">Shield slot</a> and <a href="prayer.html">Prayer</a> &mdash; spirit shields, sigils and blessing.</li>
+    <li><a href="summers-end.html">Summer's End</a> &mdash; the quest required by the cave warning and the shield equip check.</li>
+  </ul>
+</section>
+
+<section class="article-section" id="source-notes" aria-labelledby="source-notes-heading">
+  <h2 id="source-notes-heading">Source notes</h2>
+  <p>Facts on this page come from these local files:</p>
+  <ul>
+    <li><code>2009scape-master/Server/src/main/content/region/wilderness/handlers/CorporealBeastNPC.java</code> &mdash; damage halving, 100 cap, 32-damage core trigger, five attacks, location attack, drain effect, protection modifiers, stomp, core roll and kill counter.</li>
+    <li><code>2009scape-master/Server/src/main/content/region/wilderness/handlers/CorpAreaController.kt</code> &mdash; cave border, zone restrictions, familiar timer and devouring, empty-cave reset.</li>
+    <li><code>2009scape-master/Server/src/main/content/region/wilderness/handlers/CorporealBeastWarningInterface.kt</code> &mdash; interface 650, Summer's End check, 4-tile teleport and 5-tick delay.</li>
+    <li><code>2009scape-master/Server/src/main/content/region/wilderness/handlers/DarkEnergyCoreNPC.java</code> &mdash; core drain, healing, jump rule and pause conditions.</li>
+    <li><code>2009scape-master/Server/src/main/content/region/wilderness/handlers/WildernessPlugin.java</code> &mdash; cave mouth objects 37929 and 38811 and interface 650 opening.</li>
+    <li><code>2009scape-master/Server/src/main/content/data/BossKillCounter.kt</code> &mdash; <code>CORPOREAL_BEAST</code> counter and message.</li>
+    <li><code>2009scape-master/Server/src/main/core/game/node/entity/npc/drop/NPCDropTables.java</code> &mdash; <code>MESSAGE_NPCS</code> and the 10-tile announcement rule.</li>
+    <li><code>2009scape-master/Server/src/main/core/game/node/entity/combat/MultiSwingHandler.kt</code> and <code>core/tools/RandomFunction.java</code> &mdash; attack selection and random roll ranges.</li>
+    <li><code>2009scape-master/Server/src/main/core/game/node/entity/npc/NPC.java</code> &mdash; <code>configureBossData()</code> values.</li>
+    <li><code>2009scape-master/Server/data/configs/npc_configs.json</code> &mdash; entries for NPC 8133 and 8127; <code>npc_spawns.json</code> row for 8133; <code>drop_tables.json</code> tables for 8133 and 8127.</li>
+    <li><code>2009scape-master/Server/src/main/content/data/Quests.kt</code>, <code>core/game/requirement/Requirement.kt</code> and <code>content/global/handlers/item/ItemQuestRequirementListener.kt</code> &mdash; Summer's End entry, requirement list and spirit shield equip check.</li>
+  </ul>
+  <p>9Lite is the game client. 2009Scape is the server project. This page describes the server source and the cache data used by that project.</p>
+</section>
+</article>

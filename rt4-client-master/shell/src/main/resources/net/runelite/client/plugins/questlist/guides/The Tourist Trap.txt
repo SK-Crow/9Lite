@@ -1,35 +1,72 @@
 # The Tourist Trap
-requirements: 10 Fletching and 20 Smithing.
-watch: varp 907
+# Varp 197 is the quest's own config: 0 not started, 1 in progress, 30 done
+# (TouristTrap.java: super(..., 197, 0, 1, 30)). The server keeps its finer
+# stages to itself, so the journal lines name the middle steps. Step 2 also ends
+# on the metal key so step 3 shows at the camp gate.
+requirements: 10 Fletching, 20 Smithing
+requirement: Level 10 Fletching and level 20 Smithing
+required-item: 5 Coins
+required-item: 100 Coins
+required-item: Desert shirt
+required-item: Desert robe
+required-item: Desert boots
+required-item: Bronze bar
+required-item: Hammer
+required-item: 10 Feather
+enemy: Mercenary Captain (fight for the metal key)
+reward: 2 Quest Points
+reward: 4,650 XP in each of two chosen skills (Fletching, Agility, Smithing or Thieving)
+reward: Ability to make throwing darts
+reward: Access to the desert mining camp mithril and adamantite rocks
+watch: varp 197
 
 step: Talk to Irena outside the Shantay Pass, south of Al Kharid. Her daughter Ana is missing.
 line: I can start this quest by speaking to
+stage: 0
 ---
-step: Go through the pass and south to the desert mining camp. The gate guard asks for a Tenti pineapple.
+step: Go south to the desert mining camp. Bribe a mercenary 5 coins for information about Ana, then challenge and defeat the Mercenary Captain for his metal key.
+items: Coins, Metal key
+count: 1 Metal key
 line: I need to head into
+stage: 1
 ---
-step: Go west to the Bedabin camp and talk to Al Shabim. He wants the technical plans from Captain Siad.
+step: Open the camp gate with the metal key in your pack to enter. Talk to the male slave in the camp, pick his chains, then trade your worn desert clothes (desert shirt, desert robe and desert boots) for his slave clothes. Then talk to the guard inside the camp about a transfer.
+items: Metal key, Desert shirt, Desert robe, Desert boots
+---
+step: The guard asks for a Tenti pineapple. Go west to the Bedabin camp and talk to Al Shabim. He gives you a Bedabin key and asks you to steal Captain Siad's technical plans.
+line: I need to find the guard a Tenti Pineapple
+---
+step: In the mining camp, search the bookcase upstairs and talk to Captain Siad about sailing to distract him.
+items: Bedabin key
 line: the research plans that
 ---
-step: Get some slave clothes and the key to the chest, enter the mining camp, distract Captain Siad, and take the technical plans.
-items: Technical plans
+step: Open Captain Siad's chest with the Bedabin key and take the technical plans. Search the table in his room for a cell door key. Then show the technical plans to Al Shabim.
+items: Bedabin key, Technical plans, Cell door key
 line: I found the technical plans
-stage: 16
 ---
-step: Give the plans to Al Shabim, follow them to make the prototype dart, and hand it over for the Tenti pineapple.
-items: Prototype dart, Tenti pineapple
+step: Al Shabim lets you use the anvil in the other tent after you show the plans to the Bedabin guard. Use a bronze bar on the anvil with a hammer to make a prototype dart tip, attach 10 feathers, then show the prototype dart to Al Shabim for a Tenti pineapple.
+items: Technical plans, Bronze bar, Hammer, Feather
 line: I need to manufacture the
 ---
-step: Give the pineapple to the gate guard and enter the camp. Find Ana in the jail and get the cell door key.
-at: 3285,3034,0
-items: Cell door key
+step: Enter the mine through the big doors wearing slave clothes and talk to Ana.
+line: I manufactured the Prototype
+---
+step: Take a barrel from the loading area, use it on Ana, then put the barrel on the mine cart so it travels out and back. Search the barrels to pick Ana up again. Use Ana in a barrel on the winch bucket. A guard puts her on the lift.
+items: Barrel
 line: I finally found
 ---
-step: Free Ana, put her in a barrel, and use the winch to lift the barrel out of the mine.
-items: Barrel
+step: Go up to the surface and operate the winch to bring Ana up.
 line: I need to operate the
-stage: 2064
 ---
-step: Load the barrel on the mine cart, pay the driver to smuggle you out, then talk to Irena.
-line: I now need to get the
-stage: 6160
+step: Search the barrels on the surface to find Ana again, then use Ana in a barrel on the wooden cart at the surface.
+items: Ana in a barrel
+line: I need to get Ana from one of the barrels
+---
+step: Bribe the mine cart driver 100 coins, then search the cart and ride out with Ana.
+items: Coins
+line: I loaded Ana into the Cart
+---
+step: Take Ana in a barrel to Irena outside the Shantay Pass and choose two skills for the 4,650 XP rewards.
+items: Ana in a barrel
+line: I smuggled both me and
+stage: 30

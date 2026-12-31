@@ -1,28 +1,43 @@
 # Murder Mystery
 start: 2741,3562,0
 requirements: none
+requirement: None
+recommended: Some food and armour; bring pots of flour or an empty pot to refill from the flour barrel in the kitchen, plus one flypaper per piece of evidence.
+reward: 3 Quest Points
+reward: 2,000 Coins
+reward: 1,406 Crafting XP
+# Varp 192 is the quest's own config (MurderMystery.kt: super(..., 192, 0, 1, 2)):
+# 0 not started, 1 in progress, 2 done. The evidence is stored in attributes, not the quest value.
+watch: varp 192
 
-step: Talk to one of the guards outside Sinclair Mansion, north of Seer's Village.
+step: Talk to one of the guards outside Sinclair Mansion, north of Seer's Village. Agree to help solve the murder.
 at: 2741,3562,0
 npc: Guard
 line: i can start this quest by speaking to one of the guards
 stage: 0
 ---
-step: Examine the crime scene: take the coloured thread from the smashed window, the knife, the strange smelling pot and the flypaper from the sacks.
+step: Examine the crime scene: take the coloured thread from the smashed window, the knife, the strange smelling pot and plenty of flypaper from the sacks (you need one flypaper for each piece of evidence).
+items: Flypaper
+line: examine the crime scene
 stage: 1
 ---
 step: Search the suspects' barrels for the silver items hidden in them.
 ---
 step: Investigate the sturdy gate with the guard dog. It barked, so the killer was someone the dog knew.
 ---
+step: Talk to the Poison Salesman in Seers' Village and ask who he sold poison to at the Sinclair house. He says all six of the family bought a bottle.
+at: 2697,3496,0
+npc: Poison Salesman
+---
 step: Ask each suspect about poison, then inspect the spot they name. The clean spot shows who lied.
 ---
-step: Use the flour on the knife and the silver items, then press flypaper on them to lift fingerprints.
-items: Pot of flour, Flypaper
+step: Use a pot of flour on the knife and each of the six silver items, then use a piece of flypaper on each flour-covered item to lift a print. Each item uses one pot of flour, which becomes an empty pot; refill it from the flour barrel in the kitchen.
+items: Pot of flour, Flypaper, Empty pot
 ---
-step: Compare the killer's fingerprint with the prints of each suspect to find the match.
+step: Use each suspect's print on the knife's unknown print until one matches; the match becomes the killer's print.
 items: Unknown print
 ---
-step: Take all the evidence to a guard and name the killer.
+step: Take all the evidence to a guard and name the killer for the reward.
 at: 2741,3562,0
 line: i have indisputable evidence of who the murderer must be
+stage: 2

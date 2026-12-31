@@ -1,37 +1,67 @@
 # Desert Treasure
-# The server's own progress value (varbit 358) is 0 not started, 1 while the
-# tablet research and Bandit Camp are under way, 10 while the diamonds are
-# hunted, 13 in the pyramid, and 15 when the quest is complete.
+# The server's own progress value (varbit 358, inside varp 440) is 0 not
+# started, 1 while the tablet research and Bandit Camp are under way, 10 while
+# the diamonds are hunted, 13 in the pyramid, and 15 when the quest is complete.
 start: 3180,3043,0
 requirements: 10 Slayer, 50 Firemaking, 50 Magic, 53 Thieving, and the quests The Dig Site, The Tourist Trap, Temple of Ikov, Priest in Peril, Waterfall Quest and Troll Stronghold.
+requirement: Level 10 Slayer, level 50 Firemaking, level 50 Magic and level 53 Thieving
+requirement: Completed The Dig Site, The Tourist Trap, Temple of Ikov, Priest in Peril, Waterfall Quest and Troll Stronghold
+required-item: 12 Magic logs
+required-item: 6 Steel bar
+required-item: 6 Molten glass
+required-item: Bones
+required-item: Ashes
+required-item: Charcoal
+required-item: Blood rune
+required-item: Silver bar
+required-item: Garlic
+required-item: Spice
+required-item: Pestle and mortar
+required-item: Tinderbox
+required-item: Lockpick
+required-item: Spiked boots
+required-item: Chocolate cake
+recommended: Good food, armour and combat levels for the four diamond guardians, Dessous, Fareed, Kamil and Damis.
+enemy: Dessous
+enemy: Fareed
+enemy: Kamil
+enemy: Damis
+reward: 3 Quest Points
+reward: 20,000 Magic XP
+reward: Ancient Magicks
 watch: varbit 358
 
 step: Talk to The Archaeologist at the Bedabin Camp south-west of the Shantay Pass.
 at: 3180,3043,0
+npc: Archaeologist
 line: I can start this quest by speaking to the
 stage: 0
 ---
-step: Take the etchings to Terry Balando at the Varrock dig site, return the translation notes to the archaeologist, head south to the Bandit Camp, and bring Eblis the ingredients for his scrying glasses: 12 magic logs, 6 steel bars, 6 molten glass, some bones, ash, charcoal and a blood rune.
+step: Take the etchings to Terry Balando at the Varrock Dig Site, return the translation notes to the archaeologist, ask the Bandit Camp bartender about the four diamonds, then talk to Eblis and bring him the ingredients for the scrying glasses: 12 magic logs, 6 steel bars, 6 molten glass, 1 bones, 1 ashes, 1 charcoal and 1 blood rune.
 items: Magic logs, Steel bar, Molten glass, Bones, Ashes, Charcoal, Blood rune
 line: To make the scrying glasses I need to bring the following
 stage: 1
 ---
-step: Use the scrying glasses east of the Bandit Camp to find the Diamond of Blood; talk to Malek, make the blessed sacrificial pot in the Draynor sewers and at Entrana, fill it at Malek, add garlic and spices, and defeat Dessous.
-line: I should speak to Malek again and find out how exactly I
+step: Meet Eblis east of the Bandit Camp and look into the mirrors to track the four diamonds. Then claim the Diamond of Blood: talk to Malak in Canifis, take a silver bar to Ruantun in the Draynor sewers for the silver pot, have the pot blessed by the head priest on Entrana, return to Malak so he fills it with blood, crush garlic with a pestle and mortar and add it with spice, pour the pot on Dessous' tomb and defeat Dessous. Talk to Malak again for the Diamond of Blood.
+line: i defeated a vampire named dessous to claim the diamond
 stage: 10
 ---
-step: Claim the Diamond of Smoke: enter the smokey well east of the Bandit Camp, light the four standing torches, take the key from the chest, unlock the gate, and defeat Fareed.
-line: I should find out what the key unlocks
+step: Claim the Diamond of Smoke: enter the smokey well east of the Bandit Camp, light the four standing torches with a tinderbox, take the warm key from the burnt chest, unlock the gate, and defeat Fareed.
+items: Tinderbox, Warm key
+line: i defeated a fire warrior, and now have the diamond of
 ---
-step: Claim the Diamond of Ice: give a sweet treat to the crying ice troll child north of Trollheim, defeat Kamil in the ice cave, and defrost and reunite his parents.
-line: I should cheer him up with something sweet
+step: Claim the Diamond of Ice: wear spiked boots, give a chocolate cake to the crying ice troll child north of Trollheim, enter the ice cave, defeat Kamil, smash the ice blocks to free his parents, talk to his parents to reunite the family, and the troll child gives you the Diamond of Ice.
+items: Chocolate cake, Spiked boots
+line: i defeated a warrior named kamil, and now have the
 ---
-step: Claim the Diamond of Shadow: take the gilded cross from Laheeb's trapped chest, trade it to Rasolo for the Ring of Visibility, wear it to see the ladder, and defeat Damis.
-line: I should put the Ring of Visibility on and try and find the
+step: Claim the Diamond of Shadow: take a lockpick to Laheeb's secure chest and pick its locks for the gilded cross, trade it to Rasolo for the Ring of Visibility, wear it to see the ladder, and defeat Damis.
+items: Lockpick, Gilded cross, Ring of Visibility
+line: i defeated a warrior named damis, and now have the
 ---
-step: Bring all four diamonds back to Eblis and place them to open the way into the pyramid.
+step: Talk to Eblis again in the desert, then use each diamond on its matching obelisk around the pyramid (the server requires more than 50 Magic, so boost if you are level 50) to open the pyramid entrance.
+items: Blood diamond, Smoke diamond, Ice diamond, Shadow diamond
 line: Now that I have recovered all of the Diamonds of
 ---
-step: Enter the pyramid, get past its traps, and claim the treasure at its heart.
+step: Enter the pyramid, get past its traps to find Azzanadra at its heart, and talk to him to receive Ancient Magicks and finish the quest.
 line: I should explore the pyramid and see what treasure awaits
 stage: 13

@@ -78,14 +78,14 @@ window.WIKI_SHELL = {
       <section class="side-group recent-changes" aria-labelledby="recent-heading">
         <h3 id="recent-heading">Recent changes <span class="live-dot" aria-hidden="true"></span></h3>
         <ul class="recent-list">
-          <li><a class="recent-link" href="mining.html"><span class="recent-title">Mining</span><span class="recent-meta">21 December 2026 &bull; Skill</span></a></li>
-          <li><a class="recent-link" href="shooting-stars.html"><span class="recent-title">Shooting Stars</span><span class="recent-meta">21 December 2026 &bull; Guide</span></a></li>
-          <li><a class="recent-link" href="9lite-client.html"><span class="recent-title">9Lite Game Client</span><span class="recent-meta">20 December 2026 &bull; Wiki page</span></a></li>
-          <li><a class="recent-link" href="about.html"><span class="recent-title">About the 9Lite Wiki</span><span class="recent-meta">20 December 2026 &bull; Wiki page</span></a></li>
-          <li><a class="recent-link" href="achievement-diaries.html"><span class="recent-title">Achievement Diaries</span><span class="recent-meta">20 December 2026 &bull; Guide</span></a></li>
-          <li class="recent-extra" hidden><a class="recent-link" href="activities.html"><span class="recent-title">Activities</span><span class="recent-meta">20 December 2026 &bull; Browse</span></a></li>
-          <li class="recent-extra" hidden><a class="recent-link" href="agility.html"><span class="recent-title">Agility</span><span class="recent-meta">20 December 2026 &bull; Skill</span></a></li>
-          <li class="recent-extra" hidden><a class="recent-link" href="barbarian-assault.html"><span class="recent-title">Barbarian Assault</span><span class="recent-meta">20 December 2026 &bull; Minigame</span></a></li>
+          <li><a class="recent-link" href="activities.html"><span class="recent-title">Activities</span><span class="recent-meta">31 December 2026 &bull; Browse</span></a></li>
+          <li><a class="recent-link" href="assist-system.html"><span class="recent-title">Assist system</span><span class="recent-meta">31 December 2026 &bull; Guide</span></a></li>
+          <li><a class="recent-link" href="bank-pin.html"><span class="recent-title">Bank PIN</span><span class="recent-meta">31 December 2026 &bull; Guide</span></a></li>
+          <li><a class="recent-link" href="banks.html"><span class="recent-title">Banks</span><span class="recent-meta">31 December 2026 &bull; Guide</span></a></li>
+          <li><a class="recent-link" href="dorgesh-kaan.html"><span class="recent-title">Dorgesh-Kaan</span><span class="recent-meta">31 December 2026 &bull; Location</span></a></li>
+          <li class="recent-extra" hidden><a class="recent-link" href="fletching.html"><span class="recent-title">Fletching</span><span class="recent-meta">31 December 2026 &bull; Skill</span></a></li>
+          <li class="recent-extra" hidden><a class="recent-link" href="grand-exchange.html"><span class="recent-title">Grand Exchange</span><span class="recent-meta">31 December 2026 &bull; Location</span></a></li>
+          <li class="recent-extra" hidden><a class="recent-link" href="holiday-events.html"><span class="recent-title">Holiday events</span><span class="recent-meta">31 December 2026 &bull; Guide</span></a></li>
         </ul>
         <button type="button" class="show-more" id="recent-more" aria-expanded="false">Show more...</button>
       </section>
@@ -165,14 +165,14 @@ window.WIKI_SHELL = {
       <section class="side-group recent-changes" aria-labelledby="recent-heading">
         <h3 id="recent-heading">Recent changes <span class="live-dot" aria-hidden="true"></span></h3>
         <ul class="recent-list">
-          <li><a class="recent-link" href="mining.html"><span class="recent-title">Mining</span><span class="recent-meta">21 December 2026 &bull; Skill</span></a></li>
-          <li><a class="recent-link" href="shooting-stars.html"><span class="recent-title">Shooting Stars</span><span class="recent-meta">21 December 2026 &bull; Guide</span></a></li>
-          <li><a class="recent-link" href="9lite-client.html"><span class="recent-title">9Lite Game Client</span><span class="recent-meta">20 December 2026 &bull; Wiki page</span></a></li>
-          <li><a class="recent-link" href="about.html"><span class="recent-title">About the 9Lite Wiki</span><span class="recent-meta">20 December 2026 &bull; Wiki page</span></a></li>
-          <li><a class="recent-link" href="achievement-diaries.html"><span class="recent-title">Achievement Diaries</span><span class="recent-meta">20 December 2026 &bull; Guide</span></a></li>
-          <li class="recent-extra" hidden><a class="recent-link" href="activities.html"><span class="recent-title">Activities</span><span class="recent-meta">20 December 2026 &bull; Browse</span></a></li>
-          <li class="recent-extra" hidden><a class="recent-link" href="agility.html"><span class="recent-title">Agility</span><span class="recent-meta">20 December 2026 &bull; Skill</span></a></li>
-          <li class="recent-extra" hidden><a class="recent-link" href="barbarian-assault.html"><span class="recent-title">Barbarian Assault</span><span class="recent-meta">20 December 2026 &bull; Minigame</span></a></li>
+          <li><a class="recent-link" href="activities.html"><span class="recent-title">Activities</span><span class="recent-meta">31 December 2026 &bull; Browse</span></a></li>
+          <li><a class="recent-link" href="assist-system.html"><span class="recent-title">Assist system</span><span class="recent-meta">31 December 2026 &bull; Guide</span></a></li>
+          <li><a class="recent-link" href="bank-pin.html"><span class="recent-title">Bank PIN</span><span class="recent-meta">31 December 2026 &bull; Guide</span></a></li>
+          <li><a class="recent-link" href="banks.html"><span class="recent-title">Banks</span><span class="recent-meta">31 December 2026 &bull; Guide</span></a></li>
+          <li><a class="recent-link" href="dorgesh-kaan.html"><span class="recent-title">Dorgesh-Kaan</span><span class="recent-meta">31 December 2026 &bull; Location</span></a></li>
+          <li class="recent-extra" hidden><a class="recent-link" href="fletching.html"><span class="recent-title">Fletching</span><span class="recent-meta">31 December 2026 &bull; Skill</span></a></li>
+          <li class="recent-extra" hidden><a class="recent-link" href="grand-exchange.html"><span class="recent-title">Grand Exchange</span><span class="recent-meta">31 December 2026 &bull; Location</span></a></li>
+          <li class="recent-extra" hidden><a class="recent-link" href="holiday-events.html"><span class="recent-title">Holiday events</span><span class="recent-meta">31 December 2026 &bull; Guide</span></a></li>
         </ul>
         <button type="button" class="show-more" id="recent-more" aria-expanded="false">Show more...</button>
       </section>

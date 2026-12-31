@@ -1,6 +1,14 @@
 # Witch's Potion
 start: 2968,3206,0
 requirements: none
+requirement: None
+required-item: Onion
+required-item: Rat's tail
+required-item: Burnt meat
+required-item: Eye of newt
+enemy: Rat (for the rat's tail)
+reward: 1 Quest Point
+reward: 325 Magic XP
 # Varp 67 is the quest's own config (WitchsPotion.kt: super(..., 67, 0, 1, 3)):
 # 0 not started, 1 in progress, 3 done. The server keeps the finer stage 20/40 to itself.
 watch: varp 67
@@ -12,15 +20,10 @@ pick: 1,1
 line: I can start this quest by speaking to Hetty who in her house in
 stage: 0
 ---
-step: Collect an onion, a rat's tail, a piece of burnt meat and an eye of newt.
+step: Collect an onion, a rat's tail, a piece of burnt meat and an eye of newt, then give the four ingredients to Hetty.
 items: Onion, Rat's tail, Burnt meat, Eye of newt
 line: Hetty needs me to bring her the following
 stage: 1
----
-step: Give the four ingredients to Hetty.
-at: 2968,3206,0
-npc: Hetty
-items: Onion, Rat's tail, Burnt meat, Eye of newt
 ---
 step: Drink from the cauldron to finish the quest.
 at: 2967,3205,0

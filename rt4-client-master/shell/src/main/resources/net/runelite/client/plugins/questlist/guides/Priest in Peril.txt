@@ -1,10 +1,22 @@
 # Priest in Peril
-# The server sends three values for this quest - 0 not started, 1 in progress, and the complete value - never the step it is on. So the guide can move from step 1 to step 2 once the quest starts, and to the end when it is complete, and no further.
+# Varp 302 is the quest's own config (PriestInPeril.java: super(..., 302, 0, 1, 100)):
+# 0 not started, 1 in progress, 100 done. The server keeps finer stages (10 to 18) to itself.
 start: 3220,3471,0
 requirements: Be able to defeat a level 30 enemy.
+requirement: Ability to defeat a level 30 enemy (the Temple guardian)
+required-item: 50 Rune essence
+required-item: Bucket
+reward: 1 Quest Point
+reward: 1,406 Prayer XP
+reward: Wolfbane dagger
+reward: Route to Canifis (access to Morytania)
+enemy: Temple guardian (level 30)
+enemy: Monk of Zamorak
+watch: varp 302
 
 step: Talk to King Roald in Varrock Palace.
 at: 3220,3471,0
+npc: King Roald
 line: I can start this quest by speaking to King Roald
 stage: 0
 ---
@@ -17,6 +29,8 @@ at: 3405,9906,0
 line: annoying dog below the
 ---
 step: Return to King Roald and tell him what happened.
+at: 3220,3471,0
+npc: King Roald
 line: I should tell King Roald
 ---
 step: Return to the temple, go upstairs, and find the real Drezel locked in a cell guarded by a vampire's coffin.
@@ -30,6 +44,12 @@ step: Fill a bucket from the well, ask Drezel to bless the water, and pour it ov
 items: Bucket, Bucket of water
 line: I still have to do something about that
 ---
-step: Talk to Drezel, then meet him at the monument below the temple and bring 50 rune essence.
-items: Rune essence
+step: Talk to Drezel after trapping the vampire, then meet him at the monument below the temple.
+npc: Drezel
 line: I should speak to Drezel again
+---
+step: Bring 50 rune essence to Drezel at the monument to purify the Salve and finish.
+npc: Drezel
+items: Rune essence
+line: rune essence to undo the damage
+stage: 100

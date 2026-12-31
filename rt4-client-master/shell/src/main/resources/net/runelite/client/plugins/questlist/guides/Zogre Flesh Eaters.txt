@@ -1,35 +1,46 @@
 # Zogre Flesh Eaters
+# Varbit 487 (varp 455) values 0/1/13 (ZogreFleshEaters.kt: Quest(..., 455, 0, 1, 13)).
 start: 2443,3051,0
-requirements: Jungle Potion, Big Chompy Bird Hunting, 30 Ranged, 30 Fletching, 4 Smithing, 8 Herblore.
+requirements: Jungle Potion, Big Chompy Bird Hunting, 30 Ranged, 4 Smithing, 8 Herblore
+requirement: Jungle Potion, Big Chompy Bird Hunting, level 30 Ranged, level 4 Smithing and level 8 Herblore
+recommended: Level 30 Fletching helps. Bring food and Relicym's balm; use brutal arrows with a composite ogre bow or Crumble Undead against Slash Bash.
+enemy: Slash Bash (level 111)
+reward: 1 Quest Point
+reward: 2,000 Ranged XP
+reward: 2,000 Fletching XP
+reward: 2,000 Herblore XP
+reward: Ability to make Brutal arrows and cure disease potions
+watch: varbit 487
 
 step: Talk to Grish at Jiggig, south of the Feldip Hills.
 at: 2443,3051,0
 line: i can start this quest by talking to grish
 stage: 0
 ---
-step: Persuade the ogre guard at the barricade to smash it open, then climb over into the ceremonial dance area and go down into the tomb.
+step: Persuade the ogre guard at the barricade to smash it open.
 line: find a way into the ceremonial dance area
 stage: 1
 ---
-step: Search the tomb for clues: open the coffin for the black prism, take the torn page from the lectern, and kill the human zombie for the ruined backpack and tankard.
-items: Black prism, Torn page, Dragon inn tankard
+step: Climb over the crushed barricade into the ceremonial dance area and go down into the tomb. Search the skeleton in the tomb to wake the human zombie and kill it for the ruined backpack. Open the backpack for the Dragon inn tankard, a knife and rotten food. Use the knife on the ogre coffin to force the lock, open the coffin and search it for the black prism. Search the broken lectern for the torn page.
+items: Ruined backpack, Knife, Dragon inn tankard, Black prism, Torn page
 line: i need to find out what happened here
 ---
-step: Show the black prism and torn page to Zavistic Rarve, the Grand Secretary at the Wizards' Guild in Yanille.
+step: Show the black prism and torn page to Zavistic Rarve, the Grand Secretary at the Wizards' Guild in Yanille. He tells you to speak to Sithik Ints, who is staying at the guest house just north of the guild.
 items: Black prism, Torn page
 line: i have shown the prism and the necromantic page
 ---
-step: Talk to Sithik Ints in Yanille and gather evidence: show the tankard to the Dragon Inn bartender, sketch a portrait of Sithik, and take the HAM and necromancy books.
-items: Dragon inn tankard
+step: Talk to Sithik Ints in the guest house just north of the Wizards' Guild in Yanille. Search the drawers in his room for papyrus, charcoal and the book of portraiture, use papyrus on Sithik while carrying charcoal to sketch a portrait (you may need to try again for a good one), and take the necromancy book from the cupboard and the HAM book from the wardrobe. Show the tankard to the Dragon Inn bartender, then show him a good Sithik portrait to have it signed. Take the tankard, signed portrait, HAM book and necromancy book back to Zavistic Rarve for a strange potion.
+items: Dragon inn tankard, Papyrus, Charcoal, Sithik portrait, Signed portrait, Book of 'h.a.m', Necromancy book
 line: i've spoken to sithik, i need to see if he was involved
 ---
-step: Get the strange potion from Zavistic Rarve, pour it into Sithik's tea in his room, then leave.
-items: Strange potion
+step: Use the strange potion on the cup of tea in Sithik's room, then leave.
+items: Strange potion, Cup of tea
 line: zavistic has given me some sort of potion
 ---
-step: Return to Sithik after the potion takes effect, then go back and tell Grish at Jiggig.
+step: Return to Sithik after the potion takes effect, then go back and tell Grish at Jiggig. Grish gives you the ogre gate key and asks you to find old artefacts in the tomb.
 line: i'll have to go back and let grish know
 ---
-step: Return to the tomb, defeat Slash Bash for the ogre artefact, and bring it back to Grish to finish the quest.
-items: Ogre artefact
+step: Return to the tomb, open the stone door with the ogre gate key, search the stand to wake Slash Bash, defeat him for the ogre artefact, and bring it back to Grish to finish the quest.
+items: Ogre gate key, Ogre artefact
 line: i need to go back into the tomb and look for some 'old'
+stage: 13

@@ -2,24 +2,39 @@
 # The server sends three values for this quest - 0 not started, 1 in progress, and the complete value - never the step it is on. So the guide can move from step 1 to step 2 once the quest starts, and to the end when it is complete, and no further. Use Done for the cogs.
 start: 2569,3250,0
 requirements: none
+requirement: None
+required-item: Blue cog
+required-item: Red cog
+required-item: Black cog
+required-item: White cog
+recommended: A bucket of water or ice gloves to cool the black cog, and rat poison for the rats.
+reward: 1 Quest Point
+reward: 500 Coins
+watch: varp 10
 
 step: Talk to Brother Kojo at the Clock Tower south of Ardougne.
 at: 2569,3250,0
+npc: Brother Kojo
 line: i can start this quest by speaking to brother kojo
 stage: 0
 ---
-step: Go down into the cellar and find the four coloured cogs; you can carry only one at a time.
+step: Go down into the cellar and find the four coloured cogs. You can carry only one cog at a time.
 line: to repair the clock i need to find the four coloured cogs
 stage: 1
 ---
-step: Take the blue and red cogs from the cellar and place each on its matching coloured spindle in the tower.
+step: Take the blue cog from behind the pushable wall and place it on the blue spindle, then take the red cog to the red spindle.
 items: Blue cog, Red cog
+line: i placed the red cog on it's spindle
 ---
 step: Cool the black cog with a bucket of water or ice gloves, then place it on the black spindle.
 items: Bucket of water, Black cog
+line: i placed the black cog on it's spindle
 ---
-step: For the white cog, ask Brother Kojo about the rats, use rat poison on the food trough, then take the white cog from behind the gate and place it on the white spindle.
+step: For the white cog, try to go through the gate to the rats, then ask Brother Kojo about the rats. Use rat poison on the food trough, then take the white cog from behind the gate and place it on the white spindle.
 items: Rat poison, White cog
+line: i placed the white cog on it's spindle
 ---
 step: Talk to Brother Kojo once all four cogs are placed to finish the quest and collect the 500 coins.
 at: 2569,3250,0
+npc: Brother Kojo
+stage: 8

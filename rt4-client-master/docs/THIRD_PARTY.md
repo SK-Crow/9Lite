@@ -933,3 +933,37 @@ code written for 9Lite (replaces the stock Linux class to point at Cacio).
   normal FPE when an old ARB program is unusable), `src/gl/fpe_shader.c` (avoid duplicate
   `_gl4es_Color` attribute and remove a debug dump). The Android EGL bridge is
   `android/native/ninegl.c` (original 9Lite code).
+
+## Quest Helper (Zoinkwiz/quest-helper)
+
+- **Quest Helper icon and start arrow** (`shell/src/main/resources/net/runelite/client/plugins/questlist/quest_icon.png`, copied from `icon.png`, and `start.png`), from `https://github.com/Zoinkwiz/quest-helper`, BSD-2-Clause License, Copyright (c) 2020, Zoinkwiz and contributors. The quest list row arrow and the plugin sidebar icon use these files. The Quest Helper panel layout and feature set were also matched to that project; see `docs/QUEST_HELPER_PLAN.md`. The license text is also shipped with the plugin resources in `shell/src/main/resources/net/runelite/client/plugins/questlist/QUEST_HELPER_LICENSE.txt`.
+
+Quest Helper license (BSD 2-Clause License):
+
+```
+BSD 2-Clause License
+
+Copyright (c) 2020, Zoinkwiz
+All rights reserved.
+
+Redistribution and use in source and binary forms, with or without
+modification, are permitted provided that the following conditions are met:
+
+1. Redistributions of source code must retain the above copyright notice, this
+   list of conditions and the following disclaimer.
+
+2. Redistributions in binary form must reproduce the above copyright notice,
+   this list of conditions and the following disclaimer in the documentation
+   and/or other materials provided with the distribution.
+
+THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS"
+AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE
+IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE
+DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT HOLDER OR CONTRIBUTORS BE LIABLE
+FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL
+DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR
+SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER
+CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY,
+OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
+OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+```

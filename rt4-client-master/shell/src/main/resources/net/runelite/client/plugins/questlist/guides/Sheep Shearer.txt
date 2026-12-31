@@ -1,6 +1,12 @@
 # Sheep Shearer
 start: 3189,3273,0
 requirements: none
+requirement: None
+required-item: Shears
+required-item: 20 Ball of wool
+reward: 1 Quest Point
+reward: 150 Crafting XP
+reward: 60 Coins
 # Varp 179 is the quest's own config (SheepShearer.kt: super(..., 179, 0, 20, 21)):
 # 0 not started, 20 in progress, 21 done. The server keeps the finer stage 10/90 to itself.
 watch: varp 179
@@ -15,6 +21,7 @@ step: Take the shears from the table in Fred's house.
 at: 3192,3272,0
 take: Shears
 items: Shears
+count: 1 Shears
 stage: 20
 ---
 step: Shear 20 sheep in Fred's field east of his house for wool. Some sheep run away, so keep trying.
@@ -23,7 +30,6 @@ npc: Sheep
 option: Shear
 items: Shears
 count: 20 Wool
-line: more balls of wool
 ---
 step: Spin the wool into 20 balls of wool at the spinning wheel on the first floor of Lumbridge Castle.
 at: 3209,3212,1

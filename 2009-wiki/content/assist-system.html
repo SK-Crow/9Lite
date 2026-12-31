@@ -1,0 +1,161 @@
+<!--meta
+title: Assist system - 9Lite Wiki
+description: Assist system in 2009Scape: sending and accepting assist requests, interface 301, supported skills, level boost, XP handling, the 30,000 XP limit and source gaps.
+category: Guide
+tab:
+modified: 2026-12-31
+-->
+<nav class="breadcrumb" aria-label="Breadcrumb">
+  <a href="index.html">Main Page</a>
+  <span class="sep" aria-hidden="true">/</span>
+  <span aria-current="page">Assist system</span>
+</nav>
+<article class="wiki-article">
+<header class="article-header">
+  <p class="article-kicker">9Lite Wiki guide</p>
+  <h1>Assist system</h1>
+  <p class="article-meta">Last modified <time datetime="2026-12-31">31 December 2026</time> &bull; Based on the 2009Scape server and 9Lite client source code</p>
+</header>
+
+<aside class="article-side" aria-label="Assist system quick facts">
+  <section class="quick-facts" aria-labelledby="facts-heading">
+    <h2 id="facts-heading">Quick facts</h2>
+    <dl>
+      <div><dt>Player option</dt><dd>Req Assist (option 6)</dd></div>
+      <div><dt>Request range</dt><dd>15 tiles</dd></div>
+      <div><dt>Session range</dt><dd>20 tiles</dd></div>
+      <div><dt>Assist interface</dt><dd>301</dd></div>
+      <div><dt>Supported skills</dt><dd>9: Runecrafting, Crafting, Fletching, Construction, Farming, Magic, Smithing, Cooking and Herblore</dd></div>
+      <div><dt>XP limit</dt><dd>30,000 assist XP per 24 hours per assistant</dd></div>
+      <div><dt>Saved fields</dt><dd><code>assistTime</code> and <code>assistExperience</code> in <code>GlobalData</code></dd></div>
+      <div><dt>Ironman mode</dt><dd>Blocked for both players</dd></div>
+    </dl>
+    <p><a href="skills.html">Skills</a> &bull; <a href="ironman-mode.html#restrictions">Ironman mode</a> &bull; <a href="new-player-guide.html">New player guide</a></p>
+  </section>
+</aside>
+
+<div class="article-intro">
+  <p class="article-lead">The Assist system lets one player help another with a skill for a short time. The player who helps is the assistant. The other player is being assisted. The assistant chooses skills on interface 301. While the session is active, the assisted player can use the assistant's higher level in those skills, and the assisted player's experience in those skills goes to the assistant instead. The assistant can earn up to 30,000 assist experience in a 24-hour period.</p>
+  <p class="article-note">This page covers what the local 2009Scape source does. The main files are <code>AssistSession.java</code>, <code>RequestAssistInterface.java</code>, <code>RequestOption.kt</code>, <code>RequestType.kt</code>, <code>RequestManager.kt</code> and <code>Skills.java</code>. 9Lite is the game client; 2009Scape is the server project.</p>
+</div>
+
+<nav class="toc" aria-labelledby="toc-heading">
+  <h2 id="toc-heading">Contents</h2>
+  <ul>
+    <li><a href="#requests">Sending and accepting a request</a></li>
+    <li><a href="#interface">The assist interface and skills</a></li>
+    <li><a href="#boost">How the level boost works</a></li>
+    <li><a href="#experience">How experience is handled</a></li>
+    <li><a href="#limit">The 30,000 XP limit and 24-hour reset</a></li>
+    <li><a href="#ending">Ending a session and source gaps</a></li>
+    <li><a href="#source-notes">Source notes</a></li>
+  </ul>
+</nav>
+
+<section class="article-section" id="requests" aria-labelledby="requests-heading">
+  <h2 id="requests-heading">Sending and accepting a request</h2>
+  <p>Right-click another player and choose <strong>Req Assist</strong>. <code>Option._P_ASSIST</code> is the player option named &ldquo;Req Assist&rdquo;. <code>RequestOption.kt</code> sends the request with <code>player.requestManager.request(target, RequestType.ASSIST)</code>. <code>RequestType.ASSIST</code> uses the message &ldquo;Sending assistance request...&rdquo;, the request tag <code>:assistreq:</code> and a new <code>AssistSession</code> module.</p>
+  <p><code>RequestManager.canRequest</code> checks these conditions before sending:</p>
+  <ul>
+    <li>The target is not the same player.</li>
+    <li>The target is within 15 tiles. Otherwise the requester sees &ldquo;Unable to find &lt;name&gt;.&rdquo;</li>
+    <li>The target is active and has no open interface. Otherwise the requester sees &ldquo;Other player is busy at the moment.&rdquo;</li>
+    <li>Neither player has a <code>busy</code> attribute set beyond the current tick count.</li>
+    <li>The requester's zone monitor allows the request. <code>RequestType.canRequest</code> returns true for ASSIST by default.</li>
+  </ul>
+  <p>If the conditions pass, the requester sees &ldquo;Sending assistance request...&rdquo; and the target receives a request message with the requester's name and the <code>:assistreq:</code> tag. The request is stored as the requester's <code>lastRequest</code> attribute and the target player is stored as the requester's request target.</p>
+  <p>There is no accept or decline window. To accept, the target chooses <strong>Req Assist</strong> on the requester while the request is still pending. <code>RequestManager.acceptExisting</code> sees the same request type and the matching target, closes open interfaces and dialogues, clears both request targets, sets <code>busy</code> for 2 ticks on both players and calls <code>AssistSession.open</code>. If the target starts another request instead, the old request is closed and the new request is sent.</p>
+  <p><code>RequestManager</code> has no request timeout in this source. A pending request stays as the <code>lastRequest</code> attribute until another request replaces it or the target accepts it.</p>
+  <p><code>AssistSession.open</code> then checks both players with <code>getIronmanManager().checkRestriction()</code>. Any ironman mode is blocked, including Standard, Hardcore and Ultimate. The blocked player sees &ldquo;You can't do that as an Ironman.&rdquo; and no session opens.</p>
+  <p>If both players can assist, they face each other. The assistant gets interface 301, both players play animation 7299, the assistant gets graphic 1247, both hear sound 4010 and the assist icons on interface 548 are hidden. The assistant sees &ldquo;Sending assistance response.&rdquo; and &ldquo;You are assisting &lt;name&gt;.&rdquo; The assisted player sees &ldquo;You are being assisted by &lt;name&gt;.&rdquo; The assistant is locked while the session is open.</p>
+</section>
+
+<section class="article-section" id="interface" aria-labelledby="interface-heading">
+  <h2 id="interface-heading">The assist interface and skills</h2>
+  <p>Only the assistant gets interface 301. <code>RequestAssistInterface</code> ignores button clicks when there is no session or when the clicking player is not <code>session.getPlayer()</code>, so the assisted player cannot toggle the skill buttons.</p>
+  <p>Interface 301 has nine skill buttons. Clicking a button flips that skill in the assistant's <code>skills</code> array. The index order in <code>getSkillIndex</code> and the button mapping in <code>RequestAssistInterface</code> are:</p>
+  <div class="table-scroll">
+    <table class="wiki-table compact-table">
+      <thead><tr><th scope="col">Interface button</th><th scope="col">Index</th><th scope="col">Skill</th></tr></thead>
+      <tbody>
+        <tr><td class="num">15</td><td class="num">0</td><td><a href="runecraft.html">Runecrafting</a></td></tr>
+        <tr><td class="num">20</td><td class="num">1</td><td><a href="crafting.html">Crafting</a></td></tr>
+        <tr><td class="num">25</td><td class="num">2</td><td><a href="fletching.html">Fletching</a></td></tr>
+        <tr><td class="num">30</td><td class="num">3</td><td><a href="construction.html">Construction</a></td></tr>
+        <tr><td class="num">35</td><td class="num">4</td><td><a href="farming.html">Farming</a></td></tr>
+        <tr><td class="num">40</td><td class="num">5</td><td><a href="magic.html">Magic</a></td></tr>
+        <tr><td class="num">45</td><td class="num">6</td><td><a href="smithing.html">Smithing</a></td></tr>
+        <tr><td class="num">50</td><td class="num">7</td><td><a href="cooking.html">Cooking</a></td></tr>
+        <tr><td class="num">55</td><td class="num">8</td><td><a href="herblore.html">Herblore</a></td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p><code>refresh()</code> updates the interface. It writes each skill's tracked experience to child components 46, 48, 50, 52, 54, 56, 58, 60 and 62, sets varp 1087 from the toggled skill bits and sets varp 1088 to the total tracked experience multiplied by 10. The top line of the interface reads &ldquo;Assist System XP Display - You are assisting &lt;name&gt;&rdquo;.</p>
+  <p>Only these nine skills are supported. Other skills return index -1 from <code>getSkillIndex</code> and the assist code does not boost or redirect their experience.</p>
+</section>
+
+<section class="article-section" id="boost" aria-labelledby="boost-heading">
+  <h2 id="boost-heading">How the level boost works</h2>
+  <p>The boost is handled in <code>Skills.getLevel(int slot, boolean discardAssist)</code>. When <code>discardAssist</code> is false and the player has an <code>AssistSession</code> extension, the code checks whether the player is the assisted player (<code>assist.getPlayer() != p</code>). If it is, and the skill is supported, the session is not restricted, the skill is toggled on and the assistant's level for that skill is higher than the assisted player's current level, <code>getLevel</code> returns the assistant's level.</p>
+  <p>This is not an addition of the two levels. The assisted player's effective level is the assistant's level only when the assistant's level is higher. If the assistant's level is the same or lower, the assisted player keeps their own level. If the skill is not toggled, the assisted player keeps their own level.</p>
+  <p>Many skill checks call <code>getLevel(slot)</code> and therefore see the boost. Some checks call <code>getLevel(slot, true)</code> to ignore the assist boost. In this source those include many magic combat calculations, the salamander special handler, some diary checks and the skill-level packet sent to the client.</p>
+</section>
+
+<section class="article-section" id="experience" aria-labelledby="experience-heading">
+  <h2 id="experience-heading">How experience is handled</h2>
+  <p><code>Skills.addExperience</code> checks for an <code>AssistSession</code> extension before it adds experience. It computes the skill's experience modifier with <code>getExperienceMod(slot)</code> and calls <code>assist.translateExperience(player, slot, experience, mod)</code>. If that method returns true, <code>addExperience</code> returns at once and the assisted player gets no experience for that action.</p>
+  <p><code>translateExperience</code> does its work only when all of these are true:</p>
+  <ul>
+    <li>The experience is being added to the assisted player, not the assistant (<code>getPlayer() != p</code>).</li>
+    <li>The skill is one of the nine supported skills.</li>
+    <li>The session is not restricted by the 30,000 XP limit.</li>
+    <li>The assistant's level is not lower than the assisted player's effective level. If the assistant's level is lower, the method returns false and the assisted player gets the experience normally.</li>
+    <li>The skill is toggled on in the assistant's interface 301.</li>
+  </ul>
+  <p>When all of those checks pass, the method reduces the base experience if the skill's tracker would go over 30,000. It then adds the base experience to the assistant with <code>getPlayer().getSkills().addExperience(slot, experience)</code>, which applies the assistant's own experience modifiers. It records <code>experience * mod</code> in the session's per-skill tracker with <code>addExperience(slot, experience * mod)</code>, then returns true so the assisted player gets nothing.</p>
+  <p>The assistant does not need to click the skill action. The assisted player still performs the action, uses their own items and tools and must meet the normal item requirements. The assist code does not check item requirements and does not move items between players. It only supplies the level boost and redirects the experience. The assistant must stay within 20 tiles of the assisted player and must be active for the session to continue.</p>
+</section>
+
+<section class="article-section" id="limit" aria-labelledby="limit-heading">
+  <h2 id="limit-heading">The 30,000 XP limit and 24-hour reset</h2>
+  <p>The assistant's session trackers have nine entries, one for each supported skill. <code>addExperience(skill, experience)</code> maintains them and a <code>restricted</code> flag:</p>
+  <ul>
+    <li>If the session is already restricted, or the total tracked experience is 30,000 or more, the session becomes restricted and the call returns.</li>
+    <li>If one skill's tracked experience plus the new experience is 30,000 or more, that skill is set to 30,000 and the session becomes restricted.</li>
+    <li>Otherwise the experience is added to that skill's tracker and the interface refreshes.</li>
+  </ul>
+  <p><code>refresh()</code> also sets <code>restricted</code> to true when the total tracked experience is 30,000 or more. While restricted, the interface shows the message &ldquo;You've earned the maximum XP from the Assist System within a 24-hour period. You can assist again in &lt;time&gt;.&rdquo; and the boost and experience redirect stop until the tracker resets.</p>
+  <p><code>AssistSession.TIME_OUT</code> is 86,400,000 milliseconds, or 24 hours. <code>load()</code> reads <code>GlobalData.assistTime</code> and the nine saved <code>assistExperience</code> values. If the saved time is 0, it sets the global time to the current time plus 24 hours. The session pulse checks whether the stored time is in the past; if it is, the time is set to the current time plus another 24 hours and all nine trackers are set back to 0. <code>save()</code>, called when the interface closes, writes the time and the nine trackers back to <code>GlobalData</code>. <code>PlayerSaver.kt</code> saves <code>assistTime</code> and <code>assistExperience</code> in the player file.</p>
+  <p>The limit belongs to the assistant's player save. It is not shared between the two players and it does not reset when a session ends. The class also has a <code>reset()</code> method that clears the saved time and trackers, but no caller was found in this source.</p>
+</section>
+
+<section class="article-section" id="ending" aria-labelledby="ending-heading">
+  <h2 id="ending-heading">Ending a session and source gaps</h2>
+  <p>The session is a <code>Pulse</code> that runs while it is active. On each pulse it checks whether the assistant and assisted player are still within 20 tiles of each other and both are active. If either check fails, it closes the assistant's interface. It also refreshes the interface each pulse.</p>
+  <p>Closing interface 301 runs the close event in <code>AssistSession</code>. That event saves the session, removes the <code>AssistSession</code> extension from both players, unlocks the assistant, shows the assist icons again, restores the tabs and sends &ldquo;You have stopped assisting &lt;name&gt;.&rdquo; to the assistant and &ldquo;&lt;name&gt; has stopped assisting you.&rdquo; to the assisted player. The session then stops.</p>
+  <ul>
+    <li><strong>No item handling:</strong> the assist code does not check item requirements, lend items or move items. The assisted player uses their own items and tools.</li>
+    <li><strong>No session timer:</strong> there is no fixed session length in <code>AssistSession</code>. A session ends when the interface is closed, a player moves more than 20 tiles away or a player becomes inactive. <code>RequestManager</code> also has no request timeout.</li>
+    <li><strong>Accepting requests:</strong> there is no separate accept or decline dialogue. The target accepts by choosing Req Assist on the requester while the request is pending.</li>
+    <li><strong>Assist setting:</strong> <code>Settings.java</code> has an <code>assistSetting</code> value (varp 1055) and <code>PlayerSaver.kt</code> saves it, but no handler in this source reads it to block requests.</li>
+    <li><strong>Choice of boosted skills:</strong> the assisted player cannot change the toggled skills. Only the assistant can click interface 301, and the assisted player's clicks are ignored.</li>
+    <li><strong>Ironman block:</strong> <code>checkRestriction()</code> uses <code>IronmanMode.STANDARD</code>, so Standard, Hardcore and Ultimate Ironmen are all blocked from starting a session.</li>
+  </ul>
+  <p>For the full ironman rules, see <a href="ironman-mode.html#restrictions">Ironman mode</a>. For skill training, see <a href="skills.html">Skills</a>.</p>
+</section>
+
+<section class="article-section" id="source-notes" aria-labelledby="source-notes-heading">
+  <h2 id="source-notes-heading">Source notes</h2>
+  <ul>
+    <li><code>2009scape-master/Server/src/main/core/game/node/entity/player/link/request/assist/AssistSession.java</code> &mdash; session setup, interface 301, skill toggles, level boost hooks, experience redirection, 30,000 XP tracker, 24-hour reset, pulse and close event.</li>
+    <li><code>2009scape-master/Server/src/main/content/global/handlers/iface/RequestAssistInterface.java</code> &mdash; interface 301 registration and nine skill button handlers.</li>
+    <li><code>2009scape-master/Server/src/main/content/global/handlers/player/RequestOption.kt</code> &mdash; Req Assist player option and request call.</li>
+    <li><code>2009scape-master/Server/src/main/core/game/node/entity/player/link/request/RequestType.kt</code>, <code>RequestManager.kt</code> and <code>RequestModule.kt</code> &mdash; request type, range and busy checks, accepting an existing request and clearing requests.</li>
+    <li><code>2009scape-master/Server/src/main/core/game/interaction/Option.java</code> and <code>InteractPlugin.java</code> &mdash; the &ldquo;Req Assist&rdquo; option name and player option registration.</li>
+    <li><code>2009scape-master/Server/src/main/core/game/node/entity/skill/Skills.java</code> &mdash; <code>getLevel</code> assist boost, <code>addExperience</code> hook and <code>translateExperience</code> call.</li>
+    <li><code>2009scape-master/Server/src/main/core/game/node/entity/player/link/IronmanManager.java</code> &mdash; <code>checkRestriction()</code> and the ironman block message.</li>
+    <li><code>2009scape-master/Server/src/main/core/game/node/entity/player/link/GlobalData.java</code>, <code>core/game/node/entity/player/info/login/PlayerSaver.kt</code> and <code>Settings.java</code> &mdash; saved assist time, assist experience and the unused assist setting.</li>
+  </ul>
+  <p>9Lite is the game client. 2009Scape is the server project.</p>
+</section>
+</article>

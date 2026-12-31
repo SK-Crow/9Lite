@@ -17,7 +17,7 @@ CACIO="$DEV/cacio"
 STAGED="$ROOT/build/appimage/9Lite.AppDir/usr/lib/9lite/lib"
 
 mkdir -p "$DEV/classes" "$DEV/home" "$DEV/tmp" "$DEV/run"
-if [ ! -f "$STAGED/shell.jar" ] || [ ! -f "$STAGED/client-1.4.0.jar" ]; then
+if [ ! -f "$STAGED/shell.jar" ] || [ ! -f "$STAGED/client-1.5.0.jar" ]; then
 	echo "missing staged desktop jars in $STAGED; run ./gradlew :shell:stageAppImageRuntime first" >&2
 	exit 1
 fi

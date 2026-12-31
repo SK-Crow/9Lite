@@ -1,8 +1,28 @@
 # Horror from the Deep
-# Varbit 34 is the quest's progress config: 0 not started, 1 after Larrissa, 2 inside lighthouse, 3 after inside talk, 4 light fixed, 5 dagannoth fight, 10 complete.
+# Varbit 34 is the quest's progress config: 0 not started, 1 after Larrissa, 2 bridge and key done, 3 talked inside the lighthouse, 4 light fixed, 5 dagannoth fight, 10 complete
+# (HorrorFromTheDeep.kt: super(..., 34, 0, 1, 10)).
 watch: varbit 34
 start: 2508,3635,0
-requirements: 35 Agility, 13 Magic helps, and enough combat for level 100 enemies.
+requirements: 35 Agility, level 13 Magic helps, and enough combat for level 100 enemies.
+requirement: Level 35 Agility and enough combat to defeat level 100 enemies. Level 13 Magic is helpful.
+required-item: 2 Plank
+required-item: 60 Steel nails
+required-item: Hammer
+required-item: Swamp tar
+required-item: Tinderbox
+required-item: Molten glass
+required-item: Air rune
+required-item: Fire rune
+required-item: Water rune
+required-item: Earth rune
+required-item: A sword
+required-item: An arrow
+enemy: Dagannoth (level 100)
+enemy: Dagannoth mother (level 100)
+reward: 2 Quest Points
+reward: 4662 Ranged XP
+reward: 4662 Magic XP
+reward: 4662 Strength XP
 
 step: Talk to Larrissa outside the lighthouse north of the Barbarian Outpost.
 at: 2508,3635,0
@@ -10,25 +30,18 @@ npc: Larrissa
 line: I can start this quest by speaking to Larrissa
 stage: 0
 ---
-step: Repair the broken bridge to Rellekka: use one plank and 30 steel nails on each broken side with a hammer in your inventory.
-items: Plank, Steel nails, Hammer
-line: I need to repair the bridge leading to Rellekka
+step: Repair the broken bridge to Rellekka with one plank and 30 steel nails on each side with a hammer, and talk to Gunnjorn at the Barbarian Outpost agility course for the lighthouse key.
+items: 2 Plank, 60 Steel nails, Hammer, Lighthouse key
 stage: 1
 ---
-step: Talk to Gunnjorn at the Barbarian Outpost agility course for the lighthouse key.
-at: 2539,3547,0
-npc: Gunnjorn
-line: I also need to get the lighthouse key from her cousin Gunnjorn
----
-step: Talk to Larrissa, then use the lighthouse key on the lighthouse door and talk to Larrissa inside.
+step: Talk to Larrissa, then walk through the lighthouse door and talk to Larrissa inside.
 at: 2508,3635,0
-items: Lighthouse key
-line: I also need to use the key I got from Gunnjorn
+line: I should talk to Larrissa
 stage: 2
 ---
 step: Fix the lighthouse light: use swamp tar on the lighting mechanism, a tinderbox to light it, and molten glass to repair the lens.
 items: Swamp tar, Tinderbox, Molten glass
-line: I need to re-tar the lighthouse torch
+line: Now I need to find some way of fixing the lighthouse lamp
 stage: 3
 ---
 step: Study the strange wall in the lighthouse basement, then use an air, fire, water and earth rune, a sword and an arrow on it.
@@ -36,10 +49,11 @@ items: Air rune, Fire rune, Water rune, Earth rune
 line: I discovered a strange wall that blocked the entrance to an
 stage: 4
 ---
-step: Go through the strange wall and down the ladder, then defeat the Dagannoth mother to rescue Jossik.
+step: Go through the strange wall and down the ladder, talk to the injured Jossik, defeat the first Dagannoth, talk to Jossik again, and defeat the Dagannoth mother to rescue him.
 at: 2512,4636,0
 line: I found Jossik in an underground cavern, behind a strange wall
 stage: 5
 ---
-step: Climb back up and talk to Jossik; open the strange casket for a god book.
+step: After the fight, you receive the rusty casket and are teleported out. Talk to Jossik upstairs; he tells you how to open it for a god book.
 npc: Jossik
+stage: 10

@@ -1,38 +1,46 @@
 # Shield of Arrav
-# The server sends three values for this quest - 0 not started, 1 in progress, and the complete value - never the step it is on. So the guide can move from step 1 to step 2 once the quest starts, and to the end when it is complete, and no further.
+# varp 145 values 0/1/7 (ShieldofArrav.java: super(..., 145, 0, 1, 7)).
 start: 3208,3496,0
-requirements: A second player in the other gang (or a second account). Some combat for the Phoenix path.
+requirements: none
+requirement: None
+required-item: 20 Coins
+recommended: A second player in the other gang (or a second account), and some combat for the Phoenix path.
+enemy: Jonny the Beard
+reward: 1 Quest Point
+reward: 600 Coins
+watch: varp 145
 
 step: Talk to Reldo in the palace library in Varrock and ask about the Shield of Arrav.
 at: 3208,3496,0
 line: I can start this quest by speaking to
 stage: 0
 ---
-step: Search the bookcases in the library for the book about the shield, then talk to Reldo again.
+step: Search the bookcases in the library for the book about the shield, read it to the last page, then talk to Reldo again.
 at: 3208,3496,0
 line: hidden in one of the books in
 stage: 1
 ---
-step: Talk to Baraek the fur trader in Varrock square and pay him for the Phoenix Gang hideout.
+step: Talk to Baraek the fur trader in Varrock square and pay him 20 coins for the Phoenix Gang hideout.
 at: 3217,3435,0
 line: knows about the
 ---
-step: Join the Phoenix Gang: kill Jonny the Beard in the Blue Moon Inn, take his intel report to Straven in the hideout.
+step: Talk to Straven in the Phoenix Gang hideout and ask to join the Phoenix Gang. He tells you to kill Jonny the Beard in the Blue Moon Inn; kill Jonny, take his intel report back to Straven to join, and get the weapon store key.
 at: 3223,3401,0
-items: Intel report
+items: Intel report, Weapon store key
 line: have a hideout in
 ---
-step: Search the Phoenix Gang hideout for one half of the shield.
+step: Open and search the chest in the Phoenix Gang hideout for one half of the shield.
 at: 3247,9781,0
+items: Broken shield
 line: to find half
 ---
-step: Your friend joins the Black Arm Gang by stealing two Phoenix crossbows, then searches that hideout for the other half. Trade the halves.
-items: Phoenix crossbow
-line: friend's help
----
-step: Show both halves to Curator Haig Halen in the Varrock Museum to get a certificate.
+step: Your friend talks to Charlie the Tramp, joins the Black Arm Gang by bringing Katrine two Phoenix crossbows from the Phoenix weapons store (use your weapon store key to open the store door for them), and searches the cupboard in the Black Arm hideout for the other half of the shield. Then each of you takes your own half of the shield to Curator Haig Halen in the Varrock Museum to get two half-certificates.
 at: 3257,3447,0
+items: Phoenix crossbow, Half certificate
+count: 1 Half certificate
+line: I found half of the
 ---
-step: Give the certificate to King Roald in Varrock Castle to finish the quest.
+step: Trade one half-certificate with your friend, use the two halves together to make a full certificate, and give it to King Roald in Varrock Castle to finish the quest.
 at: 3220,3471,0
 items: Certificate
+stage: 7

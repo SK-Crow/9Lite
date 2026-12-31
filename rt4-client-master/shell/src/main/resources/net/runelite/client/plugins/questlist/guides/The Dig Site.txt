@@ -1,9 +1,21 @@
 # The Dig Site
 start: 3364,3342,0
-requirements: 10 Agility, 10 Herblore, 25 Thieving.
+requirements: 10 Agility, 10 Herblore, 25 Thieving
+requirement: Level 10 Agility, level 10 Herblore and level 25 Thieving
+required-item: Trowel
+required-item: Vial
+required-item: Tinderbox
+required-item: 2 Rope
+required-item: Pestle and mortar
+reward: 2 Quest Points
+reward: 15,300 Mining XP
+reward: 2,000 Herblore XP
+reward: 2 Gold bars
+watch: varp 131
 
 step: Talk to the Examiner at the Digsite Exam Centre.
 at: 3364,3342,0
+npc: Examiner
 line: I can start this quest by speaking to the Examiner
 stage: 0
 ---
@@ -12,24 +24,34 @@ at: 3257,3447,0
 line: I need to return the letter of recommendation
 stage: 1
 ---
-step: Study for and pass the three Earth Science exams at the Exam Centre; ask the students in the green, purple and orange tops for the answers, and return an animal skull, a lucky mascot and an opal for their help.
-items: Animal skull, Lucky mascot, Opal
+step: Study for and pass the first Earth Science exam. Ask the three students for answers: return the animal skull from a workman's pocket, the lucky teddy bear from a bush by the centre, and the special cup from panning after giving the panning guide a cup of tea. Then talk to the Examiner.
+items: Animal skull, Teddy, Special cup
+line: I need to study for my first exam
 ---
-step: Find the ancient talisman on the dig site and show it to the archaeological expert at the Exam Centre for an invitation letter.
+step: Study for and pass the second Earth Science exam. Talk to the three students again for the answers, then talk to the Examiner.
+line: I need to study for my second exam
+---
+step: Study for and pass the third Earth Science exam. Talk to the three students again; the student in the purple skirt needs an opal. Then talk to the Examiner.
+items: Opal
+line: I should research for my third exam
+---
+step: Dig at the digsite for the ancient talisman and show it to the archaeological expert at the Exam Centre to get an invitation letter.
 items: Ancient talisman
 line: I need a find from the digsite to impress the Expert
 ---
-step: Use the invitation letter on a workman at a winch, tie a rope to the winch, and climb down the dig shaft.
-items: Invitation letter, Rope
+step: Use the invitation letter on a workman near a winch.
+items: Invitation letter
 line: I need to take the letter to a workman near a winch
 ---
-step: Go down the dig shaft and search the brick wall to find the secret room behind it.
+step: Tie a rope to the west winch and climb down to talk to Doug Deeping for his chest key. Climb back up, tie a second rope to the north-east winch and climb down, then search the brick wall.
+items: 2 Rope, Chest key
 line: I need to investigate the dig shafts
 ---
-step: Make the chemical compound (mix ammonium nitrate and nitroglycerin with ground charcoal and arcenia root) and pour it on the bricks.
-items: Ammonium nitrate, Nitroglycerin, Ground charcoal, Arcenia root
+step: Open the chest with the key and show the chemical powder to the expert for ammonium nitrate. Use a trowel on the stuck barrel, fill a vial with the liquid and show it to the expert for nitroglycerin. Get charcoal from the specimen tray with a specimen jar and grind it, pick arcenia roots in the cave, then mix ammonium nitrate, nitroglycerin, ground charcoal and arcenia root into the explosive compound.
+items: Chest key, Trowel, Vial, Specimen jar, Charcoal, Pestle and mortar, Arcenia root, Ammonium nitrate, Nitroglycerin
 line: I need to find a way to move the rocks blocking the way in
 ---
-step: Light the compound with a tinderbox, enter the secret room, take the stone tablet, and show it to the archaeological expert at the Exam Centre.
+step: Pour the compound on the bricks, light it with a tinderbox, enter the secret room, take the stone tablet, and show it to the archaeological expert at the Exam Centre.
 items: Tinderbox, Stone tablet
 line: I need to ignite the explosive compound and blow up the
+stage: 9

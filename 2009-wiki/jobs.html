@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Jobs - 9Lite Wiki</title>
+  <meta name="description" content="Jobs in 2009Scape: how to get a job, the task list item, all 13 employers, 57 production jobs, bone-burying areas, combat jobs, turn-in rules, rewards and the daily limit from the server source.">
+  <meta name="wiki-category" content="Guide">
+  <meta name="wiki-modified" content="2026-12-30">
+  <meta name="wiki-verified" content="2026-12-30">
+  <link rel="canonical" href="https://sk-crow.github.io/9Lite/jobs.html">
+  <meta name="theme-color" content="#c0a886">
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+  <link rel="stylesheet" href="styles.css?v=20261220a">
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to content</a>
+
+  <div data-shell="sprite"></div>
+  <div data-shell="mobile-bar"></div>
+  <div class="sidebar-scrim" id="sidebar-scrim" data-close-sidebar></div>
+
+  <div class="site-frame">
+    <div data-shell="sidebar"></div>
+    <div class="wiki-column">
+      <div data-shell="topbar"></div>
+
+      <main class="page-card article-page" id="main-content">
+<nav class="breadcrumb" aria-label="Breadcrumb">
+  <a href="index.html">Main Page</a>
+  <span class="sep" aria-hidden="true">/</span>
+  <a href="activities.html">Activities</a>
+  <span class="sep" aria-hidden="true">/</span>
+  <span aria-current="page">Jobs</span>
+</nav>
+<article class="wiki-article">
+<header class="article-header">
+  <p class="article-kicker">9Lite Wiki guide</p>
+  <h1>Jobs</h1>
+  <p class="article-meta">Last modified <time datetime="2026-12-30">30 December 2026</time> &bull; Based on the 2009Scape server and 9Lite client source code</p>
+</header>
+
+<aside class="article-side" aria-label="Jobs quick facts">
+  <section class="quick-facts" aria-labelledby="facts-heading">
+    <h2 id="facts-heading">Quick facts</h2>
+    <dl>
+      <div><dt>Type</dt><dd>Repeatable work activity</dd></div>
+      <div><dt>Server folder</dt><dd><code>content/global/activity/jobs/</code></dd></div>
+      <div><dt>Employers</dt><dd>13</dd></div>
+      <div><dt>Job types</dt><dd>Production, bone burying, combat</dd></div>
+      <div><dt>Production jobs</dt><dd>57</dd></div>
+      <div><dt>Daily limit</dt><dd>3 job assignments</dd></div>
+      <div><dt>Reward</dt><dd>250 coins per requested item or kill</dd></div>
+      <div><dt>Task list item</dt><dd>Task list (item 13464)</dd></div>
+    </dl>
+    <p><a href="activities.html">Activities</a> &bull; <a href="skills.html">Skills</a></p>
+  </section>
+</aside>
+
+<div class="article-intro">
+  <p class="article-lead">Tutors and other citizens around Lumbridge can give you short jobs. A job asks you to bring items, bury bones in a set area, or kill a set number of monsters. When you finish, return to the employer who gave you the job for coins. Each job counts toward a daily limit of 3 assignments.</p>
+  <p class="article-note">Every number, item, employer and message on this page comes from the 2009Scape server source files named in the source notes. Jobs is one of the five folders under <code>content/global/activity/</code>; it is a repeatable task system, not one of the 21 minigame folders.</p>
+</div>
+
+<nav class="toc" aria-labelledby="toc-heading">
+  <h2 id="toc-heading">Contents</h2>
+  <ul>
+    <li><a href="#overview">Overview</a></li>
+    <li><a href="#getting-a-job">Getting a job</a></li>
+    <li><a href="#task-list">The task list</a></li>
+    <li><a href="#employers">Employers</a></li>
+    <li><a href="#production-jobs">Production jobs</a></li>
+    <li><a href="#bone-burying">Bone-burying jobs</a></li>
+    <li><a href="#combat-jobs">Combat jobs</a></li>
+    <li><a href="#turning-in">Turning in and rewards</a></li>
+    <li><a href="#daily-limit">Daily limit and reset</a></li>
+    <li><a href="#saving">Saving and source status</a></li>
+    <li><a href="#source-notes">Source notes</a></li>
+  </ul>
+</nav>
+
+<section class="article-section" id="overview" aria-labelledby="overview-heading">
+  <h2 id="overview-heading">Overview</h2>
+  <p>Jobs live in <code>2009scape-master/Server/src/main/content/global/activity/jobs/</code>. <code>JobManager.kt</code> stores a player's current job, the amount left and the original amount. <code>StartJobDialogueFile.kt</code> assigns a new job, <code>CheckJobDialogueFile.kt</code> handles reminders, item hand-in and job changes, and <code>WorkForInteractionListener.kt</code> handles the <code>work-for</code> option on the 13 employer NPCs.</p>
+  <p>There are three job types in <code>JobType.kt</code>: <code>PRODUCTION</code>, <code>COMBAT</code> and <code>BONE_BURYING</code>. Every job has a lower and upper amount. <code>Job.getAmount()</code> picks a random amount from the lower value up to and including the upper value.</p>
+  <p>Only one job can be active at a time. If you ask an employer for work while another employer's job is active, the employer reminds you who you work for. You can go back to finish that job, or ask for a new job instead.</p>
+</section>
+
+<section class="article-section" id="getting-a-job" aria-labelledby="getting-a-job-heading">
+  <h2 id="getting-a-job-heading">Getting a job</h2>
+  <ol>
+    <li>Find one of the 13 employers. Each one has a <code>work-for</code> option in the source.</li>
+    <li>Choose the option. The employer asks, "Do you have any jobs for me?".</li>
+    <li>If you do not carry a Task list (item 13464), the employer first offers one. Choose "Yes, please." to get it, or "No, thanks." to continue without it. If your inventory is full, the employer says, "You don't have enough space in your inventory." and the dialogue ends.</li>
+    <li>The employer looks for jobs that match their NPC ID. Production jobs are also filtered by your level in the job's skill. If no job matches, the employer says, "I'm sorry, I don't currently have any jobs that you're qualified for.".</li>
+    <li>If a job matches, the employer states the amount and target, updates your task list and starts the job. The server also records one assignment against your daily limit.</li>
+  </ol>
+  <p>If you already work for that employer, the <code>work-for</code> option opens the job dialogue instead of the new-job dialogue. When the amount left is 0, the employer pays you straight away with the message, "There you go, thanks for your help. You're quite a skilled worker!".</p>
+  <p>If you ask an employer for work while another job is active, the employer says, "Hang about. Aren't you working for &lt;employer&gt;?" and lists what you still owe, or says you have finished and should return for the reward. You can choose "Oh yes. I better go and finish their job first." or "I'd like a new job instead, please.". The source comment notes that the option to ask for an easier task is not built yet.</p>
+</section>
+
+<section class="article-section" id="task-list" aria-labelledby="task-list-heading">
+  <h2 id="task-list-heading">The task list</h2>
+  <p>The Task list is item 13464. Its examine text is "This reminds me of my current job and who set me to the task." If you destroy it, the game says, "You can get another by talking about jobs with citizens and tutors around Lumbridge."</p>
+  <p>Use <strong>Read</strong> on the task list. <code>TaskListReadListener.kt</code> shows:</p>
+  <ul>
+    <li>"I have not been assigned a job!" when you have no job.</li>
+    <li>"I have completed my job. I should return to &lt;employer&gt; for my reward." when the amount left is 0.</li>
+    <li>"My job is to gather N more &lt;items&gt;." for a production job, with the item shown.</li>
+    <li>"My job is to bury N more &lt;bones&gt; in the &lt;area&gt;." for a bone-burying job, with the bones shown.</li>
+    <li>"My job is to kill N more &lt;monsters&gt;." for a combat job, with the monster shown.</li>
+  </ul>
+  <p>While you work for an employer, the job dialogue offers "Can I have a task list to remind me of my job?". The employer gives one if you do not already have it, or says, "You already have one of those!" if you do.</p>
+</section>
+
+<section class="article-section" id="employers" aria-labelledby="employers-heading">
+  <h2 id="employers-heading">Employers</h2>
+  <p><code>Employers.kt</code> lists 13 NPCs. The table gives their NPC ID and their first spawn from <code>npc_spawns.json</code>. Coordinates are map tiles <code>x, y, plane</code>.</p>
+  <div class="table-scroll">
+    <table class="wiki-table compact-table">
+      <caption>The 13 employers in <code>Employers.kt</code> and their first static spawn in <code>npc_spawns.json</code>.</caption>
+      <thead><tr><th scope="col">Employer</th><th scope="col" class="num">NPC ID</th><th scope="col">First spawn</th><th scope="col">Job types offered</th></tr></thead>
+      <tbody>
+        <tr><td>Woodcutting Tutor</td><td class="num">4906</td><td>3230, 3244, 0</td><td>Production (logs)</td></tr>
+        <tr><td>Magic Tutor</td><td class="num">4707</td><td>3213, 3253, 0</td><td>Combat (cows, giant spiders)</td></tr>
+        <tr><td>Melee Tutor</td><td class="num">705</td><td>3208, 3252, 0</td><td>Combat (scorpions, goblins)</td></tr>
+        <tr><td>Ranged Tutor</td><td class="num">1861</td><td>3208, 3256, 0</td><td>Combat (chickens)</td></tr>
+        <tr><td>Cooking Tutor</td><td class="num">4899</td><td>3231, 3197, 0</td><td>Production (cooked food)</td></tr>
+        <tr><td>Crafting Tutor</td><td class="num">4900</td><td>3210, 3213, 1</td><td>Production (leather items)</td></tr>
+        <tr><td>Fishing Tutor</td><td class="num">4901</td><td>3245, 3157, 0</td><td>Production (raw fish)</td></tr>
+        <tr><td>Mining Tutor</td><td class="num">4902</td><td>3227, 3147, 0</td><td>Production (ores, rune essence)</td></tr>
+        <tr><td>Smelting Tutor</td><td class="num">4904</td><td>3228, 3254, 0</td><td>Production (bars, bronze/iron/steel items)</td></tr>
+        <tr><td>Prayer Tutor</td><td class="num">4903</td><td>3244, 3214, 0</td><td>Bone burying, production (silver ore)</td></tr>
+        <tr><td>Hans</td><td class="num">0</td><td>3221, 3218, 0</td><td>Production (cowhide, runes, leather boots)</td></tr>
+        <tr><td>Gillie Groats</td><td class="num">3807</td><td>3254, 3274, 0</td><td>Production (wool, gloves, cake, redberry pie)</td></tr>
+        <tr><td>Aggie</td><td class="num">922</td><td>3086, 3261, 0</td><td>Production (earth/fire runes, ashes)</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p><code>Employers.kt</code> has a TODO to add the rest of the era-correct employers. Only the 13 NPCs listed above can assign jobs in this source.</p>
+</section>
+
+<section class="article-section" id="production-jobs" aria-labelledby="production-jobs-heading">
+  <h2 id="production-jobs-heading">Production jobs</h2>
+  <p><code>ProductionJobs.kt</code> lists 57 jobs. For each job, the employer first checks that your current level in the job's skill is at least the required level. Jobs that need no skill show "None" for the skill and always pass that check. Bring the requested items to the employer who gave you the job.</p>
+  <div class="table-scroll">
+    <table class="wiki-table compact-table">
+      <caption>All 57 production jobs from <code>ProductionJobs.kt</code>. Amount is the random range picked by <code>Job.getAmount()</code>; a single number means the lower and upper values are the same.</caption>
+      <thead><tr><th scope="col">Item</th><th scope="col" class="num">Amount</th><th scope="col" class="num">Level</th><th scope="col">Skill</th><th scope="col">Employer</th></tr></thead>
+      <tbody>
+        <tr><td>Logs</td><td class="num">20&ndash;28</td><td class="num">1</td><td>Woodcutting</td><td>Woodcutting Tutor</td></tr>
+        <tr><td>Cowhide</td><td class="num">20&ndash;28</td><td class="num">1</td><td>None</td><td>Hans</td></tr>
+        <tr><td>Oak logs</td><td class="num">22&ndash;28</td><td class="num">15</td><td>Woodcutting</td><td>Woodcutting Tutor</td></tr>
+        <tr><td>Water rune</td><td class="num">20&ndash;28</td><td class="num">5</td><td>Runecraft</td><td>Hans</td></tr>
+        <tr><td>Earth rune</td><td class="num">20&ndash;28</td><td class="num">9</td><td>Runecraft</td><td>Aggie</td></tr>
+        <tr><td>Fire rune</td><td class="num">20&ndash;28</td><td class="num">14</td><td>Runecraft</td><td>Aggie</td></tr>
+        <tr><td>Air rune</td><td class="num">20&ndash;28</td><td class="num">1</td><td>Runecraft</td><td>Hans</td></tr>
+        <tr><td>Rune essence</td><td class="num">20&ndash;28</td><td class="num">1</td><td>Mining</td><td>Mining Tutor</td></tr>
+        <tr><td>Ball of wool</td><td class="num">20&ndash;28</td><td class="num">1</td><td>Crafting</td><td>Gillie Groats</td></tr>
+        <tr><td>Leather gloves</td><td class="num">20&ndash;28</td><td class="num">1</td><td>Crafting</td><td>Gillie Groats</td></tr>
+        <tr><td>Willow logs</td><td class="num">22&ndash;28</td><td class="num">30</td><td>Woodcutting</td><td>Woodcutting Tutor</td></tr>
+        <tr><td>Leather boots</td><td class="num">24</td><td class="num">1</td><td>Crafting</td><td>Hans</td></tr>
+        <tr><td>Bronze dagger</td><td class="num">24</td><td class="num">1</td><td>Smithing</td><td>Smelting Tutor</td></tr>
+        <tr><td>Bronze med helm</td><td class="num">22</td><td class="num">1</td><td>Smithing</td><td>Smelting Tutor</td></tr>
+        <tr><td>Bronze full helm</td><td class="num">10</td><td class="num">7</td><td>Smithing</td><td>Smelting Tutor</td></tr>
+        <tr><td>Bronze chainbody</td><td class="num">10</td><td class="num">11</td><td>Smithing</td><td>Smelting Tutor</td></tr>
+        <tr><td>Bronze 2h sword</td><td class="num">10</td><td class="num">14</td><td>Smithing</td><td>Smelting Tutor</td></tr>
+        <tr><td>Bronze scimitar</td><td class="num">10</td><td class="num">5</td><td>Smithing</td><td>Smelting Tutor</td></tr>
+        <tr><td>Bronze platebody</td><td class="num">9&ndash;10</td><td class="num">18</td><td>Smithing</td><td>Smelting Tutor</td></tr>
+        <tr><td>Bronze platelegs</td><td class="num">9&ndash;10</td><td class="num">16</td><td>Smithing</td><td>Smelting Tutor</td></tr>
+        <tr><td>Bronze plateskirt</td><td class="num">9&ndash;10</td><td class="num">16</td><td>Smithing</td><td>Smelting Tutor</td></tr>
+        <tr><td>Bronze warhammer</td><td class="num">9</td><td class="num">9</td><td>Smithing</td><td>Smelting Tutor</td></tr>
+        <tr><td>Iron dagger</td><td class="num">13</td><td class="num">15</td><td>Smithing</td><td>Smelting Tutor</td></tr>
+        <tr><td>Iron chainbody</td><td class="num">10</td><td class="num">26</td><td>Smithing</td><td>Smelting Tutor</td></tr>
+        <tr><td>Iron 2h sword</td><td class="num">9</td><td class="num">29</td><td>Smithing</td><td>Smelting Tutor</td></tr>
+        <tr><td>Steel battleaxe</td><td class="num">9</td><td class="num">40</td><td>Smithing</td><td>Smelting Tutor</td></tr>
+        <tr><td>Steel scimitar</td><td class="num">9</td><td class="num">35</td><td>Smithing</td><td>Smelting Tutor</td></tr>
+        <tr><td>Steel platebody</td><td class="num">9&ndash;10</td><td class="num">48</td><td>Smithing</td><td>Smelting Tutor</td></tr>
+        <tr><td>Steel warhammer</td><td class="num">9&ndash;10</td><td class="num">39</td><td>Smithing</td><td>Smelting Tutor</td></tr>
+        <tr><td>Leather chaps</td><td class="num">22&ndash;28</td><td class="num">18</td><td>Crafting</td><td>Crafting Tutor</td></tr>
+        <tr><td>Leather body</td><td class="num">22&ndash;28</td><td class="num">14</td><td>Crafting</td><td>Crafting Tutor</td></tr>
+        <tr><td>Leather cowl</td><td class="num">22&ndash;28</td><td class="num">9</td><td>Crafting</td><td>Crafting Tutor</td></tr>
+        <tr><td>Coif</td><td class="num">22&ndash;28</td><td class="num">38</td><td>Crafting</td><td>Crafting Tutor</td></tr>
+        <tr><td>Raw shrimps</td><td class="num">22&ndash;28</td><td class="num">1</td><td>Fishing</td><td>Fishing Tutor</td></tr>
+        <tr><td>Shrimps</td><td class="num">22&ndash;28</td><td class="num">1</td><td>Cooking</td><td>Cooking Tutor</td></tr>
+        <tr><td>Raw crayfish</td><td class="num">22&ndash;28</td><td class="num">1</td><td>Fishing</td><td>Fishing Tutor</td></tr>
+        <tr><td>Crayfish</td><td class="num">22&ndash;28</td><td class="num">1</td><td>Cooking</td><td>Cooking Tutor</td></tr>
+        <tr><td>Raw trout</td><td class="num">22&ndash;28</td><td class="num">20</td><td>Fishing</td><td>Fishing Tutor</td></tr>
+        <tr><td>Trout</td><td class="num">22&ndash;28</td><td class="num">15</td><td>Cooking</td><td>Cooking Tutor</td></tr>
+        <tr><td>Raw salmon</td><td class="num">22&ndash;28</td><td class="num">30</td><td>Fishing</td><td>Fishing Tutor</td></tr>
+        <tr><td>Salmon</td><td class="num">22&ndash;28</td><td class="num">25</td><td>Cooking</td><td>Cooking Tutor</td></tr>
+        <tr><td>Cake</td><td class="num">12&ndash;16</td><td class="num">40</td><td>Cooking</td><td>Gillie Groats</td></tr>
+        <tr><td>Meat pie</td><td class="num">12&ndash;16</td><td class="num">20</td><td>Cooking</td><td>Cooking Tutor</td></tr>
+        <tr><td>Plain pizza</td><td class="num">12&ndash;16</td><td class="num">35</td><td>Cooking</td><td>Cooking Tutor</td></tr>
+        <tr><td>Meat pizza</td><td class="num">12&ndash;16</td><td class="num">45</td><td>Cooking</td><td>Cooking Tutor</td></tr>
+        <tr><td>Anchovy pizza</td><td class="num">12&ndash;16</td><td class="num">55</td><td>Cooking</td><td>Cooking Tutor</td></tr>
+        <tr><td>Redberry pie</td><td class="num">12&ndash;16</td><td class="num">10</td><td>Cooking</td><td>Gillie Groats</td></tr>
+        <tr><td>Copper ore</td><td class="num">22&ndash;28</td><td class="num">1</td><td>Mining</td><td>Mining Tutor</td></tr>
+        <tr><td>Tin ore</td><td class="num">23&ndash;26</td><td class="num">1</td><td>Mining</td><td>Mining Tutor</td></tr>
+        <tr><td>Iron ore</td><td class="num">24</td><td class="num">15</td><td>Mining</td><td>Mining Tutor</td></tr>
+        <tr><td>Silver ore</td><td class="num">22&ndash;28</td><td class="num">20</td><td>Mining</td><td>Prayer Tutor</td></tr>
+        <tr><td>Coal</td><td class="num">22&ndash;26</td><td class="num">30</td><td>Mining</td><td>Mining Tutor</td></tr>
+        <tr><td>Gold ore</td><td class="num">22&ndash;24</td><td class="num">40</td><td>Mining</td><td>Mining Tutor</td></tr>
+        <tr><td>Bronze bar</td><td class="num">10&ndash;12</td><td class="num">1</td><td>Smithing</td><td>Smelting Tutor</td></tr>
+        <tr><td>Iron bar</td><td class="num">22&ndash;28</td><td class="num">15</td><td>Smithing</td><td>Smelting Tutor</td></tr>
+        <tr><td>Steel bar</td><td class="num">22&ndash;28</td><td class="num">30</td><td>Smithing</td><td>Smelting Tutor</td></tr>
+        <tr><td>Ashes</td><td class="num">26</td><td class="num">1</td><td>None</td><td>Aggie</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="table-note">The Cowhide, Leather boots and Ashes jobs from <code>ProductionJobs.kt</code> use skill value 0, so they have no level requirement.</p>
+</section>
+
+<section class="article-section" id="bone-burying" aria-labelledby="bone-burying-heading">
+  <h2 id="bone-burying-heading">Bone-burying jobs</h2>
+  <p><code>BoneBuryingJobs.kt</code> lists two jobs, both from the Prayer Tutor (NPC 4903). The random amount is 22 to 26 inclusive. Each accepted job picks one area:</p>
+  <div class="table-scroll">
+    <table class="wiki-table compact-table">
+      <caption>Bone-burying jobs from <code>BoneBuryingJobs.kt</code>. Both use regular Bones (item 526 and item 2530).</caption>
+      <thead><tr><th scope="col">Job</th><th scope="col">Area title in dialogue</th><th scope="col">Zone borders</th><th scope="col" class="num">Amount</th></tr></thead>
+      <tbody>
+        <tr><td><code>BURY_DRAYNOR</code></td><td>wheat field east of Draynor Village</td><td>3107, 3265 to 3132, 3293</td><td class="num">22&ndash;26</td></tr>
+        <tr><td><code>BURY_LUMBRIDGE_GRAVEYARD</code></td><td>Lumbridge Graveyard</td><td>3238, 3191 to 3252, 3204</td><td class="num">22&ndash;26</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p><code>JobManager.kt</code> listens for the <code>BoneBuried</code> event. While you have a bone-burying job, burying Bones (item 526 or 2530) inside the assigned zone border reduces the amount left by 1. Bones buried outside the zone do not count. When the amount reaches 0, return to the Prayer Tutor and choose the <code>work-for</code> option to claim the reward.</p>
+</section>
+
+<section class="article-section" id="combat-jobs" aria-labelledby="combat-jobs-heading">
+  <h2 id="combat-jobs-heading">Combat jobs</h2>
+  <p><code>CombatJobs.kt</code> lists five jobs. Each job accepts a list of NPC IDs for the monster, and every combat job picks a random amount from 22 to 26 inclusive. <code>JobManager.kt</code> listens for the <code>NPCKilled</code> event and lowers the amount left by 1 when the killed NPC's ID is in the job's list.</p>
+  <div class="table-scroll">
+    <table class="wiki-table compact-table">
+      <caption>Combat jobs from <code>CombatJobs.kt</code>, with the employer and the NPC IDs counted by each job.</caption>
+      <thead><tr><th scope="col">Job</th><th scope="col">Employer</th><th scope="col" class="num">Amount</th><th scope="col">NPC IDs counted</th></tr></thead>
+      <tbody>
+        <tr><td>Chickens</td><td>Ranged Tutor (1861)</td><td class="num">22&ndash;26</td><td>9 IDs: 41, 288, 951, 1017, 1401, 1402, 2313, 2314, 2315</td></tr>
+        <tr><td>Cows</td><td>Magic Tutor (4707)</td><td class="num">22&ndash;26</td><td>8 IDs: 81, 397, 955, 1767, 3309, 1766, 1768, 2310 (includes Cow calves)</td></tr>
+        <tr><td>Giant spiders</td><td>Magic Tutor (4707)</td><td class="num">22&ndash;26</td><td>2 IDs: 59, 60</td></tr>
+        <tr><td>Scorpions</td><td>Melee Tutor (705)</td><td class="num">22&ndash;26</td><td>4 IDs: 107, 1477, 4402, 4403</td></tr>
+        <tr><td>Goblins</td><td>Melee Tutor (705)</td><td class="num">22&ndash;26</td><td>158 IDs listed in <code>CombatJobs.kt</code> (100, 101, 102, 1769&ndash;1776, 2274&ndash;2281 and more)</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>Only the NPC IDs in the job's list count. Killing other monsters does not lower the amount. When the amount reaches 0, return to the employer who gave you the job and choose the <code>work-for</code> option to claim the reward.</p>
+</section>
+
+<section class="article-section" id="turning-in" aria-labelledby="turning-in-heading">
+  <h2 id="turning-in-heading">Turning in and rewards</h2>
+  <p>For a production job, choose the <code>work-for</code> option on the employer who gave you the job, then choose "I have the items you wanted.". The employer counts the items in your inventory and tells you how many you have brought and how many are still needed. You can choose "Yes, I'll give you what I have." to hand over as many as you have, or "No, I'll keep hold of it for now." to stop. Only items in your inventory count; noted items do not count in this source, and a TODO in <code>JobManager.kt</code> notes that noted-item turn-in is not built yet.</p>
+  <p>When the amount left reaches 0, <code>rewardPlayer()</code> gives you coins:</p>
+  <div class="info-callout"><strong>Reward formula:</strong> 250 coins &times; the original amount requested. For example, a 20-item job pays 5,000 coins, and a 26-kill combat job pays 6,500 coins. The reward uses the original amount, not the amount left, and the job is then cleared.</div>
+  <p>The employer says, "There you go, thanks for your help. You're quite a skilled worker!" and the job is removed. You can then ask for another job, subject to the daily limit.</p>
+  <p>The employer also offers "Can you remind me what job you gave me?" and "I'd like a new job please.". A new job replaces the current one and counts as another assignment. If no eligible job exists for that employer, the reply is, "I'm sorry, I don't currently have any jobs that you're qualified for.".</p>
+  <p>One Lumbridge Achievement Diary beginner task uses jobs: task 15, "Have the Fishing Tutor send you on an errand". <code>LumbridgeAchivementDiary.kt</code> completes it when a job is assigned by the Fishing Tutor (NPC 4901) while you are in region 12849.</p>
+</section>
+
+<section class="article-section" id="daily-limit" aria-labelledby="daily-limit-heading">
+  <h2 id="daily-limit-heading">Daily limit and reset</h2>
+  <p><code>JobManager.hasReachedJobLimit()</code> reads a per-player count from the server archive named <code>daily-jobs-tracking</code>, keyed by the lowercased username. The check blocks a new job when the count is 3 or more. Each successful assignment adds 1 to the count, so the limit is 3 job assignments per reset period, not 3 completed jobs.</p>
+  <p>When the limit is reached, the employer says, "You've hit your limit for the day. Come back tomorrow!" and does not assign a job. The check runs before <code>generate()</code>, so a failed request does not increase the count.</p>
+  <p>The source comment says the historical limit was 6 jobs per hour of play time, with 3 per day used for balance. The limit is enforced only by the count in <code>daily-jobs-tracking</code>. Nothing in the jobs folder clears that count.</p>
+  <p>The reset happens in <code>core/worker/MajorUpdateWorker.kt</code>: when the server clock formatted as <code>HHmmss</code> reads 0 (midnight), it calls <code>ServerStore.clearDailyEntries()</code>. That method clears every archive whose name contains "daily" (case-insensitive), which includes <code>daily-jobs-tracking</code>. On Mondays it also calls <code>ServerStore.clearWeeklyEntries()</code> for archives whose names contain "weekly". The worker can also trigger the daily restart there when <code>DAILY_RESTART</code> is enabled.</p>
+</section>
+
+<section class="article-section" id="saving" aria-labelledby="saving-heading">
+  <h2 id="saving-heading">Saving and source status</h2>
+  <ul>
+    <li><strong>Current job:</strong> <code>JobManager</code> saves the job index, job type ordinal, amount left and original amount as <code>/save:jobs:id</code>, <code>/save:jobs:type</code>, <code>/save:jobs:amount</code> and <code>/save:jobs:original_amount</code>. It loads them back in <code>parsePlayer</code>. The source has TODOs about proper saving and loading through <code>JSONObject</code> once player save migration is possible.</li>
+    <li><strong>Daily count:</strong> the count lives in the <code>ServerStore</code> archive <code>daily-jobs-tracking</code>, not in the player save file.</li>
+    <li><strong>Employer tracking:</strong> a TODO in <code>Job.kt</code> notes that the player's current employer is not stored as a separate field. The code finds the employer from the job's <code>employer</code> field instead.</li>
+    <li><strong>Not built yet:</strong> turning in noted items, the "easier task" option and the other era-correct employers are noted as TODOs in the source and are not built yet in the 2009Scape server source.</li>
+    <li><strong>No job XP:</strong> the jobs folder gives coins only. The skill actions you do for the job (mining, fishing, cooking and so on) still give their normal skill experience through their own handlers.</li>
+  </ul>
+</section>
+
+<section class="article-section" id="source-notes" aria-labelledby="source-notes-heading">
+  <h2 id="source-notes-heading">Source notes</h2>
+  <ul>
+    <li><code>2009scape-master/Server/src/main/content/global/activity/jobs/Job.kt</code> and <code>JobType.kt</code>: job interface, amount roll, three job types and the employer-tracking TODO.</li>
+    <li><code>JobManager.kt</code>: job generation, level check, assignment event, daily count, turn-in, reward formula, bone-burying and combat event hooks, save and load attributes, and the noted-item TODO.</li>
+    <li><code>StartJobDialogueFile.kt</code>, <code>CheckJobDialogueFile.kt</code> and <code>WorkForInteractionListener.kt</code>: <code>work-for</code> option, task-list offer, reminders, item turn-in, new-job request, limit messages and employer dialogue.</li>
+    <li><code>TaskListReadListener.kt</code>: Read option on item 13464 and its dialogue text.</li>
+    <li><code>impl/Employers.kt</code>, <code>impl/ProductionJobs.kt</code>, <code>impl/BoneBuryingJobs.kt</code> and <code>impl/CombatJobs.kt</code>: the 13 employers, 57 production jobs, two bone-burying jobs and five combat jobs.</li>
+    <li><code>2009scape-master/Server/src/main/core/ServerStore.kt</code>: <code>getArchive</code>, <code>clearDailyEntries</code> and <code>clearWeeklyEntries</code>.</li>
+    <li><code>2009scape-master/Server/src/main/core/worker/MajorUpdateWorker.kt</code>: midnight check that calls <code>clearDailyEntries</code>.</li>
+    <li><code>2009scape-master/Server/src/main/content/region/misthalin/lumbridge/diary/LumbridgeAchivementDiary.kt</code>: Fishing Tutor job diary task.</li>
+    <li><code>2009scape-master/Server/data/configs/npc_spawns.json</code> and <code>item_configs.json</code>: employer spawn points, item names 526, 2530, 995 and 13464, and the Task list examine and destroy text.</li>
+  </ul>
+  <p>See also <a href="activities.html">Activities</a>, <a href="achievement-diaries.html">Achievement Diaries</a>, <a href="skills.html">Skills</a>, <a href="cooking.html">Cooking</a>, <a href="woodcutting.html">Woodcutting</a>, <a href="prayer.html">Prayer</a>, <a href="melee.html">Melee</a>, <a href="ranged.html">Ranged</a>, <a href="magic.html">Magic</a>, <a href="crafting.html">Crafting</a>, <a href="fishing.html">Fishing</a>, <a href="mining.html">Mining</a>, <a href="smithing.html">Smithing</a> and <a href="runecraft.html">Runecraft</a>.</p>
+</section>
+</article>
+        <div data-shell="footer"></div>
+      </main>
+    </div>
+  </div>
+
+  <div data-shell="dialogs"></div>
+
+  <script src="assets/shell.js?v=20261220a"></script>
+  <script src="assets/articles.js?v=20261220a"></script>
+  <script src="assets/search-index.js?v=20261220a"></script>
+  <script src="assets/page-meta.js?v=20261220a"></script>
+  <script src="script.js?v=20261220a"></script>
+</body>
+</html>

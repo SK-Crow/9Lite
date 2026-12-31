@@ -1,6 +1,17 @@
 # Lost City
+# Varp 147 is the quest's progress config: 0 not started, 1 in progress, 6 complete
+# (LostCity.kt: super(..., 147, 0, 1, 6)). The server keeps stages 10, 20, 21 and
+# 100 to itself, so the journal lines name the middle steps.
 start: 3148,3205,0
-requirements: 31 Crafting and 36 Woodcutting
+requirements: 31 Crafting, 36 Woodcutting, and enough combat to defeat a level 101 Tree Spirit without weapons.
+requirement: Level 31 Crafting, level 36 Woodcutting, and the ability to defeat a level 101 Tree Spirit without weapons.
+required-item: Axe
+required-item: Knife
+recommended: Food, and runes if you plan to use magic, since Entrana does not allow weapons or armour.
+enemy: Tree Spirit (level 101)
+reward: 3 Quest Points
+reward: Access to Zanaris
+watch: varp 147
 
 step: Talk to the warrior adventurers in Lumbridge Swamp, south of Lumbridge.
 at: 3148,3205,0
@@ -14,14 +25,15 @@ npc: Shamus
 line: who can tell me how to enter the
 stage: 1
 ---
-step: Travel to Entrana and enter the dungeon. Defeat the Tree Spirit and cut a branch from the Dramen tree.
+step: Travel to Entrana and enter the dungeon. Chop the Dramen tree to wake the Tree Spirit and defeat it without weapons.
 items: Axe
 line: I can find a Dramen Tree in a cave
 ---
-step: Use a knife on the Dramen branch to carve a Dramen staff.
-items: Knife, Dramen branch
+step: Chop a branch from the Dramen tree with an axe, then use a knife on the branch to carve a Dramen staff.
+items: Axe, Knife
 line: Spirit defeated I can cut a branch
 ---
 step: Wield the Dramen staff and open the door of the shed in Lumbridge Swamp to enter Zanaris.
 items: Dramen staff
 line: while keeping the Dramen staff with me
+stage: 6

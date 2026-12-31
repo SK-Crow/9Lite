@@ -1,8 +1,9 @@
 # Goblin Diplomacy
 start: 2957,3512,0
 requirements: none
-# Varp 62 is the quest's own config (GoblinDiplomacy.java: super(..., 62, 0, 6, 5)):
-# 0 not started, 1 orange wanted, 4 blue wanted, 5 brown wanted, 6 done.
+# Varp 62 is written by the quest's getConfig (GoblinDiplomacy.java):
+# internal stages 0/10/20/30/100 map to 0 not started, 1 orange wanted,
+# 4 blue wanted, 5 brown wanted, 6 done.
 watch: varp 62
 
 step: Talk to General Wartface in Goblin Village and offer to pick a new armour colour.

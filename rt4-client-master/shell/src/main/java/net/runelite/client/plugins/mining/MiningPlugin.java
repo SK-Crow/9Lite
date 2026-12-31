@@ -11,7 +11,10 @@
  * - RuneLite counts actions through the XP tracker (xp gained divided by xp per
  *   ore). This counts the game's own mine messages instead, so the overlay
  *   works with the XP tracker switched off, and it does not depend on a skill
- *   experience table for ores.
+ *   experience table for ores. 2009scape sends no mine message for rune or pure
+ *   essence (MiningListener only sends one when `!isEssence`), so those count
+ *   from backpack increases of items 1436 and 7936 while the mining animation
+ *   is active.
  * The red "NOT mining" title is here: `SkillingAnimations` holds every
  * pickaxe's animation id from the server's own `SkillingTool`, and the title is
  * red while the local player is not in one.
@@ -48,6 +51,7 @@ import net.runelite.client.plugins.overlay.RespawnTimers;
 import net.runelite.client.plugins.overlay.SkillingAnimations;
 import net.runelite.client.ui.ColorScheme;
 import rt4.Camera;
+import rt4.Inv;
 import rt4.PlayerList;
 
 @PluginDescriptor(
@@ -64,6 +68,11 @@ public final class MiningPlugin extends Plugin implements OverlayPainter {
 
 	/** Gems and other finds: "You just mined a sapphire!", "You just found a gem!". */
 	private static final Pattern FIND_PATTERN = Pattern.compile("You just (?:mined|found) .+!");
+
+	/** RuneLite's {@code InventoryID.INVENTORY}: the player's own backpack. */
+	private static final int INVENTORY_ID = 93;
+	private static final int RUNE_ESSENCE = 1436;
+	private static final int PURE_ESSENCE = 7936;
 
 	private static final Color TITLE_COLOR = Color.GREEN;
 	private static final Color TEXT_COLOR = Color.WHITE;
@@ -83,6 +92,10 @@ public final class MiningPlugin extends Plugin implements OverlayPainter {
 	/** RuneLite's rock respawn timers, from the rock's own loc change. */
 	private final RespawnTimers respawns;
 
+	/** Essence in the backpack on the last tick, or -1 until the first read. */
+	private int lastEssence = -1;
+	private boolean lastTickMining;
+
 	public MiningPlugin(ConfigManager configManager, OverlayLayer overlayLayer) {
 		this.configManager = configManager;
 		this.overlayLayer = overlayLayer;
@@ -91,6 +104,8 @@ public final class MiningPlugin extends Plugin implements OverlayPainter {
 
 	@Override
 	public void startUp() {
+		lastEssence = -1;
+		lastTickMining = false;
 		overlayLayer.addPainter(this);
 	}
 
@@ -98,6 +113,8 @@ public final class MiningPlugin extends Plugin implements OverlayPainter {
 	public void shutDown() {
 		overlayLayer.removePainter(this);
 		session = null;
+		lastEssence = -1;
+		lastTickMining = false;
 		respawns.clear();
 	}
 
@@ -146,11 +163,12 @@ public final class MiningPlugin extends Plugin implements OverlayPainter {
 		if (session == null) {
 			session = new Session();
 		}
-		session.onMined();
+		session.onMined(1);
 	}
 
 	@Subscribe
 	private void onGameTick(GameTick event) {
+		countEssence();
 		if (session == null) {
 			return;
 		}
@@ -158,6 +176,35 @@ public final class MiningPlugin extends Plugin implements OverlayPainter {
 		if (System.currentTimeMillis() - session.lastMined >= timeout) {
 			session = null;
 		}
+	}
+
+	/**
+	 * Counts rune and pure essence. 2009scape sends no chat line when an essence
+	 * rock gives its item, so read the backpack instead. Only an increase on a
+	 * tick while the pickaxe animation is active (or was active on the tick
+	 * before, for an item update that arrives as the swing ends) is counted,
+	 * so banking or withdrawing essence does not add to the session.
+	 */
+	private void countEssence() {
+		final int essence = essenceInBackpack();
+		final int previous = lastEssence;
+		lastEssence = essence;
+		final boolean mining = PlayerList.self != null
+			&& SkillingAnimations.isMining(PlayerList.self.seqId);
+		final boolean wasMining = lastTickMining;
+		lastTickMining = mining;
+		if (previous < 0 || essence <= previous || !(mining || wasMining)) {
+			return;
+		}
+		if (session == null) {
+			session = new Session();
+		}
+		session.onMined(essence - previous);
+	}
+
+	private static int essenceInBackpack() {
+		return Inv.getSlotTotal(INVENTORY_ID, RUNE_ESSENCE)
+			+ Inv.getSlotTotal(INVENTORY_ID, PURE_ESSENCE);
 	}
 
 	@Override
@@ -219,9 +266,9 @@ public final class MiningPlugin extends Plugin implements OverlayPainter {
 		private int mined;
 		private int minedPerHr;
 
-		private void onMined() {
+		private void onMined(int amount) {
 			lastMined = System.currentTimeMillis();
-			mined++;
+			mined += amount;
 			final long elapsed = lastMined - start;
 			if (mined > 2 && elapsed > 0) {
 				minedPerHr = (int) ((double) mined * 3_600_000.0 / elapsed);

@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Miscellania - 9Lite Wiki</title>
+  <meta name="description" content="Miscellania in 2009Scape: the Fremennik island, castle, village, shops, coal mine, fishing spots, fairy ring travel, the underground cave spawns and the Throne of Miscellania quests from the server source.">
+  <meta name="wiki-category" content="Location">
+  <meta name="wiki-modified" content="2026-12-31">
+  <meta name="wiki-verified" content="2026-12-31">
+  <link rel="canonical" href="https://sk-crow.github.io/9Lite/miscellania.html">
+  <meta name="theme-color" content="#c0a886">
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+  <link rel="stylesheet" href="styles.css?v=20261220a">
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to content</a>
+
+  <div data-shell="sprite"></div>
+  <div data-shell="mobile-bar"></div>
+  <div class="sidebar-scrim" id="sidebar-scrim" data-close-sidebar></div>
+
+  <div class="site-frame">
+    <div data-shell="sidebar"></div>
+    <div class="wiki-column">
+      <div data-shell="topbar"></div>
+
+      <main class="page-card article-page" id="main-content">
+<nav class="breadcrumb" aria-label="Breadcrumb">
+  <a href="index.html">Main Page</a>
+  <span class="sep" aria-hidden="true">/</span>
+  <a href="locations.html">Locations</a>
+  <span class="sep" aria-hidden="true">/</span>
+  <span aria-current="page">Miscellania</span>
+</nav>
+
+<article class="wiki-article">
+  <header class="article-header">
+    <p class="article-kicker">9Lite Wiki location guide</p>
+    <h1>Miscellania</h1>
+    <p class="article-meta">Last modified <time datetime="2026-12-31">31 December 2026</time> &bull; Based on the 2009Scape server and 9Lite client source code</p>
+  </header>
+
+  <aside class="article-side" aria-label="Miscellania quick facts">
+    <section class="quick-facts" aria-labelledby="facts-heading">
+      <h2 id="facts-heading">Quick facts</h2>
+      <dl>
+        <div><dt>Region folder</dt><dd><code>misc</code> (islands and other lands)</dd></div>
+        <div><dt>Reference tile</dt><dd>2502, 3860 (King Vargas in the castle)</dd></div>
+        <div><dt>Server folder</dt><dd><code>region/misc/miscellania</code></dd></div>
+        <div><dt>Shops in the source</dt><dd>6: 2 with surface spawns and 4 with cave spawns at y 10250&ndash;10260</dd></div>
+        <div><dt>Quest entries linked</dt><dd>2: <a href="throne-of-miscellania.html">Throne of Miscellania</a> and <a href="royal-trouble.html">Royal Trouble</a> (both not built yet)</dd></div>
+        <div><dt>Bank</dt><dd>The nearest bank is in Etceteria at 2620, 3896</dd></div>
+        <div><dt>Neighbour</dt><dd>Etceteria, across the bridge to the east</dd></div>
+        <div><dt>Fairy rings</dt><dd>CIP at 2513, 3884 and AJS at 2500, 3896</dd></div>
+      </dl>
+      <p><a href="locations.html">All locations</a> &bull; <a href="regions.html#misc-areas">Islands and other lands</a></p>
+    </section>
+  </aside>
+
+  <div class="article-intro">
+    <p class="article-lead">Miscellania is a Fremennik island in the <code>misc</code> folder, west of Etceteria across a bridge. It has a castle, a village, a dock, fishing spots, farming land and a coal mine. Four of the six Miscellanian shopkeepers have spawn points in an underground cave area at y 10250&ndash;10260, not on the surface. The two quests tied to the island, Throne of Miscellania and Royal Trouble, are not built yet, and the source has no kingdom management handler.</p>
+    <p class="article-note">Everything here comes from the server files in <code>content/region/misc/miscellania/</code> and <code>content/region/misc/etceteria/</code>, the travel, construction, woodcutting and shooting star files they use, and the data under <code>Server/data/configs/</code>. Coordinates are tiles from the spawn data or handler files.</p>
+  </div>
+
+  <nav class="toc" aria-labelledby="toc-heading">
+    <h2 id="toc-heading">Contents</h2>
+    <ul>
+      <li><a href="#overview">Overview</a></li>
+      <li><a href="#places">Key places</a></li>
+      <li><a href="#shops">Shops</a></li>
+      <li><a href="#kingdom">Kingdom management</a></li>
+      <li><a href="#quests">Quests linked to Miscellania</a></li>
+      <li><a href="#travel">Getting there</a></li>
+      <li><a href="#source-notes">Source notes</a></li>
+    </ul>
+  </nav>
+
+  <section class="article-section" id="overview" aria-labelledby="overview-heading">
+    <h2 id="overview-heading">Overview</h2>
+    <p>Miscellania sits in the <code>misc/miscellania</code> folder of the server source. That folder holds 16 dialogue files and no handler file. The neighbouring <code>misc/etceteria</code> folder holds one dialogue file, <code>FishmongerEtcDialogue.kt</code>. The surface island runs roughly from 2495 to 2585, 3835 to 3905; Etceteria lies to the east around 2586 to 2630.</p>
+    <p>The castle stands at the west of the village around 2501&ndash;2509, 3848&ndash;3868. The dock is on the east coast at about 2581, 3847, with fishing spots along the shore. A coal mine lies at about 2529, 3887, where Miner Magnus (NPC 1396) stands at 2526, 3893.</p>
+    <p>Trying to chop trees on Miscellania or Etceteria opens the <code>KjallakOnChopDialogue</code> warning and does not start Woodcutting. The listener checks regions 10044 and 10300. See <a href="woodcutting.html">Woodcutting</a>.</p>
+  </section>
+
+  <section class="article-section" id="places" aria-labelledby="places-heading">
+    <h2 id="places-heading">Key places</h2>
+    <ul>
+      <li><strong>Miscellania Castle:</strong> King Vargas (NPC 1373) stands at 2502, 3860 on level 1. Prince Brand (NPC 1371) is at 2502, 3852, Princess Astrid (NPC 1372) at 2502, 3868 and Advisor Ghrim (NPC 1375) at 2501, 3858. Guards (NPC 1374) stand at 2505, 3856 and 2505, 3864, and another guard (NPC 3941) stands at 2509, 3848. The source has no dialogue plugin for Vargas, Brand, Astrid or Ghrim.</li>
+      <li><strong>Village smithy:</strong> Derrik (NPC 1376) stands at 2548, 3895. His dialogue lets you use his anvil.</li>
+      <li><strong>Village residents:</strong> the Farmer (NPC 1377) is at 2544, 3843, the Flower Girl (NPC 1378) at 2516, 3865, Lumberjack Leif (NPC 1395) at 2550, 3869, Miner Magnus (NPC 1396) at 2526, 3893, Gardener Gunnhild (NPC 1398) at 2527, 3855, Fisherman Frodi (NPC 1397) at 2576, 3851, Farmer Fromund (NPC 3917) at 2582, 3864 and a Sailor (NPC 1385) at 2581, 3847. Many citizens share <code>MiscCitizenGoodDayDialogue</code> and greet the player as &ldquo;Your Royal Highness.&rdquo;</li>
+      <li><strong>Flower Girl:</strong> she sells flowers for 15 coins. Her dialogue says &ldquo;15gp for three,&rdquo; but the code removes 15 coins and adds one Flowers item (item 2460).</li>
+      <li><strong>Fishing spots:</strong> NPC 1399 fishing spots are at 2571, 3860, 2576, 3850, 2577, 3854 and 2582, 3851. Another spot, NPC 1405, is at 2576, 3843. See <a href="fishing.html">Fishing</a>.</li>
+      <li><strong>Coal mine:</strong> the shooting star list in <code>ShootingStar.kt</code> names the Miscellania coal mine at 2529, 3887. <code>ShootingStarPlugin.kt</code> requires The Fremennik Trials for the shooting star teleport to that mine. Miner Magnus (NPC 1396) and Gardener Gunnhild (NPC 1398) stand nearby.</li>
+      <li><strong>Underground cave spawns:</strong> the spawn data places four shopkeepers and several dwarven diggers in a cave area around 2500&ndash;2530, 10250&ndash;10280. The shopkeepers are Runa (NPC 3920) at 2528, 10259, Halla (NPC 3921) at 2506, 10250, Finn (NPC 3922) at 2508, 10260 and Osvald (NPC 3923) at 2521, 10251. The dwarven diggers are Alviss (NPC 3933) at 2517, 10263, Fullangr (NPC 3934) at 2519, 10263, Jari (NPC 3935) at 2516, 10262, Thorodin (NPC 3936) at 2504, 10280, Ferd (NPC 3937) at 2508, 10278 and Donal (NPC 3938) at 2529, 10256. Their dialogues speak about living &ldquo;down here&rdquo; and extending the cave.</li>
+      <li><strong>Etceteria:</strong> the island east of Miscellania is connected by a bridge. Etceteria has a bank (NPC 1360) at 2620, 3896, a Fishmonger (NPC 1369) at 2605, 3876, a Greengrocer (NPC 1370) at 2602, 3876 and Queen Sigrid (NPC 1359) at 2612, 3875 on level 1. There is no dedicated Etceteria page yet.</li>
+    </ul>
+  </section>
+
+  <section class="article-section" id="shops" aria-labelledby="shops-heading">
+    <h2 id="shops-heading">Shops</h2>
+    <div class="table-scroll">
+      <table class="wiki-table compact-table">
+        <caption>Shops in Miscellania from <code>shops.json</code>, <code>npc_spawns.json</code> and the shop dialogues.</caption>
+        <thead><tr><th scope="col">Shop</th><th scope="col">Owner and spawn</th><th scope="col">Sells</th></tr></thead>
+        <tbody>
+          <tr><td>Island Fishmonger</td><td>Fishmonger (NPC 1393) at 2519, 3868 on the surface</td><td>Small fishing net, fishing rod, fly fishing rod, harpoon, lobster pot, 1,500 fishing bait, 1,000 feathers, big fishing net and raw fish. Sardines have 200 in stock; several other raw fish have 0 stock.</td></tr>
+          <tr><td>Greengrocer of Miscellania</td><td>Greengrocer (NPC 1394) at 2519, 3863 on the surface</td><td>Cabbage, potato, onion, tomato and garlic (2 in stock).</td></tr>
+          <tr><td>Miscellanian General Store</td><td>Finn (NPC 3922), cave spawn at 2508, 10260</td><td>Empty pots, jugs, shears, buckets, bowls, cake tins, tinderboxes, chisels, hammers, newcomer maps and security books. This is a general store.</td></tr>
+          <tr><td>Miscellanian Food Shop</td><td>Osvald (NPC 3923), cave spawn at 2521, 10251</td><td>Bread, cheese, cabbage, potato, onion, pot of flour, chocolate bar and bucket of milk.</td></tr>
+          <tr><td>The Esoterican Arms</td><td>Runa (NPC 3920), cave spawn at 2528, 10259</td><td>Beer, cider, jug of wine and silver cups.</td></tr>
+          <tr><td>Miscellanian Clothes Shop</td><td>Halla (NPC 3921), cave spawn at 2506, 10250; the shop data also lists NPC 1383</td><td>Fremennik shirts and a Fremennik skirt, skirts, trousers, shorts, woven tops and shirts.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>Only the Island Fishmonger and Greengrocer of Miscellania have surface spawn points. The other four shopkeepers have spawn entries only in the cave area at y 10250&ndash;10260. Their dialogue plugins open the shops above, but the Miscellania folder and the travel files contain no handler that takes you from the surface to that cave. See <a href="shops.html">Shops</a>.</p>
+  </section>
+
+  <section class="article-section" id="kingdom" aria-labelledby="kingdom-heading">
+    <h2 id="kingdom-heading">Kingdom management</h2>
+    <p>The source has no kingdom management handler. Advisor Ghrim (NPC 1375) stands in the castle, but no dialogue plugin in the source uses his NPC id. <code>NPCContactInterface.kt</code> hides him from NPC Contact: the contact list has a commented-out TODO for Advisor Ghrim, and <code>canContact</code> returns false for NPC 1375.</p>
+    <p>The quest list has <a href="throne-of-miscellania.html">Throne of Miscellania</a> and <a href="royal-trouble.html">Royal Trouble</a>, but neither has a quest class in the server source. <code>Storable.kt</code> lists Ghrim&rsquo;s Book (item 3901, &ldquo;Managing Thine Kingdom for Noobes&rdquo;) as a bookcase item that requires Throne of Miscellania, but it is only a bookcase storage entry. The approval rating, coffers and resource collection system is not built yet.</p>
+  </section>
+
+  <section class="article-section" id="quests" aria-labelledby="quests-heading">
+    <h2 id="quests-heading">Quests linked to Miscellania</h2>
+    <ul>
+      <li><a href="throne-of-miscellania.html">Throne of Miscellania</a>: the quest list entry in <code>Requirement.kt</code> lists <a href="heroes-quest.html">Heroes&rsquo; Quest</a> and <a href="the-fremennik-trials.html">The Fremennik Trials</a> as its quest requirements. The source has no quest class for it, so the quest is not built yet.</li>
+      <li><a href="royal-trouble.html">Royal Trouble</a>: the quest list entry lists Agility 40, Slayer 40 and Throne of Miscellania as requirements. The source has no quest class for it, so the quest is not built yet.</li>
+      <li><a href="the-fremennik-trials.html">The Fremennik Trials</a>: complete in the source. Its completion is checked by the CIP fairy ring to Miscellania and by the shooting star teleport to the Miscellania coal mine.</li>
+    </ul>
+    <p>See <a href="quests.html">Quests</a> for the full quest list.</p>
+  </section>
+
+  <section class="article-section" id="travel" aria-labelledby="travel-heading">
+    <h2 id="travel-heading">Getting there</h2>
+    <ul>
+      <li><strong>Fairy ring CIP:</strong> lands at 2513, 3884 on Miscellania. The entry in <code>FairyRingInterface.kt</code> checks <code>requireQuest(player, Quests.THE_FREMENNIK_TRIALS, &ldquo;to use this ring.&rdquo;)</code>.</li>
+      <li><strong>Fairy ring AJS:</strong> lands at 2500, 3896, labelled &ldquo;Islands: Penguins near Miscellania.&rdquo; It has no extra quest check in the enum.</li>
+      <li><strong>Bridge to Etceteria:</strong> walk east across the bridge to Etceteria. The nearest bank is the Banker in Etceteria at 2620, 3896.</li>
+      <li><strong>Spirit tree:</strong> <code>GnomeSpiritTreeListener.kt</code> has an Etceteria stop at 2613, 3856, shown when the Etceteria spirit tree option is active (varbit 722 is 20).</li>
+      <li><strong>Charter ships:</strong> <code>ShipCharter.java</code> has no destination for Miscellania or Etceteria.</li>
+    </ul>
+    <p>See <a href="transportation.html">Transportation</a> for fairy rings, spirit trees and other routes.</p>
+  </section>
+
+  <section class="article-section" id="source-notes" aria-labelledby="source-notes-heading">
+    <h2 id="source-notes-heading">Source notes</h2>
+    <ul>
+      <li><code>2009scape-master/Server/src/main/content/region/misc/miscellania/dialogue/</code>: 16 dialogue files for residents, shopkeepers and dwarven diggers, including <code>FinnDialogue.kt</code>, <code>HallaDialogue.kt</code>, <code>RunaDialogue.kt</code>, <code>OsvaldDialogue.kt</code>, <code>FishmongerMiscDialogue.kt</code>, <code>GreengrocerMiscDialogue.kt</code>, <code>FlowerGirlDialogue.kt</code>, <code>DerrikDialogue.kt</code>, <code>KjallakOnChopDialogue.kt</code> and the digger dialogues.</li>
+      <li><code>content/region/misc/etceteria/dialogue/FishmongerEtcDialogue.kt</code>: the only dialogue file in the Etceteria folder.</li>
+      <li><code>content/global/handlers/iface/FairyRingInterface.kt</code>: CIP tile 2513, 3884 with the The Fremennik Trials check, and AJS tile 2500, 3896.</li>
+      <li><code>content/global/handlers/iface/NPCContactInterface.kt</code>: Advisor Ghrim (NPC 1375) is hidden from NPC Contact; the file has a commented-out TODO for his contact dialogue.</li>
+      <li><code>content/global/travel/trees/GnomeSpiritTreeListener.kt</code>: the Etceteria spirit tree stop at 2613, 3856 and varbit 722 check.</li>
+      <li><code>content/global/skill/gather/woodcutting/WoodcuttingListener.kt</code>: the Miscellania and Etceteria tree warning dialogue and region ids 10044 and 10300.</li>
+      <li><code>content/global/activity/shootingstar/ShootingStar.kt</code> and <code>ShootingStarPlugin.kt</code>: Miscellania coal mine tile 2529, 3887 and The Fremennik Trials requirement.</li>
+      <li><code>content/global/skill/construction/decoration/pohstorage/Storable.kt</code>: Ghrim&rsquo;s Book (item 3901) bookcase entry with the Throne of Miscellania requirement.</li>
+      <li><code>Server/data/configs/shops.json</code>, <code>npc_spawns.json</code>, <code>npc_configs.json</code>, <code>item_configs.json</code>, <code>content/data/Quests.kt</code> and <code>core/game/requirement/Requirement.kt</code>: shop stock, NPC spawn tiles, item names, quest entries and requirements.</li>
+    </ul>
+    <p>Throne of Miscellania and Royal Trouble are listed in <code>Quests.kt</code> and <code>Requirement.kt</code>, but neither has a quest class in the server source. The <code>miscellania</code> folder contains dialogues only; it has no handler for the surface shops, the cave area or kingdom management.</p>
+  </section>
+</article>
+        <div data-shell="footer"></div>
+      </main>
+    </div>
+  </div>
+
+  <div data-shell="dialogs"></div>
+
+  <script src="assets/shell.js?v=20261220a"></script>
+  <script src="assets/articles.js?v=20261220a"></script>
+  <script src="assets/search-index.js?v=20261220a"></script>
+  <script src="assets/page-meta.js?v=20261220a"></script>
+  <script src="script.js?v=20261220a"></script>
+</body>
+</html>

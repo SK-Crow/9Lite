@@ -1,8 +1,20 @@
 # Temple of Ikov
 start: 2573,3321,0
-requirements: 42 Thieving, 40 Ranged, and the ability to defeat a level 84 enemy with Ranged.
+requirements: 42 Thieving, 40 Ranged
+requirement: Level 42 Thieving, level 40 Ranged and the ability to defeat a level 84 enemy with Ranged
+required-item: 20 Limpwurt root
+recommended: Bring a light source, a bow and food. The ice arrows are found in the temple chests.
+enemy: Fire Warrior of Lesarkus (level 84, killed with ice arrows)
+enemy: Lucien (final fight if you help the Guardians of Armadyl)
+reward: 1 Quest Point
+reward: 10,500 Ranged XP
+reward: 8,000 Fletching XP
+# Varp 26 is the quest's own config (TempleOfIkov.kt: super(..., 26, 0, 1, 80)).
+# The server keeps stages 1 to 7 and 100 to itself, so this guide moves on the
+# config, item counts and journal lines.
+watch: varp 26
 
-step: Talk to Lucien in the Flying Horse Inn in Ardougne and take his pendant.
+step: Talk to Lucien in the Flying Horse Inn in East Ardougne and accept his mission to get the Pendant of Lucien.
 at: 2573,3321,0
 npc: Lucien
 items: Pendant of Lucien
@@ -14,26 +26,14 @@ items: Pendant of Lucien
 line: Lucien has asked me to retrieve the Staff of Armadyl
 stage: 1
 ---
-step: In the Chamber of Fear, search the lever for traps and pull it, then go through the door toward the Fire Warrior.
-line: I need to find the entrance to the Temple of Ikov
+step: In the Chamber of Fear, search the lever for traps and pull it. Find the boots of lightness and wear them, cross the lava bridge with a carried weight of 0 kg or less, fit the lever into the bracket, pull it, and take ice arrows from a chest. Then go through the door toward the Fire Warrior and kill the Fire Warrior of Lesarkus with a bow and ice arrows.
+at: 2654,9767,0
+items: Boots of lightness, Ice arrows
+line: killed it using arrows made of ice and my trusty bow
 ---
-step: Find the boots of lightness, cross the lava bridge while carrying nothing heavy, fit the lever into the bracket, pull it, and take ice arrows from a chest.
-at: 2710,9850,0
-items: Boots of lightness
----
-step: Return to the Fire Warrior's door and kill the Fire Warrior of Lesarkus with a bow and ice arrows.
-at: 2646,9866,0
-items: Ice arrows
----
-step: Talk to Winelda across the lava and bring her 20 limpwurt roots so she teleports you over.
+step: Talk to Winelda across the lava and bring her 20 limpwurt roots so she teleports you over. Follow the temple to the Staff of Armadyl and choose a side: take off Lucien's pendant, talk to a Guardian of Armadyl and agree to help them for an Armadyl pendant, or take the Staff of Armadyl for Lucien. Then finish the quest: wear the Armadyl pendant and kill Lucien at his house west of the Grand Exchange (3127,3485), or give the Staff of Armadyl to Lucien.
 at: 2656,9875,0
 npc: Winelda
 items: Limpwurt root
 line: My path is blocked by lava
----
-step: Follow the temple to the Staff of Armadyl and choose a side: help the Guardians of Armadyl, or take the staff for Lucien.
-at: 2638,9899,0
----
-step: Finish the quest: kill Lucien at his house west of the Grand Exchange with the Armadyl pendant, or give the Staff of Armadyl to Lucien.
-at: 3127,3485,0
-npc: Lucien
+stage: 80
